@@ -13,7 +13,7 @@ Mở thiệp để gặp người tuyết, vuốt qua những tấm ảnh rồi 
 - Chọn **Đọc thư** để đi thẳng tới lời chúc. Sáu nút ở chân trang cho phép chuyển cảnh tự do.
 - Nhạc chỉ phát khi chọn **Bật nhạc**. Trang tôn trọng tùy chọn giảm chuyển động và có ảnh bánh dự phòng khi thiếu WebGL 2.
 - Chạm bông tuyết cạnh ngày sinh để mở quả cầu kỷ niệm. Chạm vào quả cầu để đổi ảnh hoặc lưu bưu thiếp PNG.
-- Album mặc định gồm năm hình minh họa. Ảnh chọn từ thiết bị chỉ tồn tại trong phiên xem hiện tại và không được tải lên máy chủ.
+- Album mặc định gồm bảy ảnh được nhúng trong thiệp. Ảnh chọn từ thiết bị chỉ tồn tại trong phiên xem hiện tại và không được tải lên máy chủ.
 
 ## Phát triển
 
@@ -38,4 +38,4 @@ Kiểm thử cần Google Chrome. Playwright chạy ngoại tuyến ở chiều 
 | `assets/` | Người tuyết và ảnh bánh dự phòng |
 | `index.html` | Bản phát hành dùng cho GitHub Pages và xem ngoại tuyến |
 
-Sau khi chỉnh sửa mã nguồn, chạy lại `npm run build` và commit cả `index.html` để cập nhật bản phát hành.
+Để thay ảnh, giữ nguyên tên tệp trong `assets/photos/` và sửa chú thích trong `src/scenes/memories.js`. Sau khi chỉnh sửa mã nguồn, chạy lại `npm run build` và commit cả `index.html` để cập nhật bản phát hành.

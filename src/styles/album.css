@@ -220,3 +220,17 @@ output {
     font-size: min(1.7vw, 0.76vh);
   }
 }
+
+.print img,
+.card img {
+  object-position: 50% 36%;
+}
+.print span {
+  font-size: clamp(12px, 1.3vw, 20px);
+}
+.print img[src^="data:image/jpeg"] {
+  background: #edf4fa;
+}
+#zoom img {
+  object-fit: contain;
+}

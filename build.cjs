@@ -22,6 +22,7 @@ const faces = read(path.join(font, "400.css"))
 const js = require("esbuild").buildSync({
   entryPoints: ["src/main.js"],
   bundle: true,
+  loader: { ".jpg": "dataurl" },
   write: false,
   minify: true,
   legalComments: "inline",

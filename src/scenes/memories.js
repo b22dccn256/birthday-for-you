@@ -1,3 +1,10 @@
+import photo0 from "../../assets/photos/01-Facebook.jpg";
+import photo1 from "../../assets/photos/02-Instagram.jpg";
+import photo2 from "../../assets/photos/03-Instagram.jpg";
+import photo3 from "../../assets/photos/04-Instagram.jpg";
+import photo4 from "../../assets/photos/05-Facebook.jpg";
+import photo5 from "../../assets/photos/06-Instagram.jpg";
+import photo6 from "../../assets/photos/07-Facebook.jpg";
 (() => {
   const one = (s) => document.querySelector(s),
     album = one("#album"),
@@ -6,76 +13,15 @@
     deck = one("#deck"),
     prints = [...deck.querySelectorAll("button")],
     motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function landscape(n) {
-    const sky = ["#789cc4", "#273b66", "#e2b197"][n],
-      light = ["#fff2d4", "#fff9ec", "#fff0c7"][n];
-    let svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 520"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="' +
-      sky +
-      '"/><stop offset="1" stop-color="#e7eff5"/></linearGradient></defs><rect width="500" height="520" fill="url(#a)"/><circle cx="' +
-      [337, 158, 295][n] +
-      '" cy="134" r="49" fill="' +
-      light +
-      '"/>';
-    for (let i = 0; i < 80; i++)
-      svg +=
-        '<circle cx="' +
-        ((i * 79) % 500) +
-        '" cy="' +
-        ((i * i * 17) % 320) +
-        '" r="' +
-        ((i % 3) + 0.5) +
-        '" fill="#ffffff88"/>';
-    for (let k = 0; k < 3; k++) {
-      let p = "M-10 530";
-      for (let x = -10; x <= 520; x += 8)
-        p +=
-          "L" +
-          x +
-          " " +
-          (260 +
-            k * 64 +
-            Math.sin(x * 0.015 + n + k * 3) * 47 +
-            Math.cos(x * 0.036 + n) * 13 +
-            Math.sin(x * 1.2) * 4);
-      svg +=
-        '<path d="' +
-        p +
-        'V530Z" fill="' +
-        ["#b3cadd", "#7795b2", "#426385"][k] +
-        '"/>';
-    }
-    svg += '<path fill="#edf4fb" d="M0 406Q143 370 308 421T500 393V520H0Z"/>';
-    for (let i = 0; i < 21; i++) {
-      let x = (i * 73 + n * 30) % 515,
-        y = 407 + i * 5,
-        h = (0.18 + i * 0.049) * (Math.abs(x - 250) / 150 + 0.25);
-      svg +=
-        '<g transform="translate(' +
-        x +
-        " " +
-        y +
-        ") scale(" +
-        h +
-        ')"><path fill="#1f405e" d="M0 -116L-20 -64H-10L-31 -29H-18L-41 0H41L18 -29H31L10 -64H20Z"/><path fill="#f6faff" d="M0 -116L-21 -62L0 -78L20 -62Z M-12 -60L-30 -30L0 -48L28 -32L8 -58L0 -64Z"/></g>';
-    }
-    return (
-      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg + "</svg>")
-    );
-  }
-  let images = [
-      landscape(0),
-      one(".backup").src,
-      landscape(1),
-      one(".man").src,
-      landscape(2),
-    ],
+  let images = [photo0, photo1, photo2, photo3, photo4, photo5, photo6],
     labels = [
-      "Một ngày bình yên",
-      "Một điều ước",
-      "Một đêm đầy sao",
-      "Người đưa thư",
-      "Một khởi đầu mới",
+      "Hôm nay là của cậu",
+      "Nắng bên ô cửa",
+      "Một chút dịu dàng",
+      "Chuyện trong trang sách",
+      "Một phút thảnh thơi",
+      "Dạo quanh bờ hồ",
+      "Thêm một điều ước",
     ],
     index = 0;
   function paint(step = 0) {

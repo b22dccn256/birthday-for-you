@@ -1,19 +1,41 @@
-# Gửi Trần • Thiệp sinh nhật 3D
+# Một mùa đông dành cho Trần
+
+[Tải bản HTML ngoại tuyến](https://github.com/b22dccn256/birthday-for-you/raw/refs/heads/main/index.html)
 
 > Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.
 
-![Album mùa đông và người tuyết cầm thiệp](album.png)
+![Album mùa đông và người tuyết cầm ảnh](album.png)
 
-## Mở thiệp
+## Sáu cảnh từ rừng tuyết đến cực quang
 
-[Tải thiệp sinh nhật](https://github.com/b22dccn256/birthday-for-you/raw/refs/heads/main/index.html) và mở tệp `index.html` trong trình duyệt. Toàn bộ hình ảnh, phông chữ và mã nguồn cần thiết đều nằm trong tệp này.
+Mở thiệp để gặp người tuyết, vuốt qua những tấm ảnh rồi đến bàn tiệc. Kéo bánh để xoay, ước một điều và thổi nến. Khi trời tối, chạm con dấu để đọc thư, mở quà và ngắm cực quang.
 
-1. **Khám phá album.** Vuốt hoặc dùng phím mũi tên để xem năm hình minh họa mùa đông. Chọn ảnh ở giữa để phóng to. Người tuyết sẽ giơ tấm ảnh đang chọn.
-2. **Đến bàn tiệc.** Kéo để xoay bánh kem, ước một điều rồi chọn **Thổi nến** để đọc thư và ngắm pháo hoa.
-3. **Mở quà.** Chọn biểu tượng hộp quà để nhận một phiếu vui. Nhạc sinh nhật chỉ phát khi chọn **Bật nhạc**.
+- Chọn **Đọc thư** để đi thẳng tới lời chúc. Sáu nút ở chân trang cho phép chuyển cảnh tự do.
+- Nhạc chỉ phát khi chọn **Bật nhạc**. Trang tôn trọng tùy chọn giảm chuyển động và có ảnh bánh dự phòng khi thiếu WebGL 2.
+- Chạm bông tuyết cạnh ngày sinh để mở quả cầu kỷ niệm. Chạm vào quả cầu để đổi ảnh hoặc lưu bưu thiếp PNG.
+- Album mặc định gồm năm hình minh họa. Ảnh chọn từ thiết bị chỉ tồn tại trong phiên xem hiện tại và không được tải lên máy chủ.
 
-## Thiết kế và công nghệ
+## Phát triển
 
-Trang sử dụng Three.js để dựng bánh kem, Motion cho chuyển động và Lucide cho biểu tượng. Giao diện hỗ trợ màn hình máy tính, điện thoại và tùy chọn giảm chuyển động. Trình duyệt không hỗ trợ WebGL 2 sẽ hiển thị ảnh bánh kem tĩnh.
+Dùng Node.js 22 và npm. Các thư viện chính gồm Three.js, Motion và Lucide. Bản dựng nhúng phông Be Vietnam Pro, hình ảnh, CSS và JavaScript vào một tệp HTML.
 
-**Quyền riêng tư.** Ảnh chọn từ thiết bị chỉ hiển thị trong phiên xem hiện tại. Trang không tải ảnh lên máy chủ. Thiệp hoạt động ngoại tuyến, ngoại trừ các liên kết mạng xã hội.
+```sh
+npm ci
+npm run build
+npm test
+```
+
+Kiểm thử cần Google Chrome. Playwright chạy ngoại tuyến ở chiều rộng 360, 390, 430 và 1280 px, bao gồm chế độ giảm chuyển động và trường hợp không có WebGL. Ảnh kiểm thử nằm trong `test-results/`.
+
+| Tệp hoặc thư mục | Nội dung |
+| --- | --- |
+| `src/page.html` | Lời chúc, lá thư và bố cục |
+| `src/config.js` | Nội dung các phiếu quà |
+| `src/main.js` | Chuyển cảnh, phong thư và xuất bưu thiếp |
+| `src/scenes/` | Album, bánh 3D, nhạc và hộp quà |
+| `src/effects/` | Rừng tuyết, tuyết rơi và pháo hoa |
+| `src/styles/` | Giao diện và bố cục màn hình nhỏ |
+| `assets/` | Người tuyết và ảnh bánh dự phòng |
+| `index.html` | Bản phát hành dùng cho GitHub Pages và xem ngoại tuyến |
+
+Sau khi chỉnh sửa mã nguồn, chạy lại `npm run build` và commit cả `index.html` để cập nhật bản phát hành.

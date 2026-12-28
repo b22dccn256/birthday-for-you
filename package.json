@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "esbuild": "^0.25.10",
+    "lucide": "^1.96.0",
+    "motion": "^15.0.3",
+    "three": "^0.180.0"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/journey.cjs"
+  },
+  "private": true,
+  "name": "birthday-for-you",
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "prettier": "3.5.3"
+  }
+}

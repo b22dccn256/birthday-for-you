@@ -1,20 +1,19 @@
-# Chúc mừng sinh nhật cậu! 🎂
+# Gửi Trần • Thiệp sinh nhật 3D
 
-Có những chuyện vừa xảy ra là tớ đã nghĩ ngay đến việc kể cho cậu nghe. Có khi chỉ là một câu đùa rất nhạt mà tớ biết chắc hai đứa mình sẽ cười mãi. Cảm ơn cậu vì đã khiến những ngày bình thường cũng có chuyện để nhớ.
+> Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.
 
-**Tuổi mới, chúc cậu có thật nhiều ngày vui đến mức quên nhìn đồng hồ.** Còn những hôm chẳng vui chút nào, cứ nhắn tớ nhé. Tớ vẫn ở đây, nghe cậu kể từ đầu.
+![Album mùa đông và người tuyết cầm thiệp](album.png)
 
-<details>
-<summary>💌 Còn một lời nhắn nữa…</summary>
+## Mở thiệp
 
-Mong nhiều năm sau, hai đứa mình vẫn có thể ngồi với nhau, kể lại những chuyện cũ và cười như lần đầu. Nhớ để dành cho tớ một miếng bánh nhé!
+[Tải thiệp sinh nhật](https://github.com/b22dccn256/birthday-for-you/raw/refs/heads/main/index.html) và mở tệp `index.html` trong trình duyệt. Toàn bộ hình ảnh, phông chữ và mã nguồn cần thiết đều nằm trong tệp này.
 
-</details>
+1. **Khám phá album.** Vuốt hoặc dùng phím mũi tên để xem năm hình minh họa mùa đông. Chọn ảnh ở giữa để phóng to. Người tuyết sẽ giơ tấm ảnh đang chọn.
+2. **Đến bàn tiệc.** Kéo để xoay bánh kem, ước một điều rồi chọn **Thổi nến** để đọc thư và ngắm pháo hoa.
+3. **Mở quà.** Chọn biểu tượng hộp quà để nhận một phiếu vui. Nhạc sinh nhật chỉ phát khi chọn **Bật nhạc**.
 
----
+## Thiết kế và công nghệ
 
-### Mở thiệp và ngắm pháo hoa
+Trang sử dụng Three.js để dựng bánh kem, Motion cho chuyển động và Lucide cho biểu tượng. Giao diện hỗ trợ màn hình máy tính, điện thoại và tùy chọn giảm chuyển động. Trình duyệt không hỗ trợ WebGL 2 sẽ hiển thị ảnh bánh kem tĩnh.
 
-Tải [thiệp sinh nhật](./index.html) bằng nút **Download raw file** trên GitHub, mở tệp bằng trình duyệt rồi chọn **Mở thư**. Chạm vào bầu trời để tạo thêm pháo hoa.
-
-Thiệp chạy ngoại tuyến trên điện thoại và máy tính, không cần cài đặt thư viện. Khi thiết bị bật chế độ giảm chuyển động, thiệp hiển thị các vì sao tĩnh thay cho pháo hoa.
+**Quyền riêng tư.** Ảnh chọn từ thiết bị chỉ hiển thị trong phiên xem hiện tại. Trang không tải ảnh lên máy chủ. Thiệp hoạt động ngoại tuyến, ngoại trừ các liên kết mạng xã hội.

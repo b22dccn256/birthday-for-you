@@ -336,9 +336,6 @@ dialog > button:first-child {
     transition: none !important;
   }
 }
-.man {
-  inset: 0;
-}
 body {
   overflow-x: clip;
 }

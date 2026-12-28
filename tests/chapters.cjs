@@ -123,6 +123,30 @@ fs.mkdirSync(dir, { recursive: true });
           );
       }
       await check("album", "#go");
+      const held = await p.evaluate(async () => {
+        const card = document.querySelector(".card");
+        const label = card.querySelector("strong");
+        const photo = card.querySelector("img");
+        await Promise.all(
+          [...document.querySelectorAll(".figure img")].map((im) =>
+            im.decode(),
+          ),
+        );
+        return {
+          width: photo.clientWidth,
+          height: photo.clientHeight,
+          figure: document.querySelector(".figure").clientWidth,
+          captionFits: label.scrollWidth <= label.clientWidth + 1,
+          buttonClear:
+            card.getBoundingClientRect().bottom <
+            document.querySelector("#go").getBoundingClientRect().top,
+        };
+      });
+      assert(
+        held.width > held.figure * 0.54 && held.height > held.figure * 0.4,
+      );
+      assert(held.captionFits && held.buttonClear);
+      run.heldPhoto = held;
       if (width === 360 || width === 1280) {
         for (let j = 0; j < 37; j++) {
           const state = await p.evaluate(async () => {

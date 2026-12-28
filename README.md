@@ -9,7 +9,7 @@ Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người x
 ## Cách sử dụng
 
 1. Mở website trên điện thoại hoặc máy tính và chọn **Mở thiệp**. Nhấn **Bật nhạc** nếu muốn nghe nhạc nền.
-2. Vuốt qua album hoặc chọn biểu tượng lưới để tìm nhanh một ảnh. Chạm ảnh giữa để phóng to. Trên máy tính, chọn album rồi dùng phím **←** và **→**.
+2. Vuốt qua album hoặc chọn biểu tượng lưới để tìm nhanh một ảnh. Chạm ảnh giữa hoặc tấm ảnh người tuyết cầm để xem toàn ảnh. Trên máy tính, chọn album rồi dùng phím **←** và **→**.
 3. Chọn **Đến bàn tiệc**, kéo để xoay bánh rồi nhấn **Ước và thổi nến**. Hiệu ứng tự chạy mà không cần quyền truy cập micro.
 4. Chạm con dấu để đọc thư, mở hộp quà rồi chọn **Ngắm cực quang**. Dùng các nút ở chân trang để quay lại một cảnh bất kỳ.
 

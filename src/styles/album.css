@@ -59,8 +59,7 @@
   object-fit: cover;
   background: linear-gradient(#aec7df, #f3f8fd);
 }
-.print span,
-.card strong {
+.print span {
   display: grid;
   place-items: center;
   height: 15%;
@@ -107,7 +106,8 @@ output {
   padding: 8px 0;
 }
 .figure {
-  width: min(40vw, 61vh);
+  container-type: inline-size;
+  width: min(43vw, 62svh, 635px);
   aspect-ratio: 1;
   position: relative;
   background: radial-gradient(ellipse, #c5ddf3, transparent 69%);
@@ -123,23 +123,72 @@ output {
   filter: blur(10px);
   border-radius: 100%;
 }
-.man {
+
+.man,
+.mittens,
+.embrace {
   position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+}
+.man,
+.mittens {
+  pointer-events: none;
+  user-select: none;
+}
+.embrace {
+  /* The frame and the foreground layer share a pivot at chest level. */
+  transform-origin: 50% 66%;
+  transform: rotate(2deg);
+}
+.mittens {
+  filter: drop-shadow(0 4px 4px #0a213c42);
 }
 .card {
   position: absolute;
-  background: #fff;
-  padding: 1.6%;
-  width: 36%;
-  height: 31%;
-  left: 32%;
-  top: 56%;
-  transform: rotate(-4deg);
-  box-shadow: 0 4px 13px #17345538;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 61.6%;
+  height: 54.5%;
+  left: 19.2%;
+  top: 39%;
+  padding: 1.9% 1.9% 0;
+  cursor: zoom-in;
+  backdrop-filter: none;
+}
+.card:hover {
+  transform: none;
+}
+.card:focus-visible {
+  outline-offset: 4px;
+}
+.card img {
+  height: 100%;
+}
+.card img.diptych {
+  /* Show just the upper exposure here. Zoom keeps both exposures. */
+  transform-origin: 50% 0;
+  transform: scale(1.4);
+}
+.card .window {
+  overflow: hidden;
+  height: 84%;
+  min-height: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #a9bcd0;
 }
 .card strong {
-  font-size: min(1.05vw, 1.58vh);
+  display: grid;
+  place-items: center;
+  flex: 1;
+  font:
+    italic 500 4.45cqw/1 "Cormorant Garamond",
+    "Times New Roman",
+    serif;
+  color: #173658;
   white-space: nowrap;
 }
 #go {
@@ -177,12 +226,6 @@ output {
   .controls {
     margin-top: 10px;
   }
-  .figure {
-    width: min(66vw, 30vh);
-  }
-  .card strong {
-    font-size: min(1.72vw, 0.78vh);
-  }
   #go {
     margin: 8px 0;
     padding: 12px 26px;
@@ -213,16 +256,9 @@ output {
   .gallery #deck {
     width: min(82vw, 39vh);
   }
-  .figure {
-    width: min(64vw, 29vh);
-  }
-  .card strong {
-    font-size: min(1.7vw, 0.76vh);
-  }
 }
 
-.print img,
-.card img {
+.print img {
   object-position: 50% 36%;
 }
 .print span {

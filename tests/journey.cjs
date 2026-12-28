@@ -58,6 +58,16 @@ const { chromium } = require("playwright-core"),
       await click("#next");
       await click(".print:nth-child(2)");
       await click("#zoom button");
+      await click(".card");
+      assert(
+        await p.evaluate(
+          () =>
+            document.querySelector("#zoom").open &&
+            document.querySelector("#zoom img").src ===
+              document.querySelector(".card img").src,
+        ),
+      );
+      await p.keyboard.press("Escape");
       await click("#secret");
       await click("#orb");
       const dl = p.waitForEvent("download");

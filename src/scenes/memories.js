@@ -119,6 +119,33 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       "Cười lên, Trần ơi!",
     ],
     index = 0;
+  // Vertical framing of the wider keepsake, keyed by the printed photo number.
+  // The original and the full-screen view always retain the complete picture.
+  const focusY = {
+    2: 18,
+    4: 13,
+    5: 16,
+    6: 0,
+    7: 16,
+    9: 18,
+    10: 14,
+    11: 13,
+    12: 7,
+    13: 9,
+    14: 14,
+    16: 60,
+    18: 15,
+    20: 66,
+    21: 45,
+    22: 62,
+    24: 16,
+    27: 15,
+    28: 4,
+    30: 14,
+    31: 12,
+    32: 41,
+    37: 43,
+  };
   function paint(step = 0) {
     index = (index + step + images.length) % images.length;
     prints.forEach((p, i) => {
@@ -127,7 +154,13 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       p.hidden = images.length === 1 && i !== 1;
     });
     prints[1].querySelector("span").textContent = labels[index];
-    one(".card img").src = images[index];
+    const held = one(".card img");
+    held.src = images[index];
+    held.classList.toggle("diptych", images[index] === photo5);
+    held.style.objectPosition =
+      "50% " +
+      (images[index].startsWith("blob:") ? 42 : (focusY[index + 1] ?? 29)) +
+      "%";
     one("output").textContent =
       String(index + 1).padStart(2, "0") +
       " / " +
@@ -136,7 +169,10 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
     one("#orb img").src = images[index];
     if (motion && step)
       one(".figure").animate(
-        [{ transform: "rotate(-4deg) scale(1.04)" }, { transform: "none" }],
+        [
+          { transform: "rotate(-1.8deg) translateY(-1.3%)" },
+          { transform: "none" },
+        ],
         { duration: 570 },
       );
     if (motion && step)
@@ -213,7 +249,7 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       paint(e.key === "ArrowRight" ? 1 : -1);
     }
   };
-  prints[1].onclick = () => {
+  one(".card").onclick = prints[1].onclick = () => {
     one("#zoom img").alt = labels[index];
     one("#zoom img").src = images[index];
     one("#zoom").showModal();

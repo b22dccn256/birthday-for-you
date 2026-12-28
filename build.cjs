@@ -3,22 +3,25 @@ const fs = require("fs"),
   read = (f) => fs.readFileSync(f, "utf8");
 const data = (f, mime) =>
   "data:" + mime + ";base64," + fs.readFileSync(f).toString("base64");
-const font = path.dirname(
-  require.resolve("@fontsource/be-vietnam-pro/400.css"),
-);
-const faces = read(path.join(font, "400.css"))
-  .split("@font-face")
-  .filter((s) => /-(latin|vietnamese)-/.test(s) && !s.includes("latin-ext"))
-  .map(
-    (s) =>
-      "@font-face" +
-      s.replace(
-        /url\(\.\/files\/([^)]*)\)/g,
-        (_, f) =>
-          "url(" + data(path.join(font, "files", f), "font/woff2") + ")",
-      ),
-  )
-  .join("\n");
+function face(file) {
+  const font = path.dirname(require.resolve(file));
+  return read(require.resolve(file))
+    .split("@font-face")
+    .filter((s) => /-(latin|vietnamese)-/.test(s) && !s.includes("latin-ext"))
+    .map(
+      (s) =>
+        "@font-face" +
+        s.replace(
+          /url\(\.\/files\/([^)]*)\)/g,
+          (_, f) =>
+            "url(" + data(path.join(font, "files", f), "font/woff2") + ")",
+        ),
+    )
+    .join("\n");
+}
+const faces =
+  face("@fontsource/be-vietnam-pro/400.css") +
+  face("@fontsource/cormorant-garamond/500-italic.css");
 const js = require("esbuild").buildSync({
   entryPoints: ["src/main.js"],
   bundle: true,
@@ -27,11 +30,22 @@ const js = require("esbuild").buildSync({
   minify: true,
   legalComments: "inline",
 }).outputFiles[0].text;
-const css = ["album", "theme", "responsive"]
+const css = ["album", "theme", "responsive", "arrival", "atelier"]
   .map((n) => read("src/styles/" + n + ".css"))
   .join("\n");
 let html = read("src/page.html")
-  .replace("STYLE", () => faces + css)
+  .replace(
+    "STYLE",
+    () =>
+      faces +
+      css.replace(
+        /url\(((?:lake|night)(?:-portrait)?\.jpg|jewel\.png)\)/g,
+        (_, f) =>
+          "url(" +
+          data("assets/" + f, f.endsWith("jpg") ? "image/jpeg" : "image/png") +
+          ")",
+      ),
+  )
   .replace("CODE", () => js.replaceAll("</script", "<\\/script"))
   .replace(
     /src="([\w]+\.png)"/g,
@@ -44,6 +58,7 @@ for (const name of [
   "motion-utils",
   "framer-motion",
   "@fontsource/be-vietnam-pro",
+  "@fontsource/cormorant-garamond",
   "lucide",
 ]) {
   let dir = path.dirname(require.resolve(name));

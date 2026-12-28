@@ -3,12 +3,12 @@
 <title>Một mùa đông dành cho Trần</title>
 <style>STYLE</style>
 <body data-step="0">
-<div id="sky"><canvas id="land"></canvas><div id="aurora"></div></div>
+<div id="dawn" aria-hidden="true"></div><div id="sky"><canvas id="aurora"></canvas></div>
 <canvas id="snowfall" aria-hidden="true"></canvas>
 <header><button id="secret" aria-label="Quả cầu tuyết"><i data-lucide="snowflake"></i>09 / 02</button>
 <nav><button id="skip">Đọc thư</button><button id="music" aria-pressed="false">♫　Bật nhạc</button></nav></header>
 <main>
-<section id="intro"><div class="date">09 • 02 • 2004</div><h1>Gửi Trần,</h1>
+<section id="intro"><div class="jewel" aria-hidden="true"><canvas id="jewel"></canvas></div><div class="date">09 · 02 · 2004</div><h1>Gửi Trần,</h1>
 <p>Giữa mùa đông, tớ để dành cho cậu<br>một ngày đầy nắng.</p>
 <button class="primary" data-to="1">Mở thiệp <i data-lucide="arrow-right"></i></button></section>
 <section hidden id="album" aria-label="Album sinh nhật">
@@ -21,28 +21,28 @@
 <button class="print" aria-label="Ảnh tiếp theo"><img alt=""></button>
 </div>
 <div class="controls"><button id="prev" aria-label="Ảnh trước">←</button><output aria-live="polite"></output><button id="next" aria-label="Ảnh sau">→</button></div>
-<button id="choose">＋ Chọn ảnh trên máy</button><input type="file" hidden multiple accept="image/*" id="files">
+<button id="choose"><i data-lucide="image-plus"></i> Chọn ảnh trên máy</button><input type="file" hidden multiple accept="image/*" id="files">
 </div>
 <div class="winter">
 <div class="figure"><img class="man" src="snow.png" alt="Người tuyết đội mũ len xanh"><div class="card"><img alt=""><strong>Chúc mừng sinh nhật Trần!</strong></div></div>
-<button id="go" data-to="2" class="primary">Đến bàn tiệc　→</button>
+<button id="go" data-to="2" class="primary">Đến bàn tiệc <i data-lucide="arrow-right"></i></button>
 </div>
 </section>
 <dialog id="zoom" aria-label="Ảnh phóng to"><button class="close" aria-label="Đóng ảnh">×</button><img alt="Ảnh album"></dialog>
 
-<section id="party" hidden><div class="copy"><div class="date">09 tháng 02 · 2004</div><h1>Happy Birthday,<br><em>Trần.</em></h1>
+<section id="party" hidden><div class="copy"><div class="date">09 · 02 · 2004</div><h1>Happy Birthday,<br><em>Trần.</em></h1>
 <p>Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.</p>
 <button id="blow" class="primary"><i data-lucide="wind"></i> Ước và thổi nến</button></div>
 <div class="stage"><img class="backup" src="FALLBACK.png" alt="Bánh sinh nhật"><img class="unlit" src="UNLIT.png" alt="Bánh đã tắt nến"><canvas id="cake" tabindex="0" aria-label="Xoay bánh bằng cách kéo hoặc dùng phím trái phải"></canvas><div class="hint">↔　Kéo để xoay bánh</div></div></section>
-<section hidden id="letter"><button id="seal" aria-label="Mở phong thư"><span><i data-lucide="snowflake"></i></span></button><p id="tip">Chạm vào con dấu để mở thư</p>
+<section hidden id="letter"><button id="seal" aria-label="Mở phong thư"><i class="sheet"></i><span><i data-lucide="snowflake"></i></span></button><p id="tip">Chạm vào con dấu để mở thư</p>
 <article hidden><h2>Trần ơi,</h2>
-<p>Tớ định viết một lời chúc thật trưởng thành. Rồi tớ nhớ ra hai đứa mình vẫn có thể cười mười phút chỉ vì một câu đùa chẳng ai khác thấy hay.</p><p>Mong tuổi mới của cậu có nhiều chuyến đi đáng nhớ, nhiều bữa tối kéo dài vì mải nói chuyện, và một tài khoản ngân hàng chịu khó lớn lên cùng chủ.</p><p>Cảm ơn cậu vì đã luôn ở đó. Có những ngày chỉ cần nghĩ “chuyện này phải kể cho Trần” là tớ đã thấy vui rồi.</p><b>Chúc mừng sinh nhật Trần!</b><p></p><button data-to="4" class="primary">Còn một món quà →</button></article></section>
-<section hidden id="present"><h1>Một món quà nhỏ</h1><button id="box" aria-label="Mở hộp quà"><span id="cube"></span></button>
+<p>Tớ định viết một lời chúc thật trưởng thành. Rồi tớ nhớ ra hai đứa mình vẫn có thể cười mười phút chỉ vì một câu đùa chẳng ai khác thấy hay.</p><p>Mong tuổi mới của cậu có nhiều chuyến đi đáng nhớ, nhiều bữa tối kéo dài vì mải nói chuyện, và một tài khoản ngân hàng chịu khó lớn lên cùng chủ.</p><p>Cảm ơn cậu vì đã luôn ở đó. Có những ngày chỉ cần nghĩ “chuyện này phải kể cho Trần” là tớ đã thấy vui rồi.</p><b>Chúc mừng sinh nhật Trần!</b><p></p><button data-to="4" class="primary">Còn một món quà <i data-lucide="arrow-right"></i></button></article></section>
+<section hidden id="present"><h1>Một món quà nhỏ</h1><button id="box" aria-label="Mở hộp quà"><img src="parcel.png" alt=""><canvas id="cube"></canvas></button>
 <p id="unwrap">Chạm để tháo ruy băng</p>
 <article hidden id="ticket" aria-live="polite"><div class="date">Phiếu quà tặng · 09/02</div><h2></h2><p></p><button id="again">Bốc lại</button></article>
-<button data-to="5" class="primary">Ngắm cực quang →</button></section>
+<button data-to="5" class="primary">Ngắm cực quang <i data-lucide="arrow-right"></i></button></section>
 <section hidden id="end"><canvas id="stars" aria-label="Happy Birthday"></canvas><h1>Trần ơi,</h1><p>Dù năm sau mình có bận đến đâu,<br>vẫn nhớ để dành một tối ngồi kể chuyện nhé.</p>
-<button data-to="0">↻　Xem lại hành trình</button></section></main>
+<button data-to="0"><i data-lucide="rotate-ccw"></i> Xem lại hành trình</button></section></main>
 <footer><button id="back">← Quay lại</button><div id="steps"></div><nav><a href="https://www.instagram.com/g_artzzz/" rel="noreferrer" target="_blank">Instagram</a><a href="https://www.facebook.com/ayaka.takahashi.5220665" rel="noreferrer" target="_blank">Facebook</a></nav></footer>
-<dialog id="globe"><button aria-label="Đóng">×</button><button id="orb" aria-label="Đổi ảnh trong quả cầu" style="padding:0"><img alt="Ảnh kỷ niệm"></button><p>Giữ lấy khoảnh khắc này, Trần nhé.</p><button id="save">Lưu bưu thiếp</button></dialog>
+<dialog id="globe"><button aria-label="Đóng">×</button><button id="orb" aria-label="Đổi ảnh trong quả cầu" style="padding:0"><img alt="Ảnh kỷ niệm"></button><div class="plinth"></div><p>Giữ lấy khoảnh khắc này, Trần nhé.</p><button id="save">Lưu bưu thiếp</button></dialog>
 <script>CODE</script></body></html>

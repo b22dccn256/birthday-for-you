@@ -1,0 +1,244 @@
+/* The invitation owns the first viewport only. */
+body[data-step="0"] > :is(header, footer, #sky),
+body:not([data-step="0"]) #dawn {
+  display: none;
+}
+body[data-step="0"] main {
+  padding: 0;
+}
+#dawn {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #dfebf5;
+}
+#dawn:before,
+#dawn:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#dawn:before {
+  background: center center / 100% 100% no-repeat url(lake.jpg);
+  animation: approachLake 3.4s cubic-bezier(0.17, 0.54, 0.3, 1) both;
+}
+#dawn:after {
+  background:
+    radial-gradient(ellipse 38% 41% at 50% 56%, #f8faff82, transparent),
+    radial-gradient(ellipse 53% 9% at 47% 65%, #f7fcff91, transparent);
+  animation: drift 14s ease-in-out alternate infinite;
+}
+#intro {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 4svh 12px 9svh;
+  color: #10253f;
+}
+.jewel {
+  position: relative;
+  width: clamp(118px, 26svh, 335px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 7px 10px #28568133);
+  margin-bottom: 2svh;
+}
+#jewel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+#jewel.rendered {
+  opacity: 1;
+}
+#intro .date {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font: 400 clamp(12px, 1.6svh, 16px) / 1.6 "Be Vietnam Pro";
+  letter-spacing: 0.31em;
+  color: #31567e;
+}
+#intro .date:before,
+#intro .date:after {
+  content: "";
+  height: 1px;
+  width: clamp(34px, 5vw, 82px);
+  background: linear-gradient(90deg, transparent, #698ba9);
+}
+#intro .date:after {
+  transform: rotate(180deg);
+}
+#intro h1 {
+  font:
+    italic 500 min(15.8svh, 16vw) / 1.1 "Cormorant Garamond",
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
+  margin: 1.5svh 0 2svh;
+  animation: resolveMist 1.55s ease-out both;
+}
+#intro p {
+  font:
+    400 clamp(16px, 2.12svh, 22px) / 1.75 "Be Vietnam Pro",
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: #213f5e;
+  margin: 0 0 4.5svh;
+  animation: resolveMist 1.2s 0.32s both;
+}
+#intro button {
+  gap: 23px;
+  min-width: 185px;
+  color: #f8fafc;
+  background: linear-gradient(125deg, #284d72, #10253f);
+  border: 1px solid #c8d5e2;
+  box-shadow:
+    0 10px 24px #17395833,
+    inset 0 0 0 3px #ffffff10;
+  padding: 16px 29px;
+  font-size: 15px;
+  letter-spacing: 0.035em;
+}
+#intro button:hover {
+  box-shadow:
+    0 10px 25px #17395855,
+    inset 0 0 0 3px #ffffff22;
+}
+#intro button svg {
+  transition: transform 0.35s;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.4;
+}
+#intro button:hover svg {
+  transform: translateX(4px);
+}
+@keyframes approachLake {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(4%);
+    opacity: 0.63;
+  }
+}
+@keyframes resolveMist {
+  from {
+    opacity: 0.05;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  #dawn:before {
+    background-image: url(lake-portrait.jpg);
+  }
+  #intro {
+    padding: 5svh 10px 6svh;
+  }
+  #intro h1 {
+    font-size: min(22vw, 12.6svh);
+    margin: 2svh 0;
+  }
+  #intro p {
+    font-size: clamp(14px, 3.8vw, 19px);
+    margin-bottom: 5svh;
+  }
+  .jewel {
+    width: min(52vw, 25svh);
+    margin-bottom: 3.2svh;
+  }
+  #intro button {
+    min-width: 166px;
+    padding: 14px 24px;
+    font-size: 14px;
+  }
+  #dawn:after {
+    background: radial-gradient(
+      ellipse 53% 32% at 50% 58%,
+      #f8fafcbd,
+      transparent
+    );
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #intro {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 30% 53%;
+    justify-items: center;
+    align-content: center;
+  }
+  .jewel {
+    grid-row: 1/5;
+    width: 46svh;
+  }
+  #intro p {
+    font-size: 14px;
+    margin-bottom: 3svh;
+  }
+  #intro button {
+    min-height: 44px;
+    padding: 9px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro *,
+  #dawn:before,
+  #dawn:after {
+    animation: none !important;
+  }
+}
+.jewel:before,
+.jewel:after {
+  content: "";
+  position: absolute;
+  width: 19%;
+  height: 19%;
+  left: 66%;
+  top: 20%;
+  background: radial-gradient(ellipse, #fff 6%, #f9feff82 24%, transparent 68%);
+  opacity: 0;
+  animation: flash 6s 1.2s infinite;
+  pointer-events: none;
+}
+.jewel:after {
+  top: 60%;
+  left: 13%;
+  animation-delay: 4s;
+}
+@keyframes flash {
+  0%,
+  19%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+.jewel:not(:has(.rendered)) {
+  background: center / contain no-repeat url(jewel.png);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jewel:before,
+  .jewel:after {
+    animation: none !important;
+  }
+}

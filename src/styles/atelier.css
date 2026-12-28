@@ -1,0 +1,901 @@
+/* Extend the invitation scenery without restarting its camera between chapters. */
+body:not([data-step="0"]) #dawn {
+  display: block;
+  z-index: -3;
+}
+#sky,
+#sky:before,
+#aurora {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#sky {
+  z-index: -2;
+  background: radial-gradient(ellipse at 44% 54%, #f8fcffc9, transparent 78%);
+}
+#sky:before {
+  content: "";
+  background: center/100% 100% no-repeat url(night.jpg);
+  opacity: 0;
+  transition: opacity 1.65s ease;
+}
+.night #sky:before {
+  opacity: 1;
+}
+#aurora {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.5s;
+  mix-blend-mode: screen;
+}
+body[data-step="5"] #aurora {
+  opacity: 1;
+}
+@media (max-aspect-ratio: 9/10) {
+  #sky:before {
+    background-image: url(night-portrait.jpg);
+  }
+}
+body:not([data-step="0"]) {
+  color: #10253f;
+  --script: italic 500 1em/1.06 "Cormorant Garamond", "Times New Roman", serif;
+}
+body.night:not([data-step="0"]) {
+  color: #f8fafc;
+}
+main {
+  min-width: 0;
+}
+main > section:not(#intro) {
+  max-width: 1450px;
+}
+body:not([data-step="0"]) :is(h1, h2) {
+  font: var(--script);
+  letter-spacing: -0.046em;
+  font-size: clamp(46px, 5.9vw, 100px);
+}
+body:not([data-step="0"]) .date {
+  color: #31567e;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+}
+:is(#party, #album) .date:before,
+:is(#party, #album) .date:after {
+  display: inline-block;
+  content: "";
+  width: 27px;
+  vertical-align: middle;
+  height: 1px;
+  background: #87a7c8;
+  margin: 0 12px;
+}
+header,
+footer,
+.night footer {
+  background: none;
+  padding: 18px 4.5vw;
+}
+#secret {
+  font: italic 500 26px "Cormorant Garamond";
+}
+#skip,
+#music,
+#back,
+footer nav {
+  background: #f8fcffbd;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 3px 20px #1835510b;
+  border: 1px solid #fffc;
+  color: #173658;
+  font-size: 13px;
+  padding: 10px 19px;
+  border-radius: 30px;
+}
+#skip:hover,
+#music:hover,
+#back:hover {
+  background: white;
+}
+footer nav {
+  display: none;
+}
+body[data-step="5"] footer nav {
+  display: flex;
+  gap: 20px;
+  background: #03163588;
+  color: white;
+  border-color: #dcebf852;
+}
+#steps {
+  background: #f8fcffae;
+  border: 1px solid #f8fcffb0;
+}
+#steps button {
+  width: 36px;
+}
+#steps button:after {
+  height: 6px;
+  width: 6px;
+  background: #527390;
+}
+#steps button[aria-current="true"]:after {
+  width: 20px;
+}
+.night :is(#back, #music, #steps) {
+  color: #f8fcff;
+  background: #061d386b;
+  border: 1px solid #dfebf565;
+}
+.night #steps button:after {
+  background: #93b7d8;
+}
+.night #steps button[aria-current="true"]:after {
+  background: white;
+}
+.night #back:hover,
+.night #music:hover {
+  background: #31567e;
+}
+body:not([data-step="0"]) .primary,
+#save {
+  background: linear-gradient(125deg, #284d72, #10253f);
+  box-shadow:
+    0 9px 22px #10253f30,
+    inset 0 0 0 3px #ffffff0e;
+  border: 1px solid #c8d5e2;
+  color: #f8fafc;
+}
+body.night #present > button.primary,
+#end button {
+  background: #eaf5ff;
+  color: #10253f;
+  box-shadow:
+    0 4px 24px #a6ceff38,
+    inset 0 0 0 3px #ffffff80;
+}
+body:not([data-step="0"]) .primary:hover {
+  filter: brightness(1.13);
+}
+#album .gallery h1 {
+  margin: 8px 0 26px;
+}
+#album .print,
+.card {
+  background: linear-gradient(132deg, #ecf5ff, #fff 42%, #e1edf8);
+  border-radius: 5px;
+  border: 1px solid white;
+  box-shadow:
+    0 12px 36px #0a325438,
+    inset 0 0 0 3px #c8d5e25c,
+    0 1px 1px #a6b7c8;
+}
+#album .print img {
+  box-shadow: 0 0 0 1px #b7c6d7;
+}
+.print:not(:nth-child(2)) {
+  filter: blur(0.65px) saturate(0.85);
+  opacity: 0.9;
+}
+.print:not(:nth-child(2)):hover {
+  filter: none;
+  opacity: 1;
+}
+#album .print span {
+  font: var(--script);
+  font-size: clamp(16px, 1.62vw, 27px);
+}
+.controls {
+  gap: 14px;
+}
+.controls output {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+#choose {
+  font-size: 12px;
+  padding: 6px 14px;
+  min-height: 40px;
+}
+.figure {
+  filter: drop-shadow(0 12px 16px #11335c1c);
+  background: radial-gradient(ellipse, #dfebf5a8, transparent 65%);
+}
+.man {
+  filter: brightness(1.04) saturate(0.83);
+}
+#party {
+  gap: 0;
+}
+.copy {
+  width: 39%;
+  text-align: center;
+}
+body #party .copy h1 {
+  font-size: min(7.7vw, 13vh);
+  margin: 24px 0 12px;
+  line-height: 0.98;
+}
+.copy p {
+  font: 400 16px/1.75 "Be Vietnam Pro";
+  margin: 20px auto 30px;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  max-width: 375px;
+  color: inherit;
+}
+#blow {
+  margin: auto;
+}
+.stage {
+  width: min(48vw, 69vh);
+  isolation: isolate;
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  bottom: 12%;
+  left: 18%;
+  width: 64%;
+  height: 12%;
+  filter: blur(12px);
+  background: #17365857;
+  z-index: -1;
+  border-radius: 50%;
+}
+#cake {
+  filter: drop-shadow(0 9px 13px #17365823);
+}
+.hint {
+  min-height: 24px;
+  background: #f8fcffba;
+  padding: 5px 14px;
+}
+#party .copy {
+  transition: opacity 1.4s;
+}
+.night #party .copy {
+  opacity: 0.18;
+}
+.night #party .stage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #fff 0, transparent 63%);
+  animation: pass 1s 1.4s both;
+}
+@keyframes pass {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  to {
+    opacity: 0.8;
+    transform: scale(2);
+  }
+}
+.smoke {
+  pointer-events: none;
+}
+#letter {
+  perspective: 1000px;
+}
+#seal {
+  width: min(460px, 77vw);
+  aspect-ratio: 1.57;
+  position: relative;
+  isolation: isolate;
+  border-radius: 5px;
+  box-shadow:
+    0 25px 50px #050e1d80,
+    0 0 115px #acd6ff54;
+  background: linear-gradient(#859cbb, #e3f1fc);
+  backdrop-filter: none;
+  transition: transform 0.55s;
+}
+#seal:before,
+#seal:after,
+.sheet {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: 4px;
+}
+#seal:before {
+  background: linear-gradient(160deg, #fff, #dfebf5);
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  transform-origin: top;
+  transition:
+    transform 0.62s,
+    z-index 0.1s 0.32s;
+  z-index: 2;
+}
+#seal:after {
+  background:
+    linear-gradient(33deg, #d9e7f6 49%, #8195ae 49.4%, transparent 49.8%)
+      left/51% 100% no-repeat,
+    linear-gradient(-33deg, #d9e7f6 49%, #8195ae 49.4%, transparent 49.8%)
+      right/51% 100% no-repeat,
+    linear-gradient(150deg, #abc3dc, #f7fbff);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.sheet {
+  inset: 6% 5%;
+  background: #fcfcff;
+  border: 5px double #c8d5e2;
+}
+#seal span {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  top: 55%;
+  transform: translateY(-50%);
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 45deg,
+    #d6e5f2,
+    #889cb6,
+    #fff,
+    #a9bfd5,
+    #f7fbff,
+    #d6e5f2
+  );
+  border: 2px solid #f8fbff;
+  box-shadow:
+    0 7px 14px #0b25465c,
+    inset 0 0 0 4px #8ba4c0,
+    inset 0 0 0 6px #e4f4ff,
+    0 0 38px #fff9;
+  transition: 0.35s;
+}
+#seal svg {
+  width: 65%;
+  height: 65%;
+  stroke-width: 1.25;
+  color: #375275;
+  filter: drop-shadow(1px 2px white);
+}
+#seal:hover span {
+  transform: translateY(-50%) scale(1.08);
+}
+#seal.lift {
+  transform: translateY(15%) scale(1.12);
+}
+#seal.lift span {
+  opacity: 0;
+}
+#seal.lift:before {
+  transform: rotateX(178deg);
+  z-index: -1;
+}
+#seal.lift .sheet {
+  animation: rise 0.42s 0.39s both;
+}
+@keyframes rise {
+  to {
+    transform: translateY(-67%);
+  }
+}
+#tip,
+#unwrap {
+  margin: 27px auto;
+  font-size: 15px;
+  text-shadow: 0 2px 6px #061733;
+}
+article,
+dialog {
+  max-width: min(630px, 92vw);
+  margin: auto;
+  position: relative;
+  background: linear-gradient(134deg, #fff, #f3f8ff 80%, #deebfc);
+  color: #10253f;
+  box-shadow:
+    0 26px 80px #050e1d73,
+    inset 0 0 0 7px #f8fafc,
+    inset 0 0 0 8px #b3c7d8;
+  padding: clamp(26px, 4vw, 55px);
+  border: 1px solid #fff;
+  border-radius: 5px;
+}
+#letter article {
+  text-align: left;
+  font:
+    19px/1.57 "Times New Roman",
+    serif;
+  animation: readPaper 0.68s both;
+}
+#letter article:after,
+#ticket:after {
+  content: "";
+  position: absolute;
+  right: 29px;
+  top: 26px;
+  width: 55px;
+  height: 55px;
+  background: center/contain no-repeat url(jewel.png);
+  opacity: 0.7;
+  pointer-events: none;
+}
+#letter article h2,
+#ticket h2 {
+  font-size: 45px;
+  margin: 0 0 18px;
+}
+#letter p {
+  margin: 15px 0;
+}
+#letter article button {
+  margin-top: 24px;
+}
+@keyframes readPaper {
+  from {
+    opacity: 0;
+    transform: translateY(45px) scale(0.88);
+  }
+}
+body #present h1 {
+  font-size: clamp(45px, 5vw, 80px);
+  margin: 0 auto;
+}
+#box {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: min(52svh, 43vw, max(210px, 100svh - 376px));
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 0;
+  transition: transform 0.55s;
+}
+#box:before {
+  position: absolute;
+  inset: 4% -5%;
+  background: radial-gradient(ellipse, #9ad6ff6b, transparent 67%);
+  content: "";
+  z-index: -1;
+}
+#box:after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  background: radial-gradient(#fff, #81bcfc75 24%, transparent 66%);
+  opacity: 0;
+  transition: 0.9s;
+}
+#box.opened:after {
+  opacity: 1;
+  transform: scale(1.8);
+}
+#cube,
+#box img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#box.real img,
+#cube {
+  display: none;
+}
+#box.real #cube {
+  display: block;
+}
+#unwrap {
+  margin: 0 auto 22px;
+}
+#ticket {
+  max-width: min(520px, 89vw);
+  margin: 30px auto;
+  border-radius: 12px;
+}
+#ticket .date {
+  padding-bottom: 20px;
+  border-bottom: 1px dashed #8aa6bf;
+  margin: 10px auto 28px;
+}
+#ticket:after {
+  width: 32px;
+  height: 32px;
+  right: 22px;
+  top: 16px;
+}
+#ticket p {
+  line-height: 1.8;
+  margin-bottom: 22px;
+}
+#again {
+  background: #cddfec;
+}
+#stars {
+  display: block;
+  width: min(86vw, 110vh);
+  margin: -8vh auto -9vh;
+  filter: drop-shadow(0 2px 12px #4c96c8);
+}
+body #end h1 {
+  font-size: clamp(55px, 6vw, 88px);
+  margin: 5px 0;
+}
+#end p {
+  margin: 12px auto 32px;
+  text-shadow:
+    0 2px 8px #050e1d,
+    0 0 17px #050e1d;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.85;
+}
+#end button {
+  padding: 14px 24px;
+}
+#globe {
+  border-radius: 12px;
+  background: linear-gradient(#f8fcff, #c5daf3);
+}
+#orb:before {
+  content: "";
+  position: absolute;
+  inset: -100% 0 0;
+  background:
+    radial-gradient(white 1.4px, transparent 2px) 0 0/43px 43px,
+    radial-gradient(white 1px, transparent 2px) 0 0/27px 37px;
+  animation: sift 9s linear infinite;
+}
+@keyframes sift {
+  to {
+    transform: translateY(50%);
+  }
+}
+.plinth {
+  width: 49%;
+  height: 26px;
+  border-radius: 40% 40% 15% 15%;
+  margin: -12px auto 20px;
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    #0a1b34,
+    #4b719c 36%,
+    #163454 79%,
+    #0c2043
+  );
+  box-shadow:
+    0 -2px 0 #adbed1,
+    0 4px 0 #8090a6,
+    0 11px 18px #15345e60;
+}
+@media (max-width: 800px) {
+  header,
+  footer,
+  .night footer {
+    padding: 10px 4vw;
+  }
+  #secret {
+    font-size: 18px;
+  }
+  #back,
+  #music,
+  #skip {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  footer #steps button {
+    width: 30px;
+  }
+  #steps {
+    left: auto;
+    right: 4vw;
+    transform: none;
+    padding: 0 6px;
+  }
+  body[data-step="5"] footer {
+    flex-wrap: wrap;
+    align-items: start;
+  }
+  body[data-step="5"] footer nav {
+    margin: 5px auto 0;
+    width: 100%;
+    justify-content: center;
+    background: none;
+    border: 0;
+    text-shadow: 0 2px 9px #050e1d;
+  }
+  #album .date {
+    font-size: 9px;
+  }
+  #album .date:before,
+  #album .date:after {
+    width: 14px;
+    margin: 0 5px;
+  }
+  body #album .gallery h1 {
+    font-size: clamp(38px, 5.8vh, 55px);
+    margin: 6px 0 16px;
+  }
+  #album .print span {
+    font-size: clamp(11px, min(3.55vw, 1.68svh), 19px);
+    white-space: nowrap;
+  }
+  #album .gallery #deck {
+    width: min(83vw, 40vh);
+  }
+  #album .figure {
+    width: min(58vw, 26vh);
+  }
+  #album .card strong {
+    font-size: min(1.54vw, 0.68vh);
+  }
+  #album #go {
+    margin: 4px auto 0;
+    padding: 11px 23px;
+    min-height: 46px;
+  }
+  #choose {
+    font-size: 11px;
+    min-height: 36px;
+    margin: 5px auto 0;
+    padding: 5px 12px;
+  }
+  #party {
+    flex-direction: column;
+    gap: 0;
+  }
+  .copy {
+    display: contents;
+  }
+  body #party .copy h1 {
+    font-size: clamp(51px, 12vw, 75px);
+    text-align: center;
+    margin: 14px 0 0;
+  }
+  .stage {
+    width: min(91vw, 47vh);
+  }
+  .copy p {
+    order: 3;
+    margin: 14px 0 19px;
+    font-size: 14px;
+    text-align: center;
+    text-shadow:
+      0 0 6px white,
+      0 0 12px white;
+  }
+  #blow {
+    order: 4;
+  }
+  .hint {
+    font-size: 12px;
+  }
+  #box {
+    width: min(88vw, 47vh);
+  }
+  #letter article {
+    font-size: 17px;
+    line-height: 1.48;
+  }
+  #letter article h2,
+  #ticket h2 {
+    font-size: 37px;
+  }
+  #ticket .date {
+    font-size: 11px;
+  }
+  #end {
+    overflow: hidden;
+  }
+  #end #stars {
+    width: 130%;
+    margin: 0 -15% -12px;
+  }
+  #end p {
+    font-size: 14px;
+  }
+  #end p {
+    max-width: 315px;
+  }
+}
+@media (max-width: 460px) {
+  #end p {
+    font-size: clamp(12px, 3.41vw, 15px);
+  }
+}
+@media (max-height: 780px) {
+  header,
+  footer,
+  .night footer {
+    min-height: 62px;
+    padding-block: 8px;
+  }
+  main {
+    padding-block: 5px;
+  }
+  #letter article {
+    font-size: 16px;
+    padding: 25px;
+    line-height: 1.42;
+  }
+  #letter p {
+    margin: 12px 0;
+  }
+  body #party .copy h1 {
+    margin: 9px 0;
+    font-size: min(7.7vw, 12vh);
+  }
+  .copy p {
+    margin: 9px auto 14px;
+  }
+  #album .gallery h1 {
+    margin: 4px auto 14px;
+    font-size: min(5.5vw, 8.7svh);
+  }
+  #album .controls {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 800px) and (max-height: 780px) {
+  body #party .copy h1 {
+    font-size: min(12vw, 6.6svh);
+  }
+  #album .gallery #deck {
+    width: min(83vw, 38svh);
+  }
+  #album .figure {
+    width: min(58vw, 24svh);
+  }
+  #album .print span {
+    font-size: min(3.35vw, 1.55svh);
+  }
+  #album #go {
+    margin: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #album {
+    grid-template-columns: 54% 46%;
+  }
+  #party {
+    flex-direction: row;
+  }
+  #party .copy {
+    display: block;
+    width: 46%;
+  }
+  body #party .copy h1 {
+    font-size: 5.5vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Keep the lake behind the full letter on shallow landscape screens. */
+@media (orientation: landscape) and (max-height: 540px) {
+  body:not([data-step="0"]) {
+    position: relative;
+  }
+  body:not([data-step="0"]) #dawn,
+  #sky,
+  #sky:before,
+  #aurora {
+    position: absolute;
+  }
+  header,
+  footer,
+  .night footer {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+  #album .gallery .date {
+    display: none;
+  }
+  body #album .gallery h1 {
+    font-size: 30px;
+    margin: 0 0 9px;
+  }
+  #album .gallery #deck {
+    width: min(42vw, 68svh);
+  }
+  #album .print span {
+    font-size: min(1.6vw, 3.1svh);
+  }
+  #album .figure {
+    width: 51svh;
+  }
+  #album .card strong {
+    font-size: 1.31svh;
+  }
+  #album #go {
+    margin: 0;
+  }
+  #album .controls {
+    margin-top: 6px;
+  }
+  #album #choose {
+    min-height: 34px;
+    margin-top: 3px;
+    padding-block: 4px;
+  }
+  #album .gallery {
+    padding-bottom: 3px;
+  }
+  .stage {
+    width: 60svh;
+  }
+  #party .copy p {
+    font-size: 14px;
+  }
+  #present {
+    display: grid;
+    grid-template-columns: 52% 48%;
+    align-items: center;
+    justify-items: center;
+  }
+  #box,
+  #ticket {
+    grid-area: 1/1/4/2;
+    margin: 0;
+  }
+  #box {
+    width: min(38vw, 66svh);
+  }
+  #ticket {
+    width: 100%;
+    padding: 19px;
+  }
+  #ticket .date {
+    padding-bottom: 8px;
+    margin: 0 0 10px;
+    font-size: 10px;
+  }
+  #ticket h2 {
+    font-size: 32px;
+    margin: 7px auto;
+  }
+  #ticket p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 10px auto;
+  }
+  #ticket:after {
+    width: 20px;
+    height: 20px;
+  }
+  body #present h1 {
+    font-size: 4.6vw;
+    align-self: end;
+  }
+  #unwrap {
+    margin: 10px 0;
+  }
+  #present > button.primary {
+    align-self: start;
+  }
+  #seal {
+    width: min(50vw, 78svh);
+  }
+  #tip {
+    margin: 13px 0 0;
+  }
+  #end #stars {
+    width: 58vw;
+    margin: -10svh auto -14svh;
+  }
+  body #end h1 {
+    font-size: 42px;
+  }
+  #end p {
+    margin: 4px auto 13px;
+    font-size: 14px;
+  }
+  #end button {
+    padding: 10px 21px;
+  }
+}

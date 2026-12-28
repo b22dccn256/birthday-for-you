@@ -13,7 +13,7 @@ const { chromium } = require("playwright-core"),
         reducedMotion: fallback ? "reduce" : "no-preference",
         offline: true,
       });
-      p.setDefaultTimeout(5500);
+      p.setDefaultTimeout(10000);
       const errors = [];
       p.on("pageerror", (e) => {
         console.log(e.message);
@@ -59,7 +59,13 @@ const { chromium } = require("playwright-core"),
       await click("#orb");
       const dl = p.waitForEvent("download");
       await click("#save");
-      await dl;
+      const download = await dl;
+      const png = require("node:fs").readFileSync(await download.path());
+      assert.equal(png.toString("ascii", 1, 4), "PNG");
+      assert.deepEqual(
+        [png.readUInt32BE(16), png.readUInt32BE(20)],
+        [1080, 1350],
+      );
       await click("#globe button:first-child");
       await click("#go");
       await shot("cake");
@@ -77,17 +83,32 @@ const { chromium } = require("playwright-core"),
       await shot("letter");
       await click("#letter article button");
       await shot("gift");
+      assert.equal(await p.locator("#box.real").count(), fallback ? 0 : 1);
       await click("#box");
       await click("#again");
       await shot("ticket");
       await click("#present [data-to]");
       await shot("final");
       await click("#end button");
+      await click("#intro button");
       await click("#skip");
       await p.waitForSelector("#letter article");
       await click("#back");
+      const states = ["true", "false"];
       await click("#music");
+      await p.waitForFunction(
+        (expected) =>
+          document.querySelector("#music").getAttribute("aria-pressed") ===
+          expected,
+        states.shift(),
+      );
       await click("#music");
+      await p.waitForFunction(
+        (expected) =>
+          document.querySelector("#music").getAttribute("aria-pressed") ===
+          expected,
+        states.shift(),
+      );
       assert(!errors.length);
       await p.close();
     }

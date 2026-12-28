@@ -1,11 +1,19 @@
+import { arrival } from "./scenes/arrival.js";
 import "./effects/snowfall.js";
 import "./scenes/music.js";
 import "./scenes/memories.js";
 import { init } from "./scenes/cake.js";
 import { resetGift } from "./scenes/gift.js";
 import { finale } from "./effects/finale.js";
-import { createIcons, ArrowRight, Snowflake, Wind } from "lucide";
-createIcons({ icons: { ArrowRight, Snowflake, Wind } });
+import {
+  createIcons,
+  ArrowRight,
+  Snowflake,
+  Wind,
+  ImagePlus,
+  RotateCcw,
+} from "lucide";
+createIcons({ icons: { ArrowRight, Snowflake, Wind, ImagePlus, RotateCcw } });
 const $ = (s) => document.querySelector(s),
   body = document.body,
   scenes = [...document.querySelectorAll("main>section")];
@@ -19,7 +27,7 @@ function sparkle() {
   for (let i = 0; i < 28; i++) {
     const f = document.createElement("span");
     f.className = "crystal";
-    f.textContent = "❄";
+    f.textContent = "✧";
     body.append(f);
     const v =
       "translate(" +
@@ -57,8 +65,12 @@ function go(i, direct = false) {
   $("#blow").disabled = false;
   $("#back").disabled = i === 0;
   $("#back").style.visibility = i ? "visible" : "hidden";
-  $("#skip").hidden = i === 3;
-  if (i === 0) resetGift();
+  $("#skip").hidden = i >= 3;
+  if (
+    i === 0 ||
+    (i !== 4 && $("#box").classList.contains("opened") && !$("#box").hidden)
+  )
+    resetGift();
   if (i === 3) {
     $("#seal").hidden = $("#tip").hidden = direct;
     $("#letter article").hidden = !direct;
@@ -73,7 +85,7 @@ function go(i, direct = false) {
     }
   }
   if (i === 5) stop = finale();
-  if (!reduced && seq > 1) sparkle();
+  if (!reduced && seq > 1 && i < 3) sparkle();
   scenes.forEach((section, j) => {
     section.hidden = i !== j;
     $("#steps").children[j].setAttribute("aria-current", String(i === j));
@@ -101,14 +113,13 @@ $("#skip").onclick = () => go(3, true);
 $("#seal").onclick = () => {
   const seq = revision;
   $("#seal").classList.add("lift");
-  sparkle();
   setTimeout(
     () => {
       if (seq !== revision) return;
       $("#seal").hidden = $("#tip").hidden = true;
       $("#letter article").hidden = false;
     },
-    reduced ? 0 : 500,
+    reduced ? 0 : 810,
   );
 };
 $("#blow").onclick = () => {
@@ -123,8 +134,8 @@ $("#blow").onclick = () => {
         if (reduced) return;
         const puff = document.createElement("span");
         puff.className = "smoke";
-        puff.style.left = 40 + j * 10 + "%";
-        puff.style.top = [26, 21, 29][j] + "%";
+        puff.style.left = ($("#cake").dataset["x" + j] || 40 + j * 10) + "%";
+        puff.style.top = ($("#cake").dataset["y" + j] || [26, 21, 29][j]) + "%";
         $(".stage").append(puff);
         puff
           .animate(
@@ -136,13 +147,13 @@ $("#blow").onclick = () => {
           )
           .finished.then(() => puff.remove());
       },
-      reduced ? 0 : j * 390,
+      reduced ? 0 : 330 + j * 380,
     );
   setTimeout(
     () => {
       if (revision === seq) go(3);
     },
-    reduced ? 0 : 1700,
+    reduced ? 0 : 2150,
   );
 };
 $("#secret").onclick = () => $("#globe").showModal();
@@ -196,3 +207,4 @@ document.querySelector("#orb").onclick = () => {
       );
 };
 go(0);
+arrival();

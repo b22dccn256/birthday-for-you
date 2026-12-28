@@ -1,9 +1,9 @@
 /* The invitation owns the first viewport only. */
-body[data-step="0"] > :is(header, footer, #sky),
-body:not([data-step="0"]) #dawn {
+body[data-step="intro"] > :is(header, footer, #sky),
+body:not([data-step="intro"]) #dawn {
   display: none;
 }
-body[data-step="0"] main {
+body[data-step="intro"] main {
   padding: 0;
 }
 #dawn {

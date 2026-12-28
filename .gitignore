@@ -4,3 +4,6 @@ test-results/
 # Keep new personal photos and old preview exports out of bulk staging.
 /assets/photos/*
 /album.png
+
+/private/
+/dist/

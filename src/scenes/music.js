@@ -1,7 +1,16 @@
+import { card } from "../config.js";
 let audio;
-document.querySelector("#music").onclick = async function () {
+const button = document.querySelector("#music");
+if (!window.AudioContext) button.hidden = true;
+button.onclick = async function () {
   if (!audio) {
-    audio = new AudioContext();
+    try {
+      audio = new AudioContext();
+    } catch {
+      this.disabled = true;
+      this.textContent = "Không có âm thanh";
+      return;
+    }
     const notes = [
       0,
       0,
@@ -45,7 +54,7 @@ document.querySelector("#music").onclick = async function () {
         if (n !== null) {
           const o = audio.createOscillator(),
             g = audio.createGain();
-          o.frequency.value = 392 * 2 ** (n / 12);
+          o.frequency.value = card.note * 2 ** (n / 12);
           o.connect(g).connect(audio.destination);
           g.gain.setValueAtTime(0, at);
           g.gain.linearRampToValueAtTime(0.095, at + 0.015);

@@ -5,6 +5,7 @@ export function finale() {
   // Render a low-resolution curtain of vertical light shafts, then mirror it on the lake.
   const veil = document.querySelector("#aurora"),
     light = veil.getContext("2d");
+  if (!ctx || !light) return;
   veil.width = 720;
   veil.height = 450;
   let prev = -100;

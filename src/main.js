@@ -1,3 +1,5 @@
+import { createChapters } from "./core/chapters.js";
+import { card } from "./config.js";
 import { arrival } from "./scenes/arrival.js";
 import "./effects/snowfall.js";
 import "./scenes/music.js";
@@ -18,12 +20,13 @@ createIcons({
   icons: { ArrowRight, Snowflake, Wind, ImagePlus, Grid2X2, RotateCcw },
 });
 const $ = (s) => document.querySelector(s),
-  body = document.body,
-  scenes = [...document.querySelectorAll("main>section")];
+  body = document.body;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let current = 0,
+let current = "intro",
   once = false,
   stop,
+  transition,
+  sealTimer,
   revision = 0;
 function sparkle() {
   if (reduced) return;
@@ -45,43 +48,44 @@ function sparkle() {
         { transform: v + " rotate(180deg)", opacity: 0 },
       ],
       { duration: 880, delay: i * 5 },
-    ).finished.then(() => f.remove());
+    ).onfinish = () => f.remove();
   }
 }
 document.addEventListener("spark", sparkle);
-const names = ["Lời mời", "Album", "Bánh kem", "Lá thư", "Mở quà", "Cực quang"];
-names.forEach((name, i) => {
-  const btn = document.createElement("button");
-  btn.title = name;
-  btn.setAttribute("aria-label", name);
-  btn.onclick = () => go(i);
-  $("#steps").append(btn);
-});
+const chapters = createChapters(card.chapters, go);
 function go(i, direct = false) {
   const seq = ++revision;
   stop?.();
+  clearTimeout(sealTimer);
+  transition?.cancel();
+  transition = null;
+  document.querySelectorAll(".crystal").forEach((el) => {
+    el.getAnimations().forEach((animation) => animation.cancel());
+    el.remove();
+  });
   stop = null;
-  const fromCake = current === 2 && i === 3 && wish.started !== null && !direct;
+  const fromCake =
+    current === "party" && i === "letter" && wish.started !== null && !direct;
   wish.started = null;
   current = i;
-  body.dataset.step = i;
-  body.classList.toggle("night", i >= 3);
+  const night = ["letter", "present", "end"].includes(i);
+  body.classList.toggle("night", night);
   body.dataset.extinguished = 0;
   $("#blow").disabled = false;
-  $("#back").disabled = i === 0;
-  $("#back").style.visibility = i ? "visible" : "hidden";
-  $("#skip").hidden = i >= 3;
   if (
-    i === 0 ||
-    (i !== 4 && $("#box").classList.contains("opened") && !$("#box").hidden)
+    i === "intro" ||
+    (i !== "present" &&
+      $("#box").classList.contains("opened") &&
+      !$("#box").hidden)
   )
     resetGift();
-  if (i === 3) {
+  if (i === "letter") {
+    $("#seal").disabled = false;
     $("#seal").hidden = $("#tip").hidden = direct;
     $("#letter article").hidden = !direct;
     $("#seal").classList.remove("lift");
   }
-  if (i === 2 && !once) {
+  if (i === "party" && !once) {
     once = true;
     try {
       if (document.createElement("canvas").getContext("webgl2")) init();
@@ -89,19 +93,15 @@ function go(i, direct = false) {
       body.classList.remove("ready");
     }
   }
-  if (i === 5) stop = finale();
-  if (!reduced && seq > 1 && i < 3) sparkle();
-  scenes.forEach((section, j) => {
-    section.hidden = i !== j;
-    $("#steps").children[j].setAttribute("aria-current", String(i === j));
-  });
+  if (i === "end") stop = finale();
+  if (!reduced && seq > 1 && !night) sparkle();
+  const el = chapters.activate(i);
   if (seq > 1) {
-    const el = scenes[i];
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
     scrollTo(0, 0);
     if (fromCake && !reduced) {
-      el.animate(
+      transition = el.animate(
         [
           { opacity: 0, transform: "translateY(14px) scale(.955)" },
           { opacity: 1, transform: "none" },
@@ -109,7 +109,7 @@ function go(i, direct = false) {
         { duration: 1250, easing: "cubic-bezier(.23,.65,.35,1)" },
       );
     } else if (!reduced)
-      el.animate(
+      transition = el.animate(
         [
           { opacity: 0, filter: "blur(10px)", transform: "scale(.96)" },
           { opacity: 1, filter: "none", transform: "none" },
@@ -118,19 +118,18 @@ function go(i, direct = false) {
       );
   }
 }
-document
-  .querySelectorAll("[data-to]")
-  .forEach((btn) => (btn.onclick = () => go(+btn.dataset.to)));
-$("#back").onclick = () => go(current - 1);
-$("#skip").onclick = () => go(3, true);
+
 $("#seal").onclick = () => {
   const seq = revision;
+  $("#seal").disabled = true;
   $("#seal").classList.add("lift");
-  setTimeout(
+  sealTimer = setTimeout(
     () => {
       if (seq !== revision) return;
       $("#seal").hidden = $("#tip").hidden = true;
       $("#letter article").hidden = false;
+      $("#letter article").tabIndex = -1;
+      $("#letter article").focus({ preventScroll: true });
     },
     reduced ? 0 : 810,
   );
@@ -166,8 +165,8 @@ function smoke(j) {
   drift.onfinish = () => puff.remove();
 }
 $("#blow").onclick = () => {
-  if (current !== 2 || wish.started !== null) return;
-  if (reduced) return go(3);
+  if (current !== "party" || wish.started !== null) return;
+  if (reduced) return go(chapters.next("party"));
   $("#blow").disabled = true;
   wish.started = performance.now();
   body.classList.add("night");
@@ -183,7 +182,7 @@ $("#blow").onclick = () => {
     fill: "forwards",
     easing: "ease-in-out",
   });
-  fade.onfinish = () => go(3);
+  fade.onfinish = () => go(chapters.next("party"));
   stop = () => {
     timers.forEach(clearTimeout);
     fade.onfinish = null;
@@ -193,6 +192,8 @@ $("#blow").onclick = () => {
 };
 $("#secret").onclick = () => $("#globe").showModal();
 $("#globe button").onclick = () => $("#globe").close();
+if (!document.createElement("canvas").getContext("2d"))
+  $("#save").hidden = true;
 $("#save").onclick = async () => {
   const pic = $("#orb img");
   await pic.decode();
@@ -219,11 +220,15 @@ $("#save").onclick = async () => {
   c.fillStyle = "#173658";
   c.font = 'italic 80px "Times New Roman"';
   c.textAlign = "center";
-  c.fillText("Chúc mừng sinh nhật Trần!", 540, 1160, 960);
+  c.fillText("Chúc mừng sinh nhật " + card.recipient + "!", 540, 1160, 960);
   c.font = '32px "Be Vietnam Pro"';
-  c.fillText("09  •  02     /     Một mùa đông dành cho cậu", 540, 1250);
+  c.fillText(
+    card.short.replace("/", "  •  ") + "     /     Một mùa đông dành cho cậu",
+    540,
+    1250,
+  );
   const a = document.createElement("a");
-  a.download = "Gui-Tran.png";
+  a.download = "Gui-" + card.recipient + ".png";
   a.href = canvas.toDataURL();
   a.click();
 };
@@ -241,5 +246,5 @@ document.querySelector("#orb").onclick = () => {
         { duration: 480 },
       );
 };
-go(0);
+go("intro");
 arrival();

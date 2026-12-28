@@ -1,5 +1,5 @@
 /* Extend the invitation scenery without restarting its camera between chapters. */
-body:not([data-step="0"]) #dawn {
+body:not([data-step="intro"]) #dawn {
   display: block;
   z-index: -3;
 }
@@ -30,7 +30,7 @@ body:not([data-step="0"]) #dawn {
   transition: opacity 1.5s;
   mix-blend-mode: screen;
 }
-body[data-step="5"] #aurora {
+body[data-step="end"] #aurora {
   opacity: 1;
 }
 @media (max-aspect-ratio: 9/10) {
@@ -38,11 +38,11 @@ body[data-step="5"] #aurora {
     background-image: url(night-portrait.jpg);
   }
 }
-body:not([data-step="0"]) {
+body:not([data-step="intro"]) {
   color: #10253f;
   --script: italic 500 1em/1.06 "Cormorant Garamond", "Times New Roman", serif;
 }
-body.night:not([data-step="0"]) {
+body.night:not([data-step="intro"]) {
   color: #f8fafc;
 }
 main {
@@ -51,12 +51,12 @@ main {
 main > section:not(#intro) {
   max-width: 1450px;
 }
-body:not([data-step="0"]) :is(h1, h2) {
+body:not([data-step="intro"]) :is(h1, h2) {
   font: var(--script);
   letter-spacing: -0.046em;
   font-size: clamp(46px, 5.9vw, 100px);
 }
-body:not([data-step="0"]) .date {
+body:not([data-step="intro"]) .date {
   color: #31567e;
   font-size: 12px;
   letter-spacing: 0.22em;
@@ -101,7 +101,7 @@ footer nav {
 footer nav {
   display: none;
 }
-body[data-step="5"] footer nav {
+body[data-step="end"] footer nav {
   display: flex;
   gap: 20px;
   background: #03163588;
@@ -138,7 +138,7 @@ body[data-step="5"] footer nav {
 .night #music:hover {
   background: #31567e;
 }
-body:not([data-step="0"]) .primary,
+body:not([data-step="intro"]) .primary,
 #save {
   background: linear-gradient(125deg, #284d72, #10253f);
   box-shadow:
@@ -155,7 +155,7 @@ body.night #present > button.primary,
     0 4px 24px #a6ceff38,
     inset 0 0 0 3px #ffffff80;
 }
-body:not([data-step="0"]) .primary:hover {
+body:not([data-step="intro"]) .primary:hover {
   filter: brightness(1.13);
 }
 #album .gallery h1 {
@@ -250,10 +250,10 @@ body #party .copy h1 {
   background: #f8fcffba;
   padding: 5px 14px;
 }
-body.night[data-step="2"] #sky:before {
+body.night[data-step="party"] #sky:before {
   transition: opacity 3.15s cubic-bezier(0.42, 0, 0.58, 1);
 }
-body.night[data-step="2"] {
+body.night[data-step="party"] {
   transition: color 1.2s 0.89s;
 }
 .night #party :is(.date, .hint, #blow) {
@@ -629,11 +629,11 @@ body #end h1 {
     transform: none;
     padding: 0 6px;
   }
-  body[data-step="5"] footer {
+  body[data-step="end"] footer {
     flex-wrap: wrap;
     align-items: start;
   }
-  body[data-step="5"] footer nav {
+  body[data-step="end"] footer nav {
     margin: 5px auto 0;
     width: 100%;
     justify-content: center;
@@ -813,10 +813,10 @@ body #end h1 {
 }
 /* Keep the lake behind the full letter on shallow landscape screens. */
 @media (orientation: landscape) and (max-height: 540px) {
-  body:not([data-step="0"]) {
+  body:not([data-step="intro"]) {
     position: relative;
   }
-  body:not([data-step="0"]) #dawn,
+  body:not([data-step="intro"]) #dawn,
   #sky,
   #sky:before,
   #aurora {
@@ -1015,10 +1015,10 @@ body #collection h2 {
   }
 }
 @media (max-width: 800px), (max-height: 540px) {
-  body[data-step="1"] main {
+  body[data-step="album"] main {
     padding-block: 0;
   }
-  body[data-step="1"] footer {
+  body[data-step="album"] footer {
     min-height: 54px;
   }
 }
@@ -1038,5 +1038,87 @@ body #collection h2 {
   }
   #album .controls {
     margin-top: 6px;
+  }
+}
+
+#timeline {
+  margin-left: auto;
+  width: auto;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  border: 1px solid #91aeca;
+  border-radius: 22px;
+}
+#timeline[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+.previews span {
+  display: none;
+}
+.previews.timeline {
+  grid-template-columns: 1fr;
+  margin: 0 auto;
+  max-width: 540px;
+  padding: 4px 0 12px 20px;
+  background: linear-gradient(#a5bfd7, #a5bfd7) 6px 0 / 1px 100% no-repeat;
+}
+.previews.timeline button {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  aspect-ratio: auto;
+  overflow: visible;
+  color: var(--ink);
+  padding: 6px;
+}
+.previews.timeline button::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #50749a;
+  box-shadow: 0 0 0 3px #edf5fd;
+}
+.previews.timeline button[aria-current="true"] {
+  color: white;
+  background: var(--ink);
+}
+.previews.timeline img {
+  width: clamp(76px, 23vw, 108px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.previews.timeline span {
+  display: block;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 15px;
+}
+.previews.timeline :is(time, small) {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+#collection button:focus-visible {
+  outline: 3px solid #3b82b6;
+  outline-offset: 2px;
+}
+@media (max-width: 440px) {
+  body #collection h2 {
+    font-size: 25px;
+  }
+  #timeline {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .collection-bar button:last-child {
+    width: 32px;
   }
 }

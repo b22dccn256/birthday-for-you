@@ -1,7 +1,8 @@
+const { file, count, results } = require("./target.cjs");
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const dir = "test-results/chapters";
+const dir = results + "chapters";
 fs.mkdirSync(dir, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
@@ -10,7 +11,7 @@ fs.mkdirSync(dir, { recursive: true });
   });
   const results = {
     chrome: browser.version(),
-    bytes: fs.statSync("index.html").size,
+    bytes: fs.statSync(file).size,
     runs: [],
   };
   try {
@@ -59,9 +60,7 @@ fs.mkdirSync(dir, { recursive: true });
             return clear.apply(this, args);
           };
         });
-      await p.goto(
-        require("node:url").pathToFileURL(process.cwd() + "/index.html").href,
-      );
+      await p.goto(require("node:url").pathToFileURL(file).href);
       await p.evaluate(() => document.fonts.ready);
       const click = (s) => p.locator(s).click();
       const run = { width, height, live, scenes: [], errors };
@@ -148,7 +147,8 @@ fs.mkdirSync(dir, { recursive: true });
       assert(held.captionFits && held.buttonClear);
       run.heldPhoto = held;
       if (width === 360 || width === 1280) {
-        for (let j = 0; j < 30; j++) {
+        const total = String(count).padStart(2, "0");
+        for (let j = 0; j < count; j++) {
           const state = await p.evaluate(async () => {
             const im = document.querySelector(".print:nth-child(2) img");
             await im.decode();
@@ -162,18 +162,24 @@ fs.mkdirSync(dir, { recursive: true });
             ];
           });
           assert(state[0]);
-          assert.equal(state[1], String(j + 1).padStart(2, "0") + " / 30");
+          assert.equal(
+            state[1],
+            String(j + 1).padStart(2, "0") + " / " + total,
+          );
           if (state[2] > 1 || state[3] > 1)
             console.log("Caption", width, state);
           await p.locator("#deck").press("ArrowRight");
         }
 
         await click("#browse");
-        assert.equal(await p.locator(".previews button").count(), 30);
+        assert.equal(await p.locator(".previews button").count(), count);
         await click(".previews button:last-child");
-        assert.equal(await p.locator("output").textContent(), "30 / 30");
+        assert.equal(
+          await p.locator("output").textContent(),
+          total + " / " + total,
+        );
         await click("#next");
-        assert.equal(await p.locator("output").textContent(), "01 / 30");
+        assert.equal(await p.locator("output").textContent(), "01 / " + total);
         await click("#secret");
         await p.screenshot({ path: dir + "/" + width + "-globe.png" });
         await p.keyboard.press("Escape");

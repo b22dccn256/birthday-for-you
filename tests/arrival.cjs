@@ -1,7 +1,8 @@
+const { file, results } = require("./target.cjs");
 const { chromium } = require("playwright-core"),
   fs = require("node:fs"),
   assert = require("node:assert/strict");
-const dir = "test-results/arrival";
+const dir = results + "arrival";
 fs.mkdirSync(dir, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
@@ -55,9 +56,7 @@ fs.mkdirSync(dir, { recursive: true });
           };
         }
       });
-      await p.goto(
-        require("url").pathToFileURL(process.cwd() + "/index.html").href,
-      );
+      await p.goto(require("url").pathToFileURL(file).href);
       await p.evaluate(() => document.fonts.ready);
       const metrics = await p.evaluate(async (measure) => {
         const button = document.querySelector("#intro button"),
@@ -108,7 +107,7 @@ fs.mkdirSync(dir, { recursive: true });
           ).backgroundImage.startsWith('url("data:image/png'),
           headingFont: document.fonts.check(
             'italic 500 60px "Cormorant Garamond"',
-            "Gửi Trần,",
+            title.textContent,
           ),
           overflow: document.documentElement.scrollWidth - innerWidth,
           buttons: [...document.querySelectorAll("a,button")].filter(

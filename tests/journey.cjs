@@ -1,3 +1,4 @@
+const { file, results, demo } = require("./target.cjs");
 const { chromium } = require("playwright-core"),
   assert = require("assert");
 (async () => {
@@ -27,17 +28,38 @@ const { chromium } = require("playwright-core"),
           };
         });
       await p.goto(
-        require("url").pathToFileURL(require("path").resolve("index.html"))
-          .href,
+        require("url").pathToFileURL(require("path").resolve(file)).href,
       );
       const click = (s) => p.locator(s).click();
+      if (!demo && width === 1280) {
+        const { recipient, date } = require("../private/card.json");
+        const [year, month, day] = date.split("-");
+        const content = (selector) =>
+          p.evaluate(
+            (s) => document.querySelector(s).textContent.trim(),
+            selector,
+          );
+        for (const section of ["intro", "party"]) {
+          assert.strictEqual(
+            await content("#" + section + " .date"),
+            [day, month, year].join(" · "),
+          );
+          assert((await content("#" + section + " h1")).includes(recipient));
+        }
+        assert.strictEqual(
+          await content("#ticket .date"),
+          "Phiếu quà tặng · " + day + "/" + month,
+        );
+        assert.strictEqual(await content("#letter h2"), recipient + " ơi,");
+        assert.strictEqual(await content("#end h1"), recipient + " ơi,");
+      }
       async function shot(name) {
         if (!fallback) {
           await p.waitForTimeout(
             name === "intro" ? 2450 : name === "final" ? 2400 : 850,
           );
           await p.screenshot({
-            path: "test-results/" + width + "-" + name + ".png",
+            path: results + width + "-" + name + ".png",
             fullPage: true,
           });
         }
@@ -54,7 +76,7 @@ const { chromium } = require("playwright-core"),
       await shot("album");
       await click("#browse");
       await shot("grid");
-      await click(".previews button:nth-child(8)");
+      await click(".previews button:last-child");
       await click("#next");
       await click(".print:nth-child(2)");
       await click("#zoom button");
@@ -94,7 +116,7 @@ const { chromium } = require("playwright-core"),
         await p.waitForTimeout(780);
         assert(await p.isVisible("#party"));
         await p.screenshot({
-          path: "test-results/" + width + "-moonlight.png",
+          path: results + width + "-moonlight.png",
         });
       }
       await p.waitForSelector("#seal");

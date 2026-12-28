@@ -1,12 +1,7 @@
 * {
   box-sizing: border-box;
 }
-:root {
-  --ink: #173658;
-  --glass: #f8fcffba;
-  --frozen: #e3f1fc;
-  --night: #091c37;
-}
+
 body {
   margin: 0;
   color: var(--ink);

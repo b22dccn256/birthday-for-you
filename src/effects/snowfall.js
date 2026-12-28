@@ -1,3 +1,4 @@
+import { card } from "../config.js";
 const snow = document.querySelector("#snowfall"),
   s = snow.getContext("2d");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,25 +10,27 @@ let w,
 function resize() {
   w = snow.width = innerWidth;
   h = snow.height = innerHeight;
-  flakes = Array.from({ length: Math.min(245, w * 0.23) }, (_, i) => ({
+  flakes = Array.from({ length: Math.min(card.flakes, w * 0.23) }, (_, i) => ({
     x: rand() * w,
     y: rand() * h,
     r: [0.72, 1.45, 2.85][i % 3],
     p: rand() * 6,
   }));
 }
-resize();
-addEventListener("resize", () => {
+if (s) {
   resize();
-  if (reduce) draw(0);
-});
+  addEventListener("resize", () => {
+    resize();
+    if (reduce) draw(0);
+  });
+}
 let last = 0;
 function draw(t) {
   if (!reduce) requestAnimationFrame(draw);
   if (t - last < 33 && t) return;
   last = t;
   s.clearRect(0, 0, w, h);
-  const opening = document.body.dataset.step === "0";
+  const opening = document.body.dataset.step === "intro";
   const limit = opening
     ? Math.min(navigator.hardwareConcurrency <= 4 ? 95 : 200, flakes.length)
     : flakes.length;
@@ -53,4 +56,4 @@ function draw(t) {
     f.y = (f.y + r * 0.38) % h;
   }
 }
-draw(0);
+if (s) draw(0);

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gửi cậu một trời sao</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at bottom,#704378,#292350 52%,#10132f);color:#fff5de;display:grid;place-items:center;min-height:100svh;padding:26px;text-align:center;font:17px/1.6 Georgia,serif}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;width:min(100%,510px);background:#151635e8;border:1px solid #eac39280;border-radius:140px 140px 22px 22px;padding:44px 7% 35px;box-shadow:0 20px 70px #09072488}
+@media(min-width:600px){main{padding:52px}}
+small{font:600 11px Arial;letter-spacing:3px;color:#ffd89b}
+h1{font-size:clamp(36px,7vw,54px);line-height:1.12;font-weight:400;margin:20px auto}
+em{color:#ffbdbe}
+summary{cursor:pointer;background:#ffe0ae;color:#302040;padding:10px 24px;border-radius:32px;list-style:none;display:inline-block;font:bold 16px/1.5 Arial}
+details[open] summary{background:none;color:#ffd89b;font-size:0}
+details[open] summary:after{content:"✦  Khép thư  ✦";font-size:14px}
+article{text-align:left;font:italic 19px/1.55 "Segoe Print","Bradley Hand",cursive}
+footer{font:13px Arial;color:#e4d3ee;margin-top:22px}
+@media(prefers-reduced-motion:reduce){footer{display:none}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<main>
+<svg viewBox="0 0 160 104" width="145" aria-hidden="true">
+<path fill="#ffcf83" d="M80 0Q59 26 80 27Q94 24 80 0M25 18l3 9 8 3-8 3-3 9-3-9-8-3 8-3M132 6l3 10 9 3-9 3-3 10-3-10-9-3 9-3"/>
+<rect x="76" y="30" width="8" height="29" fill="#ffb6c8"/>
+<rect x="29" y="51" width="102" height="44" rx="8" fill="#d47593"/>
+<path fill="#ffefdc" d="M29 69V57Q29 47 40 47H120Q131 47 131 57V70Q124 80 114 68T97 68T80 68T63 68T46 68T29 69"/>
+<path stroke="#ffcf83" stroke-width="4" stroke-linecap="round" d="M18 96H142"/>
+</svg>
+<div><small>GỬI CẬU MỘT TRỜI SAO</small></div>
+<h1>Chúc mừng<br><em>sinh nhật cậu!</em></h1>
+<details><summary>Mở thư</summary>
+<article>Cậu này,
+<p>Có những chuyện vừa xảy ra là tớ đã nghĩ ngay đến việc kể cho cậu nghe. Có khi chỉ là một câu đùa rất nhạt mà tớ biết chắc hai đứa mình sẽ cười mãi.</p>
+<p>Tuổi mới, chúc cậu có thật nhiều ngày vui đến mức quên nhìn đồng hồ. Còn những hôm chẳng vui chút nào, cứ nhắn tớ nhé. Tớ vẫn ở đây, nghe cậu kể từ đầu.</p>
+<em>Thật vui vì được làm bạn với cậu.</em></article></details>
+<footer>Chạm vào bầu trời để thắp pháo hoa</footer>
+</main>
+<script>
+const sky=document.querySelector('canvas'),ctx=sky.getContext('2d'),letter=document.querySelector('details');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let stars=[],sparks=[],frame;
+function draw(){
+  ctx.clearRect(0,0,sky.width,sky.height);
+  ctx.fillStyle='#ffedca';
+  for(const [x,y,r] of stars)ctx.fillRect(x,y,r,r);
+  for(const p of sparks){
+    ctx.globalAlpha=p.life/65;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+    p.x+=p.dx;p.y+=p.dy;p.dy+=.045;p.life--;
+  }
+  ctx.globalAlpha=1;
+  sparks=sparks.filter(p=>p.life>0);
+  frame=sparks.length?requestAnimationFrame(draw):0;
+}
+function resize(){
+  sky.width=innerWidth;sky.height=innerHeight;
+  stars=Array.from({length:190},()=>[Math.random()*innerWidth,Math.random()*innerHeight,Math.random()*2]);
+  if(!frame)draw();
+}
+function burst(x,y){
+  if(reduced.matches)return;
+  for(let i=0;i<90;i++){
+    const a=i*2.4,v=1+Math.random()*4;
+    sparks.push({x,y,dx:v*Math.cos(a),dy:v*Math.sin(a),life:65,color:['#ffd78f','#ff9bb9','#91edff'][i%3]});
+  }
+  if(!frame)frame=requestAnimationFrame(draw);
+}
+addEventListener('resize',resize);resize();
+addEventListener('click',e=>{if(!e.target.closest('main'))burst(e.clientX,e.clientY)});
+letter.ontoggle=()=>{if(letter.open)[.08,.92].forEach((f,i)=>setTimeout(()=>burst(innerWidth*f,innerHeight*.28),i*320))};
+</script>
+</html>

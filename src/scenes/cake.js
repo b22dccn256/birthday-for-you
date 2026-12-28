@@ -1,5 +1,11 @@
 import * as T from "three";
 
+// One clock keeps the wicks, light and smoke in step with the scene.
+export const wish = { started: null, out: [1520, 2020, 2520] };
+function ease(n) {
+  const x = Math.max(0, Math.min(1, n));
+  return x * x * (3 - 2 * x);
+}
 export function init() {
   const view = document.querySelector("#cake"),
     reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -213,39 +219,47 @@ export function init() {
       draw(performance.now());
     }
   };
-  let started = null;
+
   const world = new T.Vector3();
   function draw(t) {
-    const blowing =
-      document.body.dataset.step === "2" &&
-      document.body.classList.contains("night");
-    if (blowing) started ??= t;
-    else started = null;
-    const progress =
-      blowing && !reduce ? Math.min(1, Math.max(0, (t - started) / 1450)) : 0;
-    cam.zoom = 1 + 0.085 * progress;
+    const elapsed = wish.started === null ? 0 : Math.max(0, t - wish.started);
+    const progress = ease(elapsed / 3150);
+    cam.zoom = 1 + 0.07 * ease(elapsed / 4100);
     cam.updateProjectionMatrix();
-    sun.intensity = 1.95 - progress * 1.43;
-    ambient.intensity = 1.45 - progress * 0.9;
-    rim.intensity = 2.2 + progress * 0.6;
+    sun.intensity = 1.95 - progress * 1.33;
+    ambient.intensity = 1.45 - progress * 0.81;
+    rim.intensity = 2.2 + progress * 0.66;
 
     group.rotation.y = angle + (reduce ? 0 : 0.105 * Math.sin(t * 0.0008));
     group.position.y = 0;
-    for (const [i, f] of flames.entries()) {
-      f.visible =
-        Math.floor(i / 3) >= Number(document.body.dataset.extinguished || 0);
-      if (f.isMesh && !reduce)
-        f.scale.y =
-          (f.scale.x < 0.07 ? 0.105 : 0.18) +
-          0.018 * Math.sin(t * 0.009 + f.position.x);
-    }
-
     for (const [j, glow] of sparkles.entries()) {
-      const fire = flames[3 * j];
-      glow.visible = fire.visible;
-      fire.rotation.z = progress * Math.sin(t * 0.025) * 0.6;
-      if (blowing && fire.visible) {
-        fire.getWorldPosition(world).project(cam);
+      const [fire, core, light] = flames.slice(3 * j, 3 * j + 3);
+      const tail = wish.out[j] - elapsed;
+      const strength = ease(tail / 430);
+      const lean = ease(1 - tail / 680) * (0.82 + 0.11 * Math.sin(t * 0.029));
+      const flicker = reduce
+        ? 0
+        : 0.018 * Math.sin(t * 0.009 + fire.position.x);
+      for (const flame of [fire, core]) {
+        const inner = flame === core;
+        const height = ((inner ? 0.105 : 0.18) + flicker) * strength;
+        flame.visible = strength > 0;
+        flame.scale.set(
+          (inner ? 0.051 : 0.083) * strength,
+          height,
+          (inner ? 0.055 : 0.083) * strength,
+        );
+        flame.rotation.z = -lean;
+        flame.position.x = light.position.x + Math.sin(lean) * height * 0.65;
+        flame.position.y =
+          light.position.y - 0.05 + Math.cos(lean) * height * 0.8;
+      }
+      // A zero-intensity light keeps Three's light count (and shader) stable.
+      light.intensity = 1.25 * strength;
+      glow.visible = strength > 0;
+      glow.scale.setScalar(1.53 * strength);
+      if (wish.started !== null) {
+        light.getWorldPosition(world).project(cam);
         view.dataset["x" + j] = 50 + world.x * 50;
         view.dataset["y" + j] = 50 - world.y * 50;
       }

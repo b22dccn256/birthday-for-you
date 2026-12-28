@@ -124,7 +124,7 @@ fs.mkdirSync(dir, { recursive: true });
       }
       await check("album", "#go");
       if (width === 360 || width === 1280) {
-        for (let j = 0; j < 7; j++) {
+        for (let j = 0; j < 37; j++) {
           const state = await p.evaluate(async () => {
             const im = document.querySelector(".print:nth-child(2) img");
             await im.decode();
@@ -138,11 +138,18 @@ fs.mkdirSync(dir, { recursive: true });
             ];
           });
           assert(state[0]);
-          assert.equal(state[1], "0" + (j + 1) + " / 07");
+          assert.equal(state[1], String(j + 1).padStart(2, "0") + " / 37");
           if (state[2] > 1 || state[3] > 1)
             console.log("Caption", width, state);
           await p.locator("#deck").press("ArrowRight");
         }
+
+        await click("#browse");
+        assert.equal(await p.locator(".previews button").count(), 37);
+        await click(".previews button:last-child");
+        assert.equal(await p.locator("output").textContent(), "37 / 37");
+        await click("#next");
+        assert.equal(await p.locator("output").textContent(), "01 / 37");
         await click("#secret");
         await p.screenshot({ path: dir + "/" + width + "-globe.png" });
         await p.keyboard.press("Escape");

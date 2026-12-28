@@ -52,6 +52,9 @@ const { chromium } = require("playwright-core"),
       await shot("intro");
       await click("#intro button");
       await shot("album");
+      await click("#browse");
+      await shot("grid");
+      await click(".previews button:nth-child(8)");
       await click("#next");
       await click(".print:nth-child(2)");
       await click("#zoom button");
@@ -76,6 +79,14 @@ const { chromium } = require("playwright-core"),
         !fallback,
       );
       await click("#blow");
+      if (!fallback) {
+        await p.waitForSelector('body[data-extinguished="3"]');
+        await p.waitForTimeout(780);
+        assert(await p.isVisible("#party"));
+        await p.screenshot({
+          path: "test-results/" + width + "-moonlight.png",
+        });
+      }
       await p.waitForSelector("#seal");
       await shot("seal");
       await click("#seal");

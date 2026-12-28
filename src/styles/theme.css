@@ -297,7 +297,7 @@ dialog::backdrop {
   background: #091c3785;
   backdrop-filter: blur(9px);
 }
-dialog button:first-child {
+dialog > button:first-child {
   position: absolute;
   top: 12px;
   right: 12px;

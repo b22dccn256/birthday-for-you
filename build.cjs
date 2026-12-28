@@ -25,7 +25,7 @@ const faces =
 const js = require("esbuild").buildSync({
   entryPoints: ["src/main.js"],
   bundle: true,
-  loader: { ".jpg": "dataurl" },
+  loader: { ".jpg": "dataurl", ".webp": "dataurl" },
   write: false,
   minify: true,
   legalComments: "inline",

@@ -20,7 +20,7 @@
 <button class="print" aria-label="Phóng to ảnh"><img alt="Ảnh đang chọn"><span></span></button>
 <button class="print" aria-label="Ảnh tiếp theo"><img alt=""></button>
 </div>
-<div class="controls"><button id="prev" aria-label="Ảnh trước">←</button><output aria-live="polite"></output><button id="next" aria-label="Ảnh sau">→</button></div>
+<div class="controls"><button id="prev" aria-label="Ảnh trước">←</button><button id="browse" title="Xem tất cả ảnh" aria-label="Xem tất cả ảnh" aria-haspopup="dialog"><i data-lucide="grid-2x2"></i><output aria-live="polite"></output></button><button id="next" aria-label="Ảnh sau">→</button></div>
 <button id="choose"><i data-lucide="image-plus"></i> Chọn ảnh trên máy</button><input type="file" hidden multiple accept="image/*" id="files">
 </div>
 <div class="winter">
@@ -28,6 +28,9 @@
 <button id="go" data-to="2" class="primary">Đến bàn tiệc <i data-lucide="arrow-right"></i></button>
 </div>
 </section>
+<dialog id="collection" aria-labelledby="collection-title">
+<div class="collection-bar"><h2 id="collection-title">Miền ký ức</h2><button aria-label="Đóng album">×</button></div>
+<div class="previews"></div></dialog>
 <dialog id="zoom" aria-label="Ảnh phóng to"><button class="close" aria-label="Đóng ảnh">×</button><img alt="Ảnh album"></dialog>
 
 <section id="party" hidden><div class="copy"><div class="date">09 · 02 · 2004</div><h1>Happy Birthday,<br><em>Trần.</em></h1>

@@ -2,7 +2,7 @@ import { arrival } from "./scenes/arrival.js";
 import "./effects/snowfall.js";
 import "./scenes/music.js";
 import "./scenes/memories.js";
-import { init } from "./scenes/cake.js";
+import { init, wish } from "./scenes/cake.js";
 import { resetGift } from "./scenes/gift.js";
 import { finale } from "./effects/finale.js";
 import {
@@ -11,9 +11,12 @@ import {
   Snowflake,
   Wind,
   ImagePlus,
+  Grid2X2,
   RotateCcw,
 } from "lucide";
-createIcons({ icons: { ArrowRight, Snowflake, Wind, ImagePlus, RotateCcw } });
+createIcons({
+  icons: { ArrowRight, Snowflake, Wind, ImagePlus, Grid2X2, RotateCcw },
+});
 const $ = (s) => document.querySelector(s),
   body = document.body,
   scenes = [...document.querySelectorAll("main>section")];
@@ -58,6 +61,8 @@ function go(i, direct = false) {
   const seq = ++revision;
   stop?.();
   stop = null;
+  const fromCake = current === 2 && i === 3 && wish.started !== null && !direct;
+  wish.started = null;
   current = i;
   body.dataset.step = i;
   body.classList.toggle("night", i >= 3);
@@ -95,7 +100,15 @@ function go(i, direct = false) {
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
     scrollTo(0, 0);
-    if (!reduced)
+    if (fromCake && !reduced) {
+      el.animate(
+        [
+          { opacity: 0, transform: "translateY(14px) scale(.955)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 1250, easing: "cubic-bezier(.23,.65,.35,1)" },
+      );
+    } else if (!reduced)
       el.animate(
         [
           { opacity: 0, filter: "blur(10px)", transform: "scale(.96)" },
@@ -122,39 +135,61 @@ $("#seal").onclick = () => {
     reduced ? 0 : 810,
   );
 };
-$("#blow").onclick = () => {
-  const seq = revision;
-  $("#blow").disabled = true;
-  body.classList.add("night");
-  for (let j = 0; j < 3; j++)
-    setTimeout(
-      () => {
-        if (revision !== seq) return;
-        body.dataset.extinguished = j + 1;
-        if (reduced) return;
-        const puff = document.createElement("span");
-        puff.className = "smoke";
-        puff.style.left = ($("#cake").dataset["x" + j] || 40 + j * 10) + "%";
-        puff.style.top = ($("#cake").dataset["y" + j] || [26, 21, 29][j]) + "%";
-        $(".stage").append(puff);
-        puff
-          .animate(
-            [
-              { opacity: 0.85 },
-              { opacity: 0, transform: "translate(12px,-70px) scale(3)" },
-            ],
-            { duration: 1050 },
-          )
-          .finished.then(() => puff.remove());
+function smoke(j) {
+  const canvas = $("#cake"),
+    puff = document.createElement("span");
+  const drawn = body.classList.contains("ready");
+  const size = $(".stage").clientWidth;
+  const x = drawn ? Number(canvas.dataset["x" + j]) : [40, 51, 61][j];
+  const y = drawn ? Number(canvas.dataset["y" + j]) : [24, 20, 28][j];
+  puff.className = "smoke";
+  puff.style.left = x + "%";
+  puff.style.top = (size * y) / 100 + "px";
+  $(".stage").append(puff);
+  const drift = puff.animate(
+    [
+      { opacity: 0, transform: "translate(-50%, -30%) scale(.25)" },
+      {
+        opacity: 0.73,
+        offset: 0.2,
+        transform: "translate(2px,-16px) scale(.7)",
       },
-      reduced ? 0 : 330 + j * 380,
-    );
-  setTimeout(
-    () => {
-      if (revision === seq) go(3);
-    },
-    reduced ? 0 : 2150,
+      {
+        opacity: 0.36,
+        offset: 0.53,
+        transform: "translate(-6px,-36px) scale(1.25)",
+      },
+      { opacity: 0, transform: "translate(15px,-76px) scale(2.3)" },
+    ],
+    { duration: 1750, easing: "ease-out" },
   );
+  drift.onfinish = () => puff.remove();
+}
+$("#blow").onclick = () => {
+  if (current !== 2 || wish.started !== null) return;
+  if (reduced) return go(3);
+  $("#blow").disabled = true;
+  wish.started = performance.now();
+  body.classList.add("night");
+  const timers = wish.out.map((time, j) =>
+    setTimeout(() => {
+      body.dataset.extinguished = j + 1;
+      smoke(j);
+    }, time),
+  );
+  const fade = $("#party").animate([{ opacity: 1 }, { opacity: 0 }], {
+    delay: 4100,
+    duration: 1550,
+    fill: "forwards",
+    easing: "ease-in-out",
+  });
+  fade.onfinish = () => go(3);
+  stop = () => {
+    timers.forEach(clearTimeout);
+    fade.onfinish = null;
+    fade.cancel();
+    document.querySelectorAll(".smoke").forEach((el) => el.remove());
+  };
 };
 $("#secret").onclick = () => $("#globe").showModal();
 $("#globe button").onclick = () => $("#globe").close();

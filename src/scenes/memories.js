@@ -1,13 +1,9 @@
 import photo0 from "../../assets/photos/01-Facebook.jpg";
 import photo1 from "../../assets/photos/02-Instagram.jpg";
 import photo2 from "../../assets/photos/03-Instagram.jpg";
-import photo3 from "../../assets/photos/04-Instagram.jpg";
-import photo4 from "../../assets/photos/05-Facebook.jpg";
-import photo5 from "../../assets/photos/06-Instagram.jpg";
 import photo6 from "../../assets/photos/07-Facebook.jpg";
 import photo7 from "../../assets/photos/08-Instagram.webp";
 import photo8 from "../../assets/photos/09-Instagram.webp";
-import photo9 from "../../assets/photos/10-Instagram.webp";
 import photo10 from "../../assets/photos/11-Instagram.webp";
 import photo11 from "../../assets/photos/12-Instagram.webp";
 import photo12 from "../../assets/photos/13-Instagram.webp";
@@ -23,18 +19,15 @@ import photo21 from "../../assets/photos/22-Instagram.webp";
 import photo22 from "../../assets/photos/23-Instagram.webp";
 import photo23 from "../../assets/photos/24-Instagram.webp";
 import photo24 from "../../assets/photos/25-Instagram.webp";
-import photo25 from "../../assets/photos/26-Instagram.webp";
 import photo26 from "../../assets/photos/27-Instagram.webp";
 import photo27 from "../../assets/photos/28-Instagram.webp";
 import photo28 from "../../assets/photos/29-Instagram.webp";
-import photo29 from "../../assets/photos/30-Instagram.webp";
 import photo30 from "../../assets/photos/31-Instagram.webp";
 import photo31 from "../../assets/photos/32-Instagram.webp";
 import photo32 from "../../assets/photos/33-Instagram.webp";
 import photo33 from "../../assets/photos/34-Instagram.webp";
 import photo34 from "../../assets/photos/35-Instagram.webp";
 import photo35 from "../../assets/photos/36-Instagram.webp";
-import photo36 from "../../assets/photos/37-Instagram.webp";
 (() => {
   const one = (s) => document.querySelector(s),
     deck = one("#deck"),
@@ -44,13 +37,9 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       photo0,
       photo1,
       photo2,
-      photo3,
-      photo4,
-      photo5,
       photo6,
       photo7,
       photo8,
-      photo9,
       photo10,
       photo11,
       photo12,
@@ -66,30 +55,23 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       photo22,
       photo23,
       photo24,
-      photo25,
       photo26,
       photo27,
       photo28,
-      photo29,
       photo30,
       photo31,
       photo32,
       photo33,
       photo34,
       photo35,
-      photo36,
     ],
     labels = [
       "Hôm nay là của cậu",
       "Nắng bên ô cửa",
       "Một chút dịu dàng",
-      "Chuyện trong trang sách",
-      "Một phút thảnh thơi",
-      "Dạo quanh bờ hồ",
       "Thêm một điều ước",
       "Tuổi mới, dáng mới",
       "Ôm cả tuổi vui",
-      "Tặng cậu một bông",
       "Đang nghĩ món gì?",
       "Hai phần vui vẻ",
       "Một chiều có hoa",
@@ -105,46 +87,37 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
       "A lô, đi chơi nhé?",
       "Thêm một ly nữa",
       "Góc phố cũ",
-      "Đổi vai nhiếp ảnh",
       "Bùa vui vẻ",
       "Một chút phép màu",
       "Gửi cậu trái tim",
-      "Qua ống kính",
       "Lạc giữa kệ sách",
       "Hồ chiều lộng gió",
       "Khi phố lên đèn",
       "Gió bên sông",
       "Một ngày thảnh thơi",
       "Biển và cậu",
-      "Cười lên, Trần ơi!",
     ],
     index = 0;
   // Vertical framing of the wider keepsake, keyed by the printed photo number.
   // The original and the full-screen view always retain the complete picture.
   const focusY = {
     2: 18,
-    4: 13,
-    5: 16,
-    6: 0,
-    7: 16,
-    9: 18,
+    4: 16,
+    6: 18,
+    7: 13,
+    8: 7,
+    9: 9,
     10: 14,
-    11: 13,
-    12: 7,
-    13: 9,
-    14: 14,
-    16: 60,
-    18: 15,
-    20: 66,
-    21: 45,
-    22: 62,
-    24: 16,
-    27: 15,
-    28: 4,
-    30: 14,
-    31: 12,
-    32: 41,
-    37: 43,
+    12: 60,
+    14: 15,
+    16: 66,
+    17: 45,
+    18: 62,
+    20: 16,
+    22: 15,
+    23: 4,
+    25: 12,
+    26: 41,
   };
   function paint(step = 0) {
     index = (index + step + images.length) % images.length;
@@ -156,7 +129,6 @@ import photo36 from "../../assets/photos/37-Instagram.webp";
     prints[1].querySelector("span").textContent = labels[index];
     const held = one(".card img");
     held.src = images[index];
-    held.classList.toggle("diptych", images[index] === photo5);
     held.style.objectPosition =
       "50% " +
       (images[index].startsWith("blob:") ? 42 : (focusY[index + 1] ?? 29)) +

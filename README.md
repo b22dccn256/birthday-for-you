@@ -1,61 +1,49 @@
-# Một mùa đông dành cho Trần
+# Lumière d’hiver
 
-**Birthday For You · V3.1 · Lumière d’hiver**
+**Thiệp sinh nhật 3D tương tác trên trình duyệt**
 
-Một tấm thiệp sinh nhật tương tác gồm sáu cảnh, từ mặt hồ băng buổi sớm đến đêm cực quang. Toàn bộ hình ảnh, phông chữ, âm nhạc và mã chạy trong một tệp HTML độc lập.
+[Mở website](https://b22dccn256.github.io/birthday-for-you/) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
-[Mở thiệp trên điện thoại](https://b22dccn256.github.io/birthday-for-you/) hoặc [tải thiệp ngoại tuyến](https://github.com/b22dccn256/birthday-for-you/raw/refs/heads/main/index.html) và mở tệp `index.html` trong trình duyệt hiện đại. Nếu trình duyệt hiển thị mã nguồn, hãy lưu tệp về máy trước khi mở.
+Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
 
-> Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.
+## Cách sử dụng
 
-![Album mùa đông và người tuyết cầm ảnh](album.png)
+1. Mở website trên điện thoại hoặc máy tính và chọn **Mở thiệp**. Nhấn **Bật nhạc** nếu muốn nghe nhạc nền.
+2. Vuốt qua album hoặc chọn biểu tượng lưới để tìm nhanh một ảnh. Chạm ảnh giữa để phóng to. Trên máy tính, chọn album rồi dùng phím **←** và **→**.
+3. Chọn **Đến bàn tiệc**, kéo để xoay bánh rồi nhấn **Ước và thổi nến**. Hiệu ứng tự chạy mà không cần quyền truy cập micro.
+4. Chạm con dấu để đọc thư, mở hộp quà rồi chọn **Ngắm cực quang**. Dùng các nút ở chân trang để quay lại một cảnh bất kỳ.
 
-## Sáu cảnh trên mặt hồ mùa đông
+**Lưu bưu thiếp** — Từ album, chọn ảnh rồi chạm bông tuyết ở góc trên bên trái. Chạm quả cầu để đổi ảnh. Chọn **Lưu bưu thiếp** để lưu tệp PNG 1080 × 1350 px về máy.
 
-| Cảnh | Trải nghiệm |
+**Xem ngoại tuyến** — Nếu đã có bản phát hành, mở `index.html` bằng trình duyệt. Các liên kết đến trang bên ngoài cần kết nối Internet.
+
+## Công nghệ
+
+| Thành phần | Vai trò |
 | --- | --- |
-| 01 · Lời mời | Tinh thể băng đổi ánh sáng theo con trỏ. Chọn **Mở thiệp** bất cứ lúc nào. |
-| 02 · Miền ký ức | Vuốt, dùng phím mũi tên hoặc chọn ảnh hai bên. Người tuyết cầm đúng tấm ảnh đang xem. Nhấn ảnh giữa để phóng to. Chạm biểu tượng lưới cạnh số ảnh để chọn nhanh một trong 37 tấm. |
-| 03 · Bàn tiệc | Kéo hoặc dùng phím mũi tên khi chọn bánh để xoay mô hình 3D. Sau khi thổi, ba ngọn nến tắt lần lượt. Bánh vẫn hiện dưới ánh trăng trước khi phong thư xuất hiện. |
-| 04 · Lá thư | Chạm con dấu bạc để mở phong thư. Có thể đến thẳng lời chúc bằng nút **Đọc thư** ở album hoặc bàn tiệc. |
-| 05 · Món quà | Chạm hộp quà để mở nắp, nhận một trong bốn phiếu và bốc lại nếu thích. |
-| 06 · Cực quang | Những hạt sáng ghép thành lời chúc trên nền trời đêm. Chọn **Xem lại hành trình** để trở về hồ băng buổi sáng. |
+| Three.js và WebGL 2 | Dựng tinh thể băng, bánh và hộp quà. Điều khiển góc nhìn, vật liệu và nguồn sáng theo tương tác. |
+| Canvas 2D | Vẽ tuyết, cực quang, pháo hoa và chữ từ các hạt sáng. Kết xuất bưu thiếp ngay trên thiết bị. |
+| CSS, Web Animations API và Motion | Tạo chiều sâu cho album, điều phối chuyển cảnh và hiệu ứng mở quà. |
+| Web Audio API | Tổng hợp giai điệu sau thao tác bật nhạc của người xem. |
+| esbuild và Node.js | Đóng gói JavaScript, CSS, ảnh và phông chữ vào một tệp HTML độc lập. |
+| Playwright và Chrome | Kiểm tra điều hướng, hiển thị và tương tác trong điều kiện ngoại tuyến. |
 
-Chạm bông tuyết cạnh ngày sinh để mở quả cầu kỷ niệm. Chạm quả cầu để đổi ảnh hoặc lưu bưu thiếp PNG 1080 × 1350. Từ album, sáu nút ở chân trang cho phép chuyển cảnh tự do. Nhạc chỉ phát khi người xem chọn **Bật nhạc**.
+Khi WebGL 2 không khả dụng, trình duyệt dùng ảnh kết xuất sẵn cho các vật thể 3D. Người xem vẫn có thể thổi nến, đọc thư và mở quà. Trang cũng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
 
-### Khả năng truy cập và quyền riêng tư
+## Kiểm thử
 
-- Thiệp tôn trọng tùy chọn giảm chuyển động. Khi thiết bị thiếu WebGL 2, ảnh kết xuất sẵn thay thế tinh thể, bánh và hộp quà. Vẫn có thể thổi nến và nhận quà.
-- 37 ảnh mặc định được nhúng sẵn trong bản phát hành công khai. Ảnh chọn thêm từ máy chỉ dùng trong phiên xem hiện tại. Thiệp không tải ảnh lên máy chủ.
-- Các liên kết Instagram và Facebook ở cảnh cuối chỉ mở khi người xem chọn và cần Internet. Hành trình chính hoạt động ngoại tuyến.
+Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Với các phụ thuộc đã cài đặt, chạy `npm run build` để cập nhật bản HTML trước khi kiểm thử.
 
-## Phát triển
-
-Dùng Node.js 22, npm và Google Chrome cho các bài kiểm thử. Three.js dựng mô hình, Canvas 2D vẽ tuyết và cực quang, Motion xử lý hiệu ứng phiếu quà. Phong cảnh ngang và dọc được tạo riêng cho thiệp bằng ImageGen. Bản dựng nhúng giấy phép thư viện và phông chữ Be Vietnam Pro, Cormorant Garamond.
-
-```sh
-npm ci
-npm run build
-npm test
-npm run test:arrival
-npm run test:chapters
-```
-
-Playwright mở trực tiếp tệp HTML trong Chrome ở chế độ ngoại tuyến. Kết quả cục bộ nằm trong `test-results/`.
-
-- `npm test` kiểm tra hành trình ở bốn chiều rộng, gồm cả trường hợp thiếu WebGL, tải PNG và điều khiển nhạc.
-- `npm run test:arrival` kiểm tra chín cấu hình của cảnh đầu và ghi số liệu vào `arrival/report.json`.
-- `npm run test:chapters` kiểm tra bố cục cảnh 02–06 ở tám kích thước, đối chiếu 37 ảnh với người tuyết và quả cầu, thử chọn ảnh từ máy và ghi số liệu vào `chapters/report.json`. Nhịp gọi requestAnimationFrame và nhịp vẽ WebGL được đo riêng.
-
-| Tệp hoặc thư mục | Nội dung |
+| Lệnh | Phạm vi |
 | --- | --- |
-| `src/page.html` | Lời chúc, lá thư và bố cục |
-| `src/config.js` | Nội dung bốn phiếu quà |
-| `src/main.js` | Chuyển cảnh, phong thư và xuất bưu thiếp |
-| `src/scenes/` | Tinh thể, album, bánh, nhạc và hộp quà |
-| `src/effects/` | Tuyết rơi, chữ hạt sáng, cực quang và pháo hoa |
-| `src/styles/` | Kiểu chữ, màu sắc, chuyển động và bố cục thích ứng |
-| `assets/` | Phong cảnh, mô hình kết xuất sẵn, người tuyết và album |
-| `build.cjs` | Đóng gói toàn bộ tài nguyên vào `index.html` |
+| `npm test` | Hành trình qua sáu cảnh, điều khiển nhạc, xuất PNG và chế độ thiếu WebGL. |
+| `npm run test:arrival` | Cảnh mở đầu, vị trí nút chính và thời gian hiển thị trên nhiều kích thước màn hình. |
+| `npm run test:chapters` | Bố cục các cảnh tiếp theo, chọn ảnh, đồng bộ album với quả cầu và nhịp vẽ WebGL. |
 
-Để thay ảnh, giữ nguyên tên tệp trong `assets/photos/` và sửa chú thích trong `src/scenes/memories.js`. Sau khi chỉnh sửa mã nguồn, chạy lại `npm run build` và commit cả `index.html` để cập nhật bản phát hành.
+Playwright ghi ảnh chụp và số liệu vào `test-results/`. Hãy kiểm tra ảnh chụp trước khi đính kèm vào báo lỗi công khai.
+
+## Quyền riêng tư và sử dụng lại
+
+- Ảnh chọn qua **Chọn ảnh trên máy** chỉ thay đổi album trong phiên xem hiện tại. Trình duyệt xử lý ảnh tại chỗ. Tải lại trang để trở về album mặc định.
+- Nội dung đi kèm bản phát hành có thể được xem công khai. Vui lòng tôn trọng quyền riêng tư của những người xuất hiện trong ảnh.
+- Vui lòng xin phép chủ sở hữu trước khi sao chép, đăng lại hoặc sử dụng mã nguồn, thiết kế và nội dung của dự án cho mục đích khác. Thư viện và phông chữ tuân theo giấy phép riêng được đính kèm trong bản dựng.

@@ -81,4 +81,18 @@ for (const name of [
     ).replaceAll("--", "—") +
     " -->";
 }
+// GitHub Pages also serves files outside the bundled HTML. Flag leftover photos.
+const photoDir = "assets/photos";
+const unusedPhotos = fs.readdirSync(photoDir).filter((name) => {
+  const file = path.join(photoDir, name);
+  if (!fs.statSync(file).isFile()) return true;
+  const encoded = fs.readFileSync(file).toString("base64");
+  return !encoded || !html.includes("," + encoded);
+});
+if (unusedPhotos.length) {
+  throw new Error(
+    "Unbundled files in assets/photos. Move them outside the public project before building: " +
+      unusedPhotos.join(", "),
+  );
+}
 fs.writeFileSync("index.html", html);

@@ -1,8 +1,8 @@
 # Lumière d’hiver
 
-**Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.4 cục bộ**
+**Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.4.0**
 
-[Website phiên bản trước](https://b22dccn256.github.io/birthday-for-you/) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
+[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
 
@@ -72,7 +72,7 @@ Chạy `npm run test:audio` để thử bằng micro giả lập và WAV im lặ
 
 ## Dựng thiệp 2.0
 
-Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài phụ thuộc, chỉ cần gửi một tệp HTML đã dựng. Tệp ở gốc dự án vẫn là bản cũ.
+Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài phụ thuộc, chỉ cần gửi một tệp HTML đã dựng. Tệp index.html ở gốc là bản chốt 2.4.0. Lệnh dựng không tự ghi đè tệp này.
 
 | Mục đích | Lệnh | Hồ sơ nguồn | Tệp xuất |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài 
 - Giữ `schemaVersion` bằng 1. Đặt `id`, tên người nhận `recipient`, chữ ký `sender` (có thể để trống) và ngày `date` dạng YYYY-MM-DD. Mỗi phần tử trong `letter` là một đoạn văn, có thể chèn `{recipient}`. Mỗi phần tử trong `gifts` là cặp tiêu đề và nội dung. `links` tùy chọn chứa các cặp nhãn và URL HTTPS.
 - Mỗi mục `memories` có ID duy nhất, `file` dạng photos/ten-anh.jpg (cũng nhận png và webp), mô tả `alt` và tùy chọn `caption`, `date`, `focus` (vị trí dọc 0–100%). Bốn ảnh nền dùng chung có đường dẫn như bản mẫu. Cần ít nhất một ảnh và một quà.
 - `theme` nhận winter hoặc amber. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Ẩn chương không loại dữ liệu khỏi tệp HTML.
-- Chỉ chia sẻ tệp xuất đã kiểm tra. Bản gốc tại index.html và assets/photos vẫn nằm trong Git. Không đưa thư mục dự án lên dịch vụ lưu trữ tĩnh.
+- Chỉ chia sẻ tệp xuất đã kiểm tra. GitHub Pages chỉ phục vụ index.html mẫu từ nhánh gh-pages. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
 
 ## Công nghệ
 

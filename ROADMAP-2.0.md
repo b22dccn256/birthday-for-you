@@ -2,7 +2,11 @@
 
 Kế hoạch đề xuất dựa trên mã nguồn tại `02411e6`. Ưu tiên phát hành thiệp cá nhân. Giữ nguyên album 30 ảnh, lời thư, quà và sáu chương khi thay đổi cấu trúc. Dùng thiệp thứ hai với dữ liệu giả để kiểm tra khả năng tái sử dụng. Người nhận mở một tệp HTML khi mất mạng, không cần tài khoản hay máy chủ.
 
-## Bản dựng 2.0 cục bộ
+## Chốt dòng 2.x — v2.4.0
+
+Đã hoàn thành phạm vi từ 2.0 đến 2.4 gồm hồ sơ thiệp, Studio, micro, lời nhắn thoại, đèn trời, ghép ảnh và bí mật quả cầu. Kho nguồn hiện công khai. Nhánh gh-pages chỉ phục vụ HTML demo. Tệp index.html trên main cũng dùng bản mẫu. Các tệp đã theo dõi trong assets/photos và lịch sử cũ vẫn có thể truy cập qua GitHub.
+
+## Mốc 2.0 trước khi cập nhật
 
 Theo quyết định của chủ dự án, giữ nguyên index.html gốc, assets/photos và lịch sử Git. Chỉ xuất bản mã nguồn 2.0, giữ bản dựng riêng trên máy. Mở [thiệp chính](dist/tran/index.html) hoặc [bản mẫu](dist/demo/index.html) trên máy đã dựng.
 

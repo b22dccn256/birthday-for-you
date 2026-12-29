@@ -112,9 +112,12 @@ const { chromium } = require("playwright-core"),
       );
       await click("#blow");
       if (!fallback) {
-        await p.waitForSelector('body[data-extinguished="3"]');
-        await p.waitForTimeout(780);
-        assert(await p.isVisible("#party"));
+        // Check both conditions in the same frame, before the letter appears.
+        await p.waitForFunction(
+          () =>
+            document.body.dataset.extinguished === "3" &&
+            document.querySelector("#party").getClientRects().length > 0,
+        );
         await p.screenshot({
           path: results + width + "-moonlight.png",
         });

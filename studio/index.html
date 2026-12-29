@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio · Birthday For You</title><style>/*STYLE*/</style></head>
+<body>
+<header><div class="brand"><i data-lucide="snowflake"></i>Birthday Studio</div>
+<button id="new">+ Tạo mới</button><button id="open"><i data-lucide="folder-open"></i>Mở JSON</button><input type="file" accept=".json" id="file" hidden>
+<button id="save"><i data-lucide="save"></i>Lưu JSON</button>
+<button id="export" class="primary"><i data-lucide="download"></i>Xuất HTML</button></header>
+<main>
+<nav aria-label="Chỉnh sửa">
+<button data-tab="card"><i data-lucide="sliders-horizontal"></i>Thiệp</button>
+<button data-tab="album"><i data-lucide="images"></i>Album</button>
+<button data-tab="letter"><i data-lucide="mail"></i>Lá thư</button>
+<button data-tab="gifts"><i data-lucide="gift"></i>Quà</button>
+<button data-tab="flow"><i data-lucide="list-ordered"></i>Chương</button>
+</nav>
+<aside><div id="panel"></div>
+<footer><span id="info" role="status"></span><button id="reset" title="Khôi phục bản ban đầu"><i data-lucide="rotate-ccw"></i>Đặt lại</button></footer></aside>
+<section aria-label="Xem trước"><div class="toolbar">
+<select id="scene" aria-label="Chương xem trước"></select>
+<div class="modes"><button id="phone" aria-label="Điện thoại"><i data-lucide="smartphone"></i></button><button id="desktop" aria-label="Máy tính"><i data-lucide="monitor"></i></button></div>
+<button id="refresh" aria-label="Tải lại bản xem trước"><i data-lucide="refresh-cw"></i></button>
+</div>
+<div id="stage"><iframe title="Thiệp xem trước" sandbox="allow-scripts allow-downloads"></iframe></div>
+<div class="caption">Xem trước tương tác <span id="size"></span></div>
+</section>
+</main>
+<script type="application/json" id="seed">SEED</script><script>/*EDITOR*/</script></body></html>

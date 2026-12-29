@@ -7,6 +7,8 @@ const root = "cards/demo";
 const one = base.memories[0];
 for (const [patch, field] of [
   [{ schemaVersion: 0 }, "schemaVersion"],
+  [{ puzzle: 1 }, "puzzle"],
+  [{ surprise: "x".repeat(241) }, "surprise"],
   [{ date: "2001-02-29" }, "date"],
   [{ chapters: ["intro", "letter", "letter", "end"] }, "chapters"],
   [{ memories: [one, one] }, ".id"],

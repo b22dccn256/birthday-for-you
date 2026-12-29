@@ -1,0 +1,649 @@
+import {
+  prepare,
+  fill,
+  defaultClosing,
+  defaultSurprise,
+} from "../tools/profile.cjs";
+import {
+  createIcons,
+  Snowflake,
+  FolderOpen,
+  Save,
+  Download,
+  SlidersHorizontal,
+  Images,
+  Mail,
+  Gift,
+  ListOrdered,
+  RotateCcw,
+  Smartphone,
+  Monitor,
+  RefreshCw,
+} from "lucide";
+createIcons({
+  icons: {
+    Snowflake,
+    FolderOpen,
+    Save,
+    Download,
+    SlidersHorizontal,
+    Images,
+    Mail,
+    Gift,
+    ListOrdered,
+    RotateCcw,
+    Smartphone,
+    Monitor,
+    RefreshCw,
+  },
+});
+const $ = (s) => document.querySelector(s);
+const seed = JSON.parse($("#seed").textContent);
+$("#seed").remove();
+const names = {
+  intro: "Lời mời",
+  album: "Album",
+  party: "Bánh kem",
+  letter: "Lá thư",
+  present: "Mở quà",
+  end: "Cực quang",
+};
+const panel = $("#panel"),
+  frame = $("iframe"),
+  scene = $("#scene");
+let card,
+  assets,
+  tab = "card",
+  desktop = false,
+  timer,
+  dirty = false;
+const el = (tag, parent, text) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+};
+function message(text, error = false) {
+  $("#info").classList.toggle("error", error);
+  $("#info").textContent = text;
+}
+function fail(e) {
+  const labels = {
+    recipient: "Nhập tên người nhận.",
+    date: "Nhập ngày sinh hợp lệ theo DD/MM/YYYY.",
+    letter: "Thư cần ít nhất một đoạn văn.",
+    gifts: "Điền tên và nội dung cho từng phiếu quà.",
+    links: "Nhập tên và đường dẫn bắt đầu bằng https://.",
+    "voice.transcript": "Điền bản chữ của lời nhắn thoại.",
+  };
+  message(labels[e.message.split(": ").at(-1)] || e.message, true);
+}
+function collect(c, files) {
+  const used = {};
+  const values = prepare(c, (name, field) => {
+    const src = files[name];
+    const type = {
+      jpg: "image/jpeg",
+      png: "image/png",
+      webp: "image/webp",
+      mp3: "audio/mpeg",
+      wav: "audio/wav",
+      m4a: "audio/mp4",
+    }[name.split(".").at(-1).toLowerCase()];
+    if (
+      typeof src !== "string" ||
+      !src.startsWith("data:" + type + ";base64,") ||
+      !/^[a-zA-Z0-9+/]+={0,2}$/.test(src.slice(src.indexOf(",") + 1))
+    )
+      throw Error("Thiếu hoặc sai tệp " + field + " · " + name);
+    return (used[name] = src);
+  });
+  return { values, used };
+}
+function html() {
+  return fill(seed.templates[card.theme], collect(card, assets).values);
+}
+function resize() {
+  const { width, height } = $("#stage").getBoundingClientRect();
+  const w = desktop ? 1280 : 390,
+    h = desktop ? 800 : 844;
+  frame.width = w;
+  frame.height = h;
+  frame.style.transform =
+    "translate(-50%,-50%) scale(" + Math.min(width / w, height / h, 1) + ")";
+  $("#phone").classList.toggle("active", !desktop);
+  $("#desktop").classList.toggle("active", desktop);
+}
+function preview() {
+  clearTimeout(timer);
+  try {
+    const output = html();
+    const i = card.chapters.indexOf(scene.value);
+    const index = card.memories.findIndex((m) => m.id === selected);
+    const jump =
+      i > 0
+        ? '<script>document.querySelectorAll("#steps button")[' +
+          i +
+          "].click();" +
+          (scene.value === "letter"
+            ? 'document.querySelector("#seal").click();'
+            : scene.value === "album" && index > 0
+              ? 'document.querySelector("#browse").click();document.querySelectorAll(".previews button")[' +
+                index +
+                "].click();"
+              : "") +
+          "<\/script>"
+        : "";
+    frame.srcdoc = output.replace("</body>", () => jump + "</body>");
+    $("#size").textContent =
+      " · " + (new Blob([output]).size / 1e6).toFixed(2) + " MB";
+    message(dirty ? "Có thay đổi chưa lưu" : "Chỉ trên máy này");
+  } catch (e) {
+    fail(e);
+  }
+}
+function changed() {
+  dirty = true;
+  clearTimeout(timer);
+  message("Đang cập nhật…");
+  timer = setTimeout(preview, 450);
+}
+function scenes(prefer) {
+  scene.replaceChildren();
+  for (const id of card.chapters) {
+    el("option", scene, names[id]).value = id;
+  }
+  if (card.chapters.includes(prefer)) scene.value = prefer;
+}
+function row(parent = panel) {
+  const r = el("div", parent);
+  r.className = "row";
+  return r;
+}
+function button(parent, label, action, title) {
+  const b = el("button", parent, label);
+  b.onclick = action;
+  if (title) {
+    b.title = title;
+    b.setAttribute("aria-label", title);
+  }
+  return b;
+}
+function field(parent, title, value, update, type = "text") {
+  const label = el("label", parent, title),
+    input = el(type === "area" ? "textarea" : "input", label);
+  if (type === "area") input.rows = 4;
+  else if (type === "date") {
+    input.placeholder = "DD/MM/YYYY";
+    input.maxLength = 10;
+    value = value?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
+  } else input.type = type;
+  input.value = value ?? "";
+  input.oninput = () => {
+    update(
+      type === "date"
+        ? input.value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1")
+        : input.value,
+    );
+    changed();
+  };
+  return input;
+}
+function picker(parent, label, accept, multiple, apply) {
+  const input = el("input", parent);
+  input.type = "file";
+  input.accept = accept;
+  input.multiple = multiple;
+  input.hidden = true;
+  button(parent, label, () => input.click());
+  input.onchange = async () => {
+    const target = card;
+    try {
+      const items = [];
+      for (const f of input.files) {
+        const ext = f.name
+          .split(".")
+          .at(-1)
+          .toLowerCase()
+          .replace("jpeg", "jpg");
+        if (!accept.split(",").includes("." + ext))
+          throw Error("Định dạng tệp không được hỗ trợ");
+        const data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(Error("Không đọc được tệp"));
+          reader.readAsDataURL(f);
+        });
+        const mime = {
+          jpg: "image/jpeg",
+          png: "image/png",
+          webp: "image/webp",
+          mp3: "audio/mpeg",
+          wav: "audio/wav",
+          m4a: "audio/mp4",
+        }[ext];
+        const src = "data:" + mime + ";base64," + data.split(",")[1];
+        if (multiple) {
+          const im = new Image();
+          im.src = src;
+          await im.decode();
+        }
+        items.push({ src, ext });
+      }
+      if (items.length && card === target) {
+        apply(items);
+        redraw();
+      }
+    } catch (e) {
+      fail(e);
+    } finally {
+      input.value = "";
+    }
+  };
+}
+function redraw() {
+  const y = panel.scrollTop;
+  draw();
+  panel.scrollTop = y;
+  changed();
+}
+function controls(list, i, head, remove = true) {
+  function move(by) {
+    const next = i + by;
+    [list[i], list[next]] = [list[next], list[i]];
+    if (list === card.chapters) scenes(scene.value);
+    redraw();
+  }
+  button(head, "↑", () => move(-1), "Đưa lên").disabled =
+    i === (list === card.chapters ? 1 : 0);
+  button(head, "↓", () => move(1), "Đưa xuống").disabled =
+    i === list.length - (list === card.chapters ? 2 : 1);
+  if (remove)
+    button(
+      head,
+      "×",
+      () => {
+        list.splice(i, 1);
+        redraw();
+      },
+      "Xóa",
+    ).disabled = list.length < 2;
+}
+function item() {
+  const wrap = el("div", panel);
+  wrap.className = "item";
+  return wrap;
+}
+function general() {
+  el("h1", panel, "Thiệp sinh nhật");
+  el("p", panel, "Chỉnh lời mời và chọn sắc màu cho hành trình.");
+  field(panel, "Người nhận", card.recipient, (v) => (card.recipient = v));
+  field(
+    panel,
+    "Ngày sinh (DD/MM/YYYY)",
+    card.date,
+    (v) => (card.date = v),
+    "date",
+  );
+  field(
+    panel,
+    "Chữ ký cuối thư",
+    card.sender,
+    (v) => (card.sender = v),
+  ).placeholder = "Tên người gửi";
+  el("h2", panel, "Chủ đề");
+  const themes = row();
+  themes.classList.add("themes");
+  for (const [key, name] of [
+    ["winter", "Hồ băng"],
+    ["amber", "Nắng ấm"],
+  ]) {
+    const b = button(themes, "", () => {
+      card.theme = key;
+      redraw();
+    });
+    b.classList.toggle("active", card.theme === key);
+    const img = el("img", b);
+    img.className = "swatch " + (key === "amber" ? "warm" : "");
+    img.src = seed.templates.winter.match(
+      /url\((data:image\/jpeg;base64,[^)]+)\)/,
+    )[1];
+    img.alt = "";
+    el("span", b, name);
+  }
+  el("h2", panel, "Liên kết cuối thiệp");
+  (card.links || []).forEach((link, i) => {
+    const r = row();
+    field(r, "Tên", link[0], (v) => (link[0] = v));
+    field(r, "URL", link[1], (v) => (link[1] = v), "url");
+    button(
+      r,
+      "×",
+      () => {
+        card.links.splice(i, 1);
+        redraw();
+      },
+      "Xóa liên kết",
+    ).style.flex = "0 0 32px";
+  });
+  button(panel, "+ Thêm liên kết", () => {
+    (card.links ??= []).push(["", ""]);
+    redraw();
+  });
+}
+let selected;
+function album() {
+  el("h1", panel, "Album · " + card.memories.length + " ảnh");
+  el("p", panel, "Thứ tự ở đây cũng là thứ tự trên dòng thời gian.");
+  picker(panel, "+ Thêm ảnh", ".jpg,.jpeg,.webp,.png", true, (items) => {
+    for (const { src, ext } of items) {
+      let n = card.memories.length + 1;
+      while (
+        card.memories.some((m) => m.id === "upload" + n) ||
+        assets["photos/upload" + n + "." + ext]
+      )
+        n++;
+      const id = "upload" + n,
+        file = "photos/" + id + "." + ext;
+      assets[file] = src;
+      card.memories.push({
+        id,
+        file,
+        alt: "Ảnh " + (card.memories.length + 1),
+      });
+    }
+  });
+  card.memories.forEach((m, i) => {
+    const wrap = item(),
+      head = row(wrap),
+      img = el("img", head);
+    img.src = assets[m.file];
+    img.alt = m.alt;
+    const title = el("b", head, i + 1 + ". " + (m.caption || m.alt));
+    controls(card.memories, i, head);
+    const d = el("details", wrap);
+    d.ontoggle = () => {
+      if (d.open) {
+        selected = m.id;
+        preview();
+      }
+    };
+    el("summary", d, "Chỉnh kỷ niệm");
+    field(d, "Chú thích", m.caption, (v) => {
+      m.caption = v;
+      title.textContent = i + 1 + ". " + (v || m.alt);
+    });
+    field(d, "Mô tả ảnh", m.alt, (v) => (m.alt = v));
+    field(
+      d,
+      "Ngày chụp",
+      m.date,
+      (v) => {
+        if (v) m.date = v;
+        else delete m.date;
+      },
+      "date",
+    );
+    const focus = field(
+      d,
+      "Vị trí dọc trên bưu thiếp",
+      m.focus ?? 29,
+      (v) => {
+        m.focus = +v;
+        img.style.objectPosition = "50% " + v + "%";
+      },
+      "range",
+    );
+    focus.max = 100;
+  });
+}
+function letter() {
+  el("h1", panel, "Lá thư");
+  el("p", panel, "Dùng {recipient} ở chỗ muốn gọi tên người nhận.");
+  field(
+    panel,
+    "Nội dung",
+    card.letter.join("\n\n"),
+    (v) => (card.letter = v.split(/\n\s*\n/)),
+    "area",
+  ).rows = 12;
+  el("h2", panel, "Lời nhắn thoại");
+  picker(
+    panel,
+    card.voice ? "Đổi bản ghi" : "Thêm bản ghi",
+    ".mp3,.wav,.m4a",
+    false,
+    ([{ src, ext }]) => {
+      const file = "audio/message." + ext;
+      assets[file] = src;
+      card.voice = { file, transcript: "" };
+    },
+  );
+  if (card.voice) {
+    const player = el("audio", panel);
+    player.controls = true;
+    player.src = assets[card.voice.file];
+    field(
+      panel,
+      "Bản chữ của lời nhắn",
+      card.voice.transcript,
+      (v) => (card.voice.transcript = v),
+      "area",
+    );
+    button(panel, "Gỡ bản ghi", () => {
+      delete card.voice;
+      redraw();
+    });
+  }
+}
+function gifts() {
+  el("h1", panel, "Phiếu quà tặng");
+  card.gifts.forEach((g, i) => {
+    const wrap = item(),
+      head = row(wrap);
+    el("b", head, "Phiếu " + (i + 1));
+    controls(card.gifts, i, head);
+    field(wrap, "Tên quà", g[0], (v) => (g[0] = v));
+    field(wrap, "Nội dung", g[1], (v) => (g[1] = v), "area");
+  });
+  button(panel, "+ Thêm phiếu", () => {
+    card.gifts.push(["Quà mới", "Cùng đi ăn bánh nhé!"]);
+    redraw();
+  });
+}
+function flow() {
+  el("h1", panel, "Hành trình");
+  el("h2", panel, "Cực quang và đèn trời");
+  const toggle = el("label", panel),
+    box = el("input", toggle);
+  box.type = "checkbox";
+  box.id = "enable-lantern";
+  box.checked = card.lantern !== false;
+  toggle.append(" Cho phép viết điều ước và thả đèn");
+  box.onchange = () => {
+    card.lantern = box.checked;
+    scene.value = "end";
+    changed();
+  };
+  const closing = field(
+    panel,
+    "Lời kết",
+    card.closing ?? defaultClosing,
+    (v) => (card.closing = v),
+    "area",
+  );
+  closing.onfocus = () => {
+    scene.value = "end";
+    preview();
+  };
+  el("h2", panel, "Trò chơi và lời nhắn ẩn");
+  const play = el("label", panel),
+    puzzle = el("input", play);
+  puzzle.type = "checkbox";
+  puzzle.checked = card.puzzle !== false;
+  puzzle.id = "enable-puzzle";
+  play.append(" Ghép ảnh trong album");
+  puzzle.onchange = () => {
+    card.puzzle = puzzle.checked;
+    scenes("album");
+    changed();
+  };
+  const note = field(
+    panel,
+    "Lời nhắn trong quả cầu tuyết",
+    card.surprise ?? defaultSurprise,
+    (v) => (card.surprise = v),
+    "area",
+  );
+  note.id = "surprise-note";
+  note.maxLength = 240;
+  note.onfocus = () => {
+    scenes("album");
+    preview();
+  };
+  el(
+    "small",
+    panel,
+    "Chạm quả cầu 3 lần để mở lời nhắn. Dùng {recipient} cho tên người nhận. Để trống nếu muốn tắt.",
+  );
+  el("h2", panel, "Thứ tự chương");
+  el(
+    "p",
+    panel,
+    "Ẩn chương chỉ thay đổi điều hướng. Dữ liệu của chương vẫn nằm trong tệp HTML.",
+  );
+  const list = card.chapters;
+  for (const id of [
+    ...list,
+    ...Object.keys(names).filter((id) => !list.includes(id)),
+  ]) {
+    const head = row(item()),
+      check = el("input", head);
+    check.type = "checkbox";
+    check.checked = list.includes(id);
+    check.disabled = ["intro", "end", "letter"].includes(id);
+    check.setAttribute("aria-label", names[id]);
+    check.onchange = () => {
+      if (check.checked) list.splice(-1, 0, id);
+      else list.splice(list.indexOf(id), 1);
+      scenes(scene.value);
+      redraw();
+    };
+    el("b", head, names[id]);
+    if (check.checked && !["intro", "end"].includes(id))
+      controls(list, list.indexOf(id), head, false);
+  }
+}
+function draw() {
+  panel.replaceChildren();
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  ({ card: general, album, letter, gifts, flow })[tab]();
+}
+function load(c, files) {
+  const { used } = collect(c, files);
+  selected = undefined;
+  card = structuredClone(c);
+  assets = used;
+  dirty = false;
+  tab = "card";
+  scenes("intro");
+  draw();
+  preview();
+}
+function confirmReplace() {
+  return !dirty || confirm("Bỏ các chỉnh sửa chưa lưu?");
+}
+$("#new").onclick = () => {
+  if (!confirmReplace()) return;
+  const initial = {
+    ...seed.sample,
+    id: "new",
+    recipient: "Bạn",
+    sender: "",
+    letter: ["Chúc {recipient} một ngày sinh nhật thật vui!"],
+  };
+  load(initial, seed.sampleAssets ?? seed.assets);
+  dirty = true;
+  message("Thiệp mới dùng ảnh phong cảnh mẫu");
+};
+$("#open").onclick = () => $("#file").click();
+$("#file").onchange = async (e) => {
+  try {
+    const { assets: embedded, ...c } = JSON.parse(
+      await e.target.files[0].text(),
+    );
+    if (confirmReplace())
+      load(c, embedded ?? { ...seed.assets, ...seed.sampleAssets });
+  } catch (err) {
+    fail(err);
+  } finally {
+    e.target.value = "";
+  }
+};
+$("#reset").onclick = () => {
+  if (confirmReplace()) load(seed.card, seed.assets);
+};
+function download(json) {
+  try {
+    const output = json
+      ? JSON.stringify({ ...card, assets: collect(card, assets).used }, null, 2)
+      : html();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([output], {
+        type: json ? "application/json" : "text/html;charset=utf-8",
+      }),
+    );
+    a.download =
+      "Birthday-" +
+      card.recipient.replace(/[^\p{L}\p{N}_-]/gu, "-") +
+      (json ? ".json" : ".html");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    if (json) dirty = false;
+    message(json ? "Đã tạo JSON kèm tệp" : "Đã tạo HTML ngoại tuyến");
+  } catch (e) {
+    fail(e);
+  }
+}
+$("#save").onclick = () => download(true);
+$("#export").onclick = () => download(false);
+$("#refresh").onclick = preview;
+scene.onchange = preview;
+$("#phone").onclick = () => {
+  desktop = false;
+  resize();
+};
+$("#desktop").onclick = () => {
+  desktop = true;
+  resize();
+};
+document.querySelectorAll("[data-tab]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      tab = b.dataset.tab;
+      draw();
+      panel.scrollTop = 0;
+      scenes(
+        {
+          card: "intro",
+          album: "album",
+          letter: "letter",
+          gifts: "present",
+          flow: "end",
+        }[tab],
+      );
+      preview();
+    }),
+);
+window.addEventListener("resize", resize);
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+resize();
+load(seed.card, seed.assets);

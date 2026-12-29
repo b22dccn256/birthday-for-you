@@ -74,3 +74,9 @@ button.onclick = async function () {
   this.textContent = on ? "♫  Tắt nhạc" : "♫  Bật nhạc";
   this.setAttribute("aria-pressed", on);
 };
+
+const voice = document.querySelector("#voice");
+voice?.addEventListener("play", () => {
+  if (audio?.state === "running") button.onclick();
+});
+button.addEventListener("click", () => voice?.pause());

@@ -72,6 +72,14 @@ Mỗi mục dưới đây có thể mở thành một issue. Các đường dẫ
 
 ## Sau 2.0
 
+**2.4 cục bộ** — Trò ghép ảnh 3 × 3 dùng ảnh đang xem và gợi ý tìm lời nhắn trong quả cầu tuyết. Cả hai tính năng tùy chọn và có thể chỉnh độc lập trong Studio. Không lưu tiến trình hoặc yêu cầu hoàn thành trò chơi để đọc thư.
+
+**2.3 cục bộ** — Đã tích hợp đèn trời vào cảnh cực quang và tùy chọn lời kết trong Studio. Lời ước được xóa khi thả hoặc hủy. Có chế độ giảm chuyển động, có thể tắt tính năng theo từng thiệp.
+
+**2.2 cục bộ** — Studio độc lập dùng chung kiểm tra dữ liệu và mẫu HTML với bản dựng Node. Đã thử cả bản riêng và bản mẫu, kiểm tra JSON kèm tài nguyên, đối chiếu từng byte HTML và chạy kiểm thử ngoại tuyến trên tệp tải từ trình duyệt. Đã thêm chế độ tạo thiệp từ ảnh phong cảnh mẫu.
+
+**2.1 cục bộ** — Đã triển khai micro tùy chọn, lời nhắn thoại nhúng kèm bản chữ, kiểm thử từ chối quyền, cấp quyền muộn, mức tiếng nền, dừng thu và phát âm thanh. Chưa có lời chúc thật trong hồ sơ riêng. Cần thử độ nhạy trên thiết bị thật.
+
 1. **2.1 — Thổi nến bằng micro và lời chúc ghi âm.** Dùng chung hành động tắt nến với nút hiện tại. Chỉ xin quyền khi người nhận chọn, xử lý tại máy, dừng micro khi rời cảnh. Kiểm thử từ chối quyền, môi trường ồn và thiết bị không hỗ trợ. Lời chúc có bản chữ và nút tạm dừng nhạc nền.
 2. **2.2 — Card Studio cục bộ.** Bắt đầu bằng nhập, sửa, xem trước và xuất cấu hình theo cùng schema. Kiểm tra nhập lại không mất dữ liệu. Thử nghiệm riêng việc đóng gói HTML trong trình duyệt vì bộ build hiện chạy bằng Node. Chỉ cam kết xuất HTML trực tiếp khi tệp xuất vượt bộ kiểm thử offline.
 3. **Mở rộng theo nhu cầu.** Thử đèn trời ở đoạn kết hoặc một trò chơi ngắn có thể bỏ qua. Chỉ thêm thế giới 3D, AR và cử chỉ khi đã đo hiệu năng trên thiết bị đích. Tách chia sẻ bằng liên kết, QR trỏ đến thiệp được lưu trữ và lời chúc cộng tác thành dự án riêng khi có nhu cầu lưu trữ, phân quyền và xóa dữ liệu.

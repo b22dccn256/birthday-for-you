@@ -132,7 +132,7 @@ const { chromium } = require("playwright-core"),
       await shot("ticket");
       await click("#present [data-to]");
       await shot("final");
-      await click("#end button");
+      await click("#end [data-to]");
       await click("#intro button");
       await click("#skip");
       await p.waitForSelector("#letter article");

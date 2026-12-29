@@ -30,7 +30,7 @@
 <button class="print" aria-label="Ảnh tiếp theo"><img alt=""></button>
 </div>
 <div class="controls"><button id="prev" aria-label="Ảnh trước">←</button><button id="browse" title="Xem tất cả ảnh" aria-label="Xem tất cả ảnh" aria-haspopup="dialog"><i data-lucide="grid-2x2"></i><output aria-live="polite"></output></button><button id="next" aria-label="Ảnh sau">→</button></div>
-<button id="choose"><i data-lucide="image-plus"></i> Chọn ảnh trên máy</button><input type="file" hidden multiple accept="image/*" id="files">
+<div class="album-tools"><button id="play-puzzle" aria-haspopup="dialog" {{puzzle}}><i data-lucide="puzzle"></i>Ghép ảnh</button><button id="choose"><i data-lucide="image-plus"></i> Chọn ảnh trên máy</button></div><input type="file" hidden multiple accept="image/*" id="files">
 </div>
 <div class="winter">
 <div class="figure">
@@ -45,6 +45,19 @@
 <button id="go" data-to="party" class="primary">Đến bàn tiệc <i data-lucide="arrow-right"></i></button>
 </div>
 </section>
+<dialog id="puzzle" aria-labelledby="puzzle-title">
+<button id="puzzle-close" aria-label="Đóng trò chơi">×</button>
+<h2 id="puzzle-title">Ghép miền ký ức</h2>
+<p id="puzzle-guide">Chọn hai mảnh để đổi chỗ.</p>
+<div id="puzzle-board" role="group" aria-label="Bàn ghép ảnh 3 nhân 3" aria-describedby="puzzle-guide"></div>
+<div id="puzzle-controls">
+<p id="puzzle-progress" role="status"></p>
+<div class="puzzle-buttons"><button id="peek" aria-pressed="false">Xem ảnh gốc</button><button id="hint-piece">Gợi ý</button></div>
+</div>
+<div id="puzzle-prize" hidden>
+<p id="puzzle-clue"></p>
+<div class="puzzle-buttons"><button id="shuffle">Chơi lại</button><button id="puzzle-next">Về album</button></div>
+</div></dialog>
 <dialog id="collection" aria-labelledby="collection-title">
 <div class="collection-bar"><h2 id="collection-title">Miền ký ức</h2><button id="timeline" aria-pressed="false">Dòng thời gian</button><button aria-label="Đóng album">×</button></div>
 <div class="previews"></div></dialog>
@@ -52,18 +65,39 @@
 
 <section id="party" hidden><div class="copy"><div class="date">{{date}}</div><h1>Happy Birthday,<br><em>{{recipient}}.</em></h1>
 <p>Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.</p>
-<button id="blow" class="primary"><i data-lucide="wind"></i> Ước và thổi nến</button></div>
+<div class="wish-controls"><button id="blow" class="primary"><i data-lucide="wind"></i> Ước và thổi nến</button><button hidden id="mic" aria-pressed="false" aria-label="Thổi nến bằng micro" title="Thổi nến bằng micro"><i data-lucide="mic"></i></button><span id="mic-status" role="status"></span></div></div>
 <div class="stage"><img class="backup" src="FALLBACK.png" alt="Bánh sinh nhật"><img class="unlit" src="UNLIT.png" alt="Bánh đã tắt nến"><canvas id="cake" tabindex="0" aria-label="Xoay bánh bằng cách kéo hoặc dùng phím trái phải"></canvas><div class="hint">↔　Kéo để xoay bánh</div></div></section>
 <section hidden id="letter"><button id="seal" aria-label="Mở phong thư"><i class="sheet"></i><span><i data-lucide="snowflake"></i></span></button><p id="tip">Chạm vào con dấu để mở thư</p>
 <article hidden><h2>{{recipient}} ơi,</h2>
-{{letter}}<b>Chúc mừng sinh nhật {{recipient}}!</b><p>{{sender}}</p><button data-to="present" class="primary">Còn một món quà <i data-lucide="arrow-right"></i></button></article></section>
+{{letter}}<b>Chúc mừng sinh nhật {{recipient}}!</b><p>{{sender}}</p>{{voice}}<button data-to="present" class="primary">Còn một món quà <i data-lucide="arrow-right"></i></button></article></section>
 <section hidden id="present"><h1>Một món quà nhỏ</h1><button id="box" aria-label="Mở hộp quà"><img src="parcel.png" alt=""><canvas id="cube"></canvas></button>
 <p id="unwrap">Chạm để tháo ruy băng</p>
 <article hidden id="ticket" aria-live="polite"><div class="date">Phiếu quà tặng · {{short}}</div><h2></h2><p></p><button id="again">Bốc lại</button></article>
 <button data-to="end" class="primary">Ngắm cực quang <i data-lucide="arrow-right"></i></button></section>
-<section hidden id="end"><canvas id="stars" aria-label="Happy Birthday"></canvas><h1>{{recipient}} ơi,</h1><p>Dù năm sau mình có bận đến đâu,<br>vẫn nhớ để dành một tối ngồi kể chuyện nhé.</p>
-<button data-to="intro"><i data-lucide="rotate-ccw"></i> Xem lại hành trình</button></section></main>
+<section hidden id="end"><canvas id="stars" aria-label="Happy Birthday"></canvas><h1>{{recipient}} ơi,</h1><p>{{closing}}</p>
+<div class="ending-actions"><button id="make-wish" aria-haspopup="dialog" {{lantern}}><i data-lucide="flame"></i>Viết điều ước</button><button data-to="intro"><i data-lucide="rotate-ccw"></i> Xem lại hành trình</button></div></section></main>
 <footer><button id="back">← Quay lại</button><div id="steps"></div><nav>{{links}}</nav></footer>
-<dialog id="globe"><button aria-label="Đóng">×</button><button id="orb" aria-label="Đổi ảnh trong quả cầu" style="padding:0"><img alt="Ảnh kỷ niệm"></button><div class="plinth"></div><p>Giữ lấy khoảnh khắc này, {{recipient}} nhé.</p><button id="save">Lưu bưu thiếp</button></dialog>
+<dialog id="lantern" aria-labelledby="wish-title">
+<div class="paper" aria-hidden="true">
+<svg viewBox="0 0 120 154" width="120" height="154">
+<defs>
+<radialGradient id="silk" cx=".5" cy=".84" r=".86"><stop stop-color="#fffef0"/><stop offset=".22" stop-color="#ffe89a"/><stop offset=".62" stop-color="#ff9443"/><stop offset="1" stop-color="#c73e20"/></radialGradient>
+<linearGradient id="rim"><stop stop-color="#9f3018"/><stop offset=".5" stop-color="#ffda84"/><stop offset="1" stop-color="#a43722"/></linearGradient>
+</defs>
+<path fill="url(#silk)" stroke="#ffb166" d="M10 27Q14 6 60 6T110 27Q118 65 87 133Q60 140 33 133Q2 65 10 27Z"/>
+<g fill="none" stroke="#9c361c" opacity=".32"><path d="M37 10Q18 42 45 135M83 10Q102 42 75 135M60 7V134"/><path d="M10 31Q60 43 110 31M13 68Q60 80 107 68M24 108Q60 116 96 108"/></g>
+<path fill="#fff4bd" d="M60 44Q62 63 77 65Q62 67 60 86Q58 67 43 65Q58 63 60 44"/>
+<ellipse cx="60" cy="134" rx="27" ry="6" fill="#a33e20" stroke="url(#rim)" stroke-width="3"/>
+<path fill="#fff1a4" d="M60 137Q46 134 61 113Q61 124 67 128Q71 137 60 137"/>
+</svg></div>
+<h2 id="wish-title">Một điều ước cho tuổi mới</h2>
+<form id="wish-form" autocomplete="off">
+<textarea id="wish-text" rows="3" maxlength="180" aria-label="Điều ước của cậu" placeholder="Năm nay, mình ước…" spellcheck="false"></textarea>
+<div class="wish-note"><span>Chỉ cậu biết. Thiệp không lưu lời ước.</span><span id="wish-count">0/180</span></div>
+<div class="wish-actions"><button type="button" id="wish-cancel">Để sau</button><button type="submit" id="release" disabled>Thả đèn trời ↑</button></div>
+</form>
+<div id="wish-result" hidden><p role="status"></p><button id="wish-done">Trở về</button></div>
+</dialog>
+<dialog id="globe"><button aria-label="Đóng">×</button><button id="orb" aria-label="Đổi ảnh trong quả cầu" style="padding:0"><img alt="Ảnh kỷ niệm"></button><div class="plinth"></div><p>Giữ lấy khoảnh khắc này, {{recipient}} nhé.</p><p id="hidden-note" role="status" hidden></p><button id="save">Lưu bưu thiếp</button></dialog>
 <script type="application/json" id="card-data">{{payload}}</script>
 <script>CODE</script></body></html>

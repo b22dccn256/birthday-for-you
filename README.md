@@ -1,6 +1,6 @@
 # Lumière d’hiver
 
-**Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.0 cục bộ**
+**Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.4 cục bộ**
 
 [Website phiên bản trước](https://b22dccn256.github.io/birthday-for-you/) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
@@ -18,6 +18,57 @@ Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người x
 **Xem ngoại tuyến** — Mở `dist/tran/index.html` (thiệp riêng) hoặc `dist/demo/index.html` (bản mẫu) bằng trình duyệt. Các liên kết đến trang bên ngoài cần kết nối Internet.
 
 Trong album, nhấn nút đếm ảnh rồi chọn **Dòng thời gian** để xem chú thích theo thứ tự người gửi chọn. Nhấn lại để trở về lưới. Chọn một ảnh để đồng bộ với người tuyết và quả cầu. Dùng Tab, Enter và Escape khi thao tác bằng bàn phím.
+
+## Ghép ảnh và lời nhắn ẩn 2.4
+
+Trong **Miền ký ức**, chọn một ảnh rồi nhấn **Ghép ảnh**. Bàn 3 × 3 có ba mảnh đúng ở đầu ván. Chạm hai mảnh để đổi chỗ, chạm lại mảnh đầu để bỏ chọn. Dùng phím mũi tên để di chuyển, Enter hoặc Space để chọn. **Xem ảnh gốc** hiện hình vuông cần ghép. **Gợi ý** xếp đúng một mảnh. Không giới hạn thời gian. Nhấn × hoặc Escape để về album bất cứ lúc nào.
+
+Sau khi ghép, thiệp hé lộ cách mở lời nhắn. Có thể khám phá trực tiếp bằng cách mở bông tuyết cạnh ngày sinh và chạm quả cầu ba lần trong cùng một lượt mở. Mỗi lần chạm vẫn đổi ảnh. Đóng quả cầu để đặt lại bộ đếm. Bưu thiếp PNG vẫn chỉ dùng ảnh và lời chúc sinh nhật.
+
+Trong Studio, mở **Chương → Trò chơi và lời nhắn ẩn**. Bỏ chọn **Ghép ảnh trong album** để tắt trò chơi. Xóa nội dung lời nhắn để tắt riêng bất ngờ. Trong card.json, hai trường tùy chọn tương ứng là `puzzle` (true hoặc false) và `surprise` (tối đa 240 ký tự, có thể dùng `{recipient}`). Lời nhắn nằm trong HTML, không dùng để chứa thông tin cần bảo mật.
+
+Kiểm tra bằng `npm run test:puzzle` sau khi dựng thiệp. Bài thử kiểm tra đổi mảnh, giải bằng gợi ý, chơi lại, thoát, quả cầu có một ảnh và tải PNG.
+
+## Đèn trời 2.3
+
+Tại **Cực quang**, chọn **Viết điều ước**, nhập tối đa 180 ký tự rồi chọn **Thả đèn trời**. Có thể chọn **Để sau** hoặc nhấn Escape. Nút **Xem lại hành trình** luôn cho phép bắt đầu lại mà không cần nhập điều ước.
+
+Thiệp xóa nội dung ngay khi thả đèn hoặc đóng cửa sổ và không truyền hay lưu lời ước. Khi thiết bị yêu cầu giảm chuyển động, đèn và lời chúc hiện ở trạng thái tĩnh. Chọn **Trở về** để xem lại cảnh kết hoặc viết điều ước khác.
+
+Trong Studio, mở **Chương** để chỉnh lời kết hoặc tắt đèn trời. Trong card.json, `closing` là lời kết tùy chọn, hỗ trợ xuống dòng. Đặt `lantern` thành false để ẩn nút viết điều ước. Các hồ sơ cũ vẫn dùng lời kết ban đầu và bật đèn trời mặc định.
+
+Chạy `npm run test:lantern` sau khi dựng thiệp chính để thử nhập, hủy, thả đèn, quay lại và kiểm tra phiên bản không có đèn.
+
+## Birthday Studio 2.2
+
+Mở [Studio riêng](dist/studio/index.html) hoặc [Studio mẫu](dist/studio-demo/index.html) trên máy đã dựng. Nếu chưa có tệp, dùng Node.js 22, chạy `npm ci` rồi `npm run studio:demo`. Lệnh `npm run studio` tạo Studio riêng từ private/card.json. Sau khi dựng, trình soạn thảo chạy trong trình duyệt khi mất mạng.
+
+1. Chỉnh thiệp hiện tại hoặc nhấn **Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
+2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Nếu có ghi âm, thêm bản chữ. Chỉnh phiếu quà và thứ tự chương ở hai mục còn lại.
+3. Chọn chương, khung điện thoại hoặc máy tính trên thanh xem trước. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
+4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio. Không có tự động lưu hay ghi đè private/card.json.
+5. **Xuất HTML** tạo thiệp độc lập. Chỉ gửi tệp HTML vừa xuất. Studio riêng chứa hồ sơ gốc kể cả sau khi chọn Tạo mới. Không gửi trình soạn thảo hoặc JSON riêng. Nếu không muốn chia sẻ ảnh hay lời nhắn, hãy xóa chúng trước khi xuất vì ẩn chương vẫn giữ dữ liệu.
+
+Kiểm tra bằng `npm run test:studio` sau khi dựng Studio riêng hoặc `npm run test:studio -- --demo` sau khi dựng Studio mẫu. Bộ kiểm tra dùng Chrome, so sánh HTML với bản Node, lưu và mở lại JSON, thêm ảnh, đổi thứ tự và mở thiệp ngoại tuyến.
+
+## Âm thanh trong bản 2.1
+
+Ở cảnh bánh, nhấn **Ước và thổi nến** để dùng nút như trước. Khi trình duyệt hỗ trợ, có thể chọn nút micro, cho phép truy cập rồi chờ dòng “Thổi nhẹ vào micro nhé!”. Giữ yên lặng trong lúc đo nền. Nút micro dừng nghe khi chạm lại, khi rời cảnh, khi chuyển tab hoặc sau 20 giây. Nếu micro bị chặn, tiếp tục bằng nút chính.
+
+Âm thanh từ micro chỉ được phân tích tại chỗ, không lưu hay gửi đi. Bộ phát hiện đo mức âm lớn hơn nền trong ít nhất 250 ms. Tiếng nói hoặc tiếng nhạc lớn cũng có thể kích hoạt, nên tắt nhạc khi cần.
+
+Để đính kèm lời chúc có sẵn, đặt tệp vào `private/audio/` và thêm trường sau ở cấp ngoài cùng của `private/card.json` rồi chạy `npm run build`.
+
+```json
+"voice": {
+  "file": "audio/loi-chuc.mp3",
+  "transcript": "Nội dung lời nhắn bằng chữ"
+}
+```
+
+Dùng tên tệp không dấu, không khoảng trắng với đuôi mp3, m4a hoặc wav. Trình phát chỉ hiện trong thư khi có cấu hình. Khi phát lời nhắn, nhạc nền tạm dừng. Người nhận có thể đọc bản chữ nếu thiết bị không phát được tệp. Cả âm thanh lẫn bản chữ đều có thể được trích xuất từ HTML, chỉ chia sẻ với người dự định nhận.
+
+Chạy `npm run test:audio` để thử bằng micro giả lập và WAV im lặng, không cần cấp quyền micro thật.
 
 ## Dựng thiệp 2.0
 

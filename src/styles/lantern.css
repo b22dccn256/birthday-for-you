@@ -1,0 +1,276 @@
+.ending-actions,
+.wish-actions,
+.wish-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ending-actions {
+  flex-wrap: wrap;
+}
+#end .ending-actions button {
+  margin: 0;
+}
+#end #make-wish,
+#lantern #release {
+  background: linear-gradient(135deg, #fff1c8, #ffbd71);
+  color: #512809;
+  border: 1px solid #ffefc9;
+  box-shadow: 0 3px 24px #ff9d423d;
+}
+#end #make-wish + button {
+  background: #0b2248ae;
+  border: 1px solid #d9eaff80;
+  color: white;
+  box-shadow: none;
+}
+#end #make-wish[hidden],
+#lantern [hidden] {
+  display: none !important;
+}
+#lantern {
+  position: fixed;
+  inset: 0;
+  width: min(460px, 92vw);
+  max-width: none;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  color: #fff8e9;
+  background:
+    radial-gradient(ellipse at 50% 0%, #593c37aa, transparent 48%),
+    linear-gradient(155deg, #1c3551f7, #081c34fa);
+  border: 1px solid #efd8b950;
+  border-radius: 28px;
+  box-shadow: 0 24px 100px #0006;
+  padding: 24px 30px 30px;
+}
+#lantern::backdrop {
+  background: #06152c90;
+  backdrop-filter: blur(5px);
+}
+#lantern .paper {
+  width: 78px;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 17px #ff982d99);
+  pointer-events: none;
+}
+.paper svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+body.night #lantern h2 {
+  font:
+    italic 500 clamp(30px, 5vw, 38px) / 1.1 "Cormorant Garamond",
+    serif;
+  margin: 14px auto 22px;
+  letter-spacing: -0.03em;
+}
+#wish-text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  background: #ffffff0e;
+  color: white;
+  border: 1px solid #bccfe477;
+  border-radius: 14px;
+  padding: 14px;
+  font:
+    16px/1.6 "Be Vietnam Pro",
+    sans-serif;
+}
+#wish-text::placeholder {
+  color: #bdd1e6;
+}
+.wish-note {
+  justify-content: space-between;
+  color: #cfdeed;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: left;
+  margin: 10px 0 20px;
+}
+#lantern button {
+  padding: 10px 19px;
+  background: #10294b;
+  color: white;
+}
+#lantern #release:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+body:has(#lantern.released) > :is(main, header, footer) {
+  visibility: hidden;
+  opacity: 0;
+}
+#lantern.released::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 8% 1% at 50% 84%, #ffbf623b, transparent),
+    radial-gradient(ellipse 4% 0.6% at 48% 85%, #ffefbb77, transparent),
+    radial-gradient(ellipse 6% 0.45% at 53% 86%, #ffbe6766, transparent),
+    radial-gradient(ellipse 5% 0.75% at 50% 87.5%, #ffca7733, transparent);
+}
+#lantern.released {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(transparent 18%, #061732cc 52%, #061732ad);
+  backdrop-filter: none;
+}
+#lantern.released::backdrop {
+  backdrop-filter: none;
+  background: #06152c45;
+}
+#lantern.released h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#lantern.released .paper {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  margin-left: -39px;
+  transform: scale(0.78);
+  filter: drop-shadow(0 0 24px #ff992ccc);
+}
+#wish-result {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: min(92vw, 610px);
+  transform: translate(-50%, -25%);
+  text-shadow: 0 2px 10px #000;
+}
+#wish-result p {
+  font:
+    italic 500 clamp(30px, 5vw, 48px) / 1.15 "Cormorant Garamond",
+    serif;
+  margin: 0 auto 26px;
+  text-wrap: balance;
+}
+#wish-result button {
+  margin: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lantern.released::after {
+    animation: glint 4s ease-out forwards;
+  }
+  @keyframes glint {
+    from {
+      opacity: 1;
+      transform: scaleX(0.65);
+    }
+    to {
+      opacity: 0;
+      transform: scaleX(1.55);
+    }
+  }
+  #lantern:not(.released) .paper {
+    animation: swayLight 4s ease-in-out infinite alternate;
+  }
+  #lantern.released:not(.landed) .paper {
+    animation: floatAway 5.8s linear forwards;
+  }
+  #lantern.released.landed .paper {
+    opacity: 0;
+  }
+  #lantern.released #wish-result {
+    animation: revealWish 2.4s both;
+  }
+  @keyframes swayLight {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: translateY(-5px) rotate(4deg);
+    }
+  }
+  @keyframes floatAway {
+    0% {
+      transform: translate(0, 50dvh) rotate(-5deg) scale(1.18);
+    }
+    18% {
+      transform: translate(-4vw, 22dvh) rotate(4deg) scale(1);
+    }
+    42% {
+      transform: translate(3vw, 0) rotate(-3deg) scale(0.76);
+    }
+    69% {
+      transform: translate(8vw, -14dvh) rotate(5deg) scale(0.43);
+    }
+    92% {
+      transform: translate(6vw, -23dvh) scale(0.18);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(6vw, -26dvh) scale(0.1);
+      opacity: 0;
+    }
+  }
+  @keyframes revealWish {
+    0%,
+    55% {
+      opacity: 0;
+      transform: translate(-50%, -18%);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -25%);
+    }
+  }
+}
+@media (max-width: 550px) {
+  .ending-actions {
+    flex-direction: column;
+    gap: 9px;
+  }
+  #end .ending-actions button {
+    min-width: 210px;
+    padding: 10px 14px;
+  }
+  #lantern {
+    padding: 18px;
+  }
+}
+@media (max-height: 520px) {
+  #lantern .paper {
+    width: 48px;
+  }
+  #lantern:not(.released) .paper {
+    display: none;
+  }
+  #lantern.released .paper {
+    top: 12%;
+    margin-left: -24px;
+  }
+  body.night #lantern h2 {
+    margin: 0 auto 12px;
+    font-size: 28px;
+  }
+  #wish-text {
+    height: 74px;
+  }
+  #wish-result p {
+    margin: 0 auto 12px;
+    font-size: 27px;
+  }
+  .wish-note {
+    margin: 6px 0 12px;
+  }
+}

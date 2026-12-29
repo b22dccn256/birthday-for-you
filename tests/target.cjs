@@ -4,6 +4,7 @@ module.exports = {
   results: demo ? "test-results/demo/" : "test-results/",
   count: demo ? 4 : 30,
   file: require("node:path").resolve(
-    demo ? "dist/demo/index.html" : "dist/tran/index.html",
+    process.env.STUDIO_EXPORT ||
+      (demo ? "dist/demo/index.html" : "dist/tran/index.html"),
   ),
 };

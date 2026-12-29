@@ -8,12 +8,18 @@
     "three": "^0.180.0"
   },
   "scripts": {
+    "studio": "node studio/build.cjs",
+    "studio:demo": "node studio/build.cjs --demo",
+    "test:studio": "node tests/studio.cjs",
     "release:local": "npm run build && npm run build:demo && node tests/isolation.cjs && npm run test:all && npm run test:demo",
     "build:demo": "node build.cjs --demo",
     "build": "node build.cjs",
     "test": "node tests/journey.cjs",
     "test:all": "node tests/all.cjs",
     "test:demo": "node tests/all.cjs --demo",
+    "test:puzzle": "node tests/puzzle.cjs",
+    "test:lantern": "node tests/lantern.cjs",
+    "test:audio": "node tests/audio.cjs",
     "test:release": "node tests/release.cjs",
     "test:config": "node tests/config.cjs",
     "test:chapters": "node tests/chapters.cjs",

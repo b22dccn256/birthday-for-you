@@ -205,7 +205,7 @@ fs.mkdirSync(dir, { recursive: true });
       await click("#again");
       assert.notEqual(await p.locator("#ticket h2").textContent(), prev);
       await click("#present [data-to]");
-      await check("final", "#end button");
+      await check("final", "#end [data-to]");
       console.log(
         width,
         run.scenes

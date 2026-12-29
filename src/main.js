@@ -1,8 +1,11 @@
+import "./scenes/puzzle.js";
+import { closeLantern } from "./scenes/lantern.js";
 import { createChapters } from "./core/chapters.js";
 import { card } from "./config.js";
 import { arrival } from "./scenes/arrival.js";
 import "./effects/snowfall.js";
 import "./scenes/music.js";
+import { stopListening } from "./scenes/microphone.js";
 import "./scenes/memories.js";
 import { init, wish } from "./scenes/cake.js";
 import { resetGift } from "./scenes/gift.js";
@@ -11,13 +14,26 @@ import {
   createIcons,
   ArrowRight,
   Snowflake,
+  Puzzle,
   Wind,
+  Flame,
+  Mic,
   ImagePlus,
   Grid2X2,
   RotateCcw,
 } from "lucide";
 createIcons({
-  icons: { ArrowRight, Snowflake, Wind, ImagePlus, Grid2X2, RotateCcw },
+  icons: {
+    ArrowRight,
+    Snowflake,
+    Puzzle,
+    Wind,
+    Flame,
+    Mic,
+    ImagePlus,
+    Grid2X2,
+    RotateCcw,
+  },
 });
 const $ = (s) => document.querySelector(s),
   body = document.body;
@@ -55,6 +71,9 @@ document.addEventListener("spark", sparkle);
 const chapters = createChapters(card.chapters, go);
 function go(i, direct = false) {
   const seq = ++revision;
+  closeLantern();
+  stopListening();
+  $("#voice")?.pause();
   stop?.();
   clearTimeout(sealTimer);
   transition?.cancel();
@@ -166,6 +185,7 @@ function smoke(j) {
 }
 $("#blow").onclick = () => {
   if (current !== "party" || wish.started !== null) return;
+  stopListening();
   if (reduced) return go(chapters.next("party"));
   $("#blow").disabled = true;
   wish.started = performance.now();

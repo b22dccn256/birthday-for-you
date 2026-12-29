@@ -19,9 +19,8 @@ function face(file) {
     )
     .join("\n");
 }
-function render(card, root) {
-  const values = require("./tools/card.cjs").prepare(card, root);
-  const theme = require("./src/themes/" + card.theme + ".js");
+function template(themeName) {
+  const theme = require("./src/themes/" + themeName + ".js");
   const faces =
     face("@fontsource/be-vietnam-pro/400.css") +
     face("@fontsource/cormorant-garamond/500-italic.css");
@@ -35,7 +34,7 @@ function render(card, root) {
   }).outputFiles[0].text;
   const css =
     ` :root{--ink:${theme.ink};--glass:${theme.glass};--frozen:${theme.frozen};--night:${theme.night}} #dawn:before,#sky:before{filter:${theme.filter}} ` +
-    ["album", "theme", "responsive", "arrival", "atelier"]
+    ["album", "theme", "responsive", "arrival", "atelier", "lantern", "puzzle"]
       .map((n) => read("src/styles/" + n + ".css"))
       .join("\n");
   let html = read("src/page.html")
@@ -92,13 +91,13 @@ function render(card, root) {
       ).replaceAll("--", "—") +
       " -->";
   }
-  html = html.replace(/\{\{([a-z]+)\}\}/g, (_, key) => {
-    if (!Object.hasOwn(values, key)) throw Error(key);
-    return values[key];
-  });
   return html;
 }
-module.exports = { render };
+function render(card, root) {
+  const values = require("./tools/card.cjs").prepare(card, root);
+  return require("./tools/profile.cjs").fill(template(card.theme), values);
+}
+module.exports = { render, template };
 if (require.main === module) {
   const demo = process.argv.includes("--demo");
   const root = demo ? "cards/demo" : "private";

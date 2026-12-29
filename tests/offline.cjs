@@ -63,7 +63,7 @@ const url = (f) => require("node:url").pathToFileURL(f).href;
     for (const selector of [
       "#letter article button",
       "#present [data-to]",
-      "#end button",
+      "#end [data-to]",
     ]) {
       await p.locator(selector).click();
     }

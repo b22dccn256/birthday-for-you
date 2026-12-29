@@ -165,7 +165,7 @@ import { card } from "../config.js";
     );
     index = 0;
     paint();
-    one("#choose").textContent = "Đổi ảnh · Chỉ lưu trong lần xem này";
+    one("#choose").textContent = "Đổi ảnh trên máy";
   };
 
   if (motion)

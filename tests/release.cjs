@@ -142,7 +142,7 @@ const http = require("node:http");
       await p.waitForSelector("#letter article");
       await p.locator("#letter article button").click();
       await p.locator("#present [data-to]").click();
-      await p.locator("#end button").click();
+      await p.locator("#end [data-to]").click();
       await p.waitForSelector("#intro");
       assert.deepEqual(errors, []);
       report.push({ minimal, ...result });

@@ -1,0 +1,197 @@
+.album-tools,
+.puzzle-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+#album .album-tools {
+  margin-top: 10px;
+}
+#album .album-tools #choose,
+#play-puzzle {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 6px 14px;
+  gap: 7px;
+  margin: 0;
+}
+#play-puzzle {
+  background: var(--ink);
+  color: white;
+  border: 1px solid #ffffffba;
+}
+#puzzle {
+  width: min(94vw, 456px);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  color: var(--ink);
+  background: linear-gradient(160deg, #fff, var(--frozen));
+  border: 1px solid white;
+  border-radius: 24px;
+}
+#puzzle #puzzle-close {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  min-height: 42px;
+  font-size: 24px;
+  line-height: 1;
+}
+body #puzzle h2 {
+  font:
+    italic 500 clamp(29px, 6vw, 42px) / 1.15 "Cormorant Garamond",
+    serif;
+  letter-spacing: -0.03em;
+  margin: 0 22px;
+}
+#puzzle p {
+  font:
+    400 13px/1.6 "Be Vietnam Pro",
+    sans-serif;
+  margin: 10px auto 14px;
+  overflow-wrap: anywhere;
+}
+#puzzle-board {
+  width: min(100%, 51dvh);
+  margin: auto;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 7px 26px #1230491f;
+}
+#puzzle-board button {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  background: var(--frozen);
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: transform 0.18s;
+}
+#puzzle-board img {
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+#puzzle-board button:enabled:hover {
+  transform: scale(0.97);
+}
+#puzzle-board button[aria-pressed="true"] {
+  transform: scale(0.91);
+  outline: 4px solid #df912a;
+  outline-offset: 0;
+}
+#puzzle-board button:focus-visible {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px var(--ink);
+  outline-offset: -5px;
+  z-index: 2;
+}
+#puzzle-board.whole {
+  gap: 0;
+  overflow: hidden;
+}
+#puzzle-board.whole button {
+  border-radius: 0;
+  cursor: default;
+  transform: none;
+}
+.puzzle-buttons button {
+  font-size: 13px;
+  padding: 10px 17px;
+}
+#puzzle-next,
+#hint-piece {
+  background: var(--ink);
+  color: white;
+}
+#hint-piece:disabled {
+  opacity: 0.4;
+}
+#globe.discovered #orb {
+  box-shadow:
+    0 0 28px #ffc960,
+    0 10px 32px #1736584f;
+}
+#globe.discovered .plinth + p {
+  display: none;
+}
+#globe #hidden-note {
+  font:
+    italic 500 25px/1.25 "Cormorant Garamond",
+    serif;
+  width: min(330px, 68vw);
+  margin: 20px auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+@media (max-width: 800px), (max-height: 540px) {
+  #album .album-tools {
+    margin-top: 4px;
+    gap: 6px;
+  }
+  #album .album-tools #choose,
+  #play-puzzle {
+    font-size: 11px;
+    padding: 4px 10px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 480px) {
+  #puzzle {
+    padding: 20px 13px;
+  }
+  #puzzle #puzzle-close {
+    top: 6px;
+    right: 5px;
+  }
+}
+@media (max-height: 530px) and (min-width: 570px) {
+  #puzzle[open] {
+    display: grid;
+    width: min(94vw, 780px);
+    grid-template-columns: 43% 1fr;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 0 16px;
+    padding: 16px;
+  }
+  #puzzle-board {
+    grid-row: 1/4;
+    grid-column: 1;
+    width: min(100%, 78dvh);
+  }
+  body #puzzle h2 {
+    font-size: 29px;
+    align-self: end;
+  }
+  #puzzle p {
+    margin: 6px auto;
+  }
+  #puzzle-controls,
+  #puzzle-prize {
+    align-self: start;
+  }
+  .puzzle-buttons button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+}

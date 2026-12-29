@@ -2,6 +2,8 @@
 
 **Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.4.0**
 
+[Kế hoạch 3.0 và điều kiện mở bán](ROADMAP-3.0.md)
+
 [Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
@@ -46,8 +48,16 @@ Mở [Studio riêng](dist/studio/index.html) hoặc [Studio mẫu](dist/studio-d
 1. Chỉnh thiệp hiện tại hoặc nhấn **Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
 2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Nếu có ghi âm, thêm bản chữ. Chỉnh phiếu quà và thứ tự chương ở hai mục còn lại.
 3. Chọn chương, khung điện thoại hoặc máy tính trên thanh xem trước. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
-4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio. Không có tự động lưu hay ghi đè private/card.json.
-5. **Xuất HTML** tạo thiệp độc lập. Chỉ gửi tệp HTML vừa xuất. Studio riêng chứa hồ sơ gốc kể cả sau khi chọn Tạo mới. Không gửi trình soạn thảo hoặc JSON riêng. Nếu không muốn chia sẻ ảnh hay lời nhắn, hãy xóa chúng trước khi xuất vì ẩn chương vẫn giữ dữ liệu.
+4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio, giữ các bản nháp đã lưu và không ghi đè private/card.json.
+5. Chọn **Xuất HTML** để kiểm tra người nhận, số chương, ảnh, phiếu quà, lời thoại, lời nhắn ẩn và tên miền liên kết. Studio kiểm tra định dạng đường dẫn tại máy, không truy cập trang đích. Nếu ảnh trong bản gửi không đọc được, hãy quay lại thay ảnh. Khi kiểm tra xong, chọn **Tải HTML** và chỉ gửi tệp HTML này. Studio riêng và JSON vẫn chứa dữ liệu riêng.
+
+**Giảm dung lượng ảnh JPEG lớn** được bật mặc định khi xuất trong Studio. Ảnh JPEG riêng có cạnh dài trên 1.920 px hoặc khoảng 525 KB trở lên được thử mã hóa lại ở chất lượng 86%, giới hạn cạnh dài 1.920 px. Studio chỉ dùng kết quả nhỏ hơn bản gốc. PNG, WebP, ảnh phong cảnh dùng chung, JSON và bản nháp giữ nguyên. Bỏ chọn để xuất ảnh gốc như khi dựng bằng Node. Bản xem trước trong Studio dùng ảnh gốc. Hộp kiểm tra hiển thị dung lượng HTML cuối cùng và cảnh báo khi vượt 15 MB. Đây là ngưỡng gợi ý, không giới hạn tải xuống.
+
+Để đo lại dung lượng, chạy `npm run studio:demo` rồi `npm run test:media`. Bài thử dùng 10 ảnh JPEG tổng hợp 2.400 × 1.600 px trong Chrome ngoại tuyến ở khung nhìn 360 × 740. Mức giảm phụ thuộc nội dung ảnh và trình duyệt.
+
+**Bản nháp** lưu trong IndexedDB của trình duyệt, theo đường dẫn Studio. Khi tạo mới, nhập JSON hoặc chỉnh sửa, đợi trạng thái **Đã lưu trên máy** trước khi đóng tab. Nếu trường chưa hợp lệ, bản tốt gần nhất vẫn còn. Khi quay lại, chọn **Bản nháp → Mở**. Mỗi thiệp giữ hai lần lưu thành công gần nhất, gồm cả media. **Nhân bản** và **Mở bản trước** tạo thiệp riêng. Xóa bản nháp sẽ xóa các phiên bản lưu trên máy, không xóa JSON đã tải.
+
+Người dùng chung hồ sơ trình duyệt có thể mở bản nháp. Trước khi đổi máy, chuyển đường dẫn Studio hoặc xóa dữ liệu trình duyệt, hãy sao lưu JSON. Nếu hết dung lượng hay có xung đột với tab khác, lưu JSON rồi mở lại tệp thành dự án mới.
 
 Kiểm tra bằng `npm run test:studio` sau khi dựng Studio riêng hoặc `npm run test:studio -- --demo` sau khi dựng Studio mẫu. Bộ kiểm tra dùng Chrome, so sánh HTML với bản Node, lưu và mở lại JSON, thêm ảnh, đổi thứ tự và mở thiệp ngoại tuyến.
 
@@ -83,7 +93,7 @@ Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài 
 
 - Giữ `schemaVersion` bằng 1. Đặt `id`, tên người nhận `recipient`, chữ ký `sender` (có thể để trống) và ngày `date` dạng YYYY-MM-DD. Mỗi phần tử trong `letter` là một đoạn văn, có thể chèn `{recipient}`. Mỗi phần tử trong `gifts` là cặp tiêu đề và nội dung. `links` tùy chọn chứa các cặp nhãn và URL HTTPS.
 - Mỗi mục `memories` có ID duy nhất, `file` dạng photos/ten-anh.jpg (cũng nhận png và webp), mô tả `alt` và tùy chọn `caption`, `date`, `focus` (vị trí dọc 0–100%). Bốn ảnh nền dùng chung có đường dẫn như bản mẫu. Cần ít nhất một ảnh và một quà.
-- `theme` nhận winter hoặc amber. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Ẩn chương không loại dữ liệu khỏi tệp HTML.
+- `theme` nhận winter hoặc amber. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh hồ băng cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
 - Chỉ chia sẻ tệp xuất đã kiểm tra. GitHub Pages chỉ phục vụ index.html mẫu từ nhánh gh-pages. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
 
 ## Công nghệ

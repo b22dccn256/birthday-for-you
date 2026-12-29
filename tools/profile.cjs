@@ -37,8 +37,16 @@ function voiceMarkup(voice, asset) {
     "</details></div>"
   );
 }
-function prepare(c, asset) {
-  check(c.schemaVersion === 1, "schemaVersion");
+function readProfile(input) {
+  check(
+    input?.schemaVersion === 1,
+    "schemaVersion (Studio hỗ trợ phiên bản 1)",
+  );
+  // Apply future migrations to the copy only, before validation.
+  return structuredClone(input);
+}
+function prepare(input, asset, { draft = false } = {}) {
+  const c = readProfile(input);
   check(c.puzzle === undefined || typeof c.puzzle === "boolean", "puzzle");
   check(
     c.surprise === undefined ||
@@ -73,6 +81,7 @@ function prepare(c, asset) {
   );
   check(list(c.memories), "memories");
   const seen = new Set();
+  const includeAlbum = draft || chapters.includes("album");
   const memories = c.memories.map((m, i) => {
     const field = "memories[" + i + "]";
     check(text(m?.id) && !seen.has(m.id), field + ".id");
@@ -104,7 +113,7 @@ function prepare(c, asset) {
       caption: m.caption,
       date: m.date,
       focus: m.focus,
-      src: asset(m.file, field + ".file"),
+      src: includeAlbum ? asset(m.file, field + ".file") : undefined,
     };
   });
   const [year, month, day] = c.date.split("-"),
@@ -123,7 +132,7 @@ function prepare(c, asset) {
     .join("");
   return {
     closing: escape(c.closing ?? defaultClosing).replace(/\r?\n/g, "<br>"),
-    puzzle: c.puzzle === false ? "hidden" : "",
+    puzzle: !includeAlbum || c.puzzle === false ? "hidden" : "",
     lantern: c.lantern === false ? "hidden" : "",
     voice: voiceMarkup(c.voice, asset),
     recipient: escape(c.recipient),
@@ -146,9 +155,11 @@ function prepare(c, asset) {
       surprise: (c.surprise ?? defaultSurprise)
         .trim()
         .replaceAll("{recipient}", () => c.recipient),
-      gifts: c.gifts,
+      gifts: draft || chapters.includes("present") ? c.gifts : [],
       chapters,
-      memories,
+      memories: includeAlbum
+        ? memories
+        : [{ alt: "Hồ băng", src: asset("shared/lake.jpg", "fallback") }],
       theme: c.theme,
       note: theme.note,
       flakes: theme.flakes,
@@ -165,4 +176,10 @@ const defaultClosing =
   "Dù năm sau mình có bận đến đâu,\nvẫn nhớ để dành một tối ngồi kể chuyện nhé.";
 const defaultSurprise =
   "{recipient} ơi, nếu có một ngày cậu quên mất mình đáng yêu thế nào, cứ mở lại album này nhé. Tớ giữ bằng chứng rồi đấy!";
-module.exports = { prepare, fill, defaultClosing, defaultSurprise };
+module.exports = {
+  readProfile,
+  prepare,
+  fill,
+  defaultClosing,
+  defaultSurprise,
+};

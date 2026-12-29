@@ -22,6 +22,8 @@
     "test:audio": "node tests/audio.cjs",
     "test:release": "node tests/release.cjs",
     "test:config": "node tests/config.cjs",
+    "test:privacy": "node tests/privacy.cjs",
+    "test:media": "node tests/media.cjs",
     "test:chapters": "node tests/chapters.cjs",
     "test:arrival": "node tests/arrival.cjs"
   },

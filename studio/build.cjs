@@ -7,7 +7,7 @@ const out = demo ? "dist/studio-demo" : "dist/studio";
 const read = (file) => fs.readFileSync(file, "utf8");
 const card = JSON.parse(read(root + "/card.json")),
   assets = {};
-prepare(card, root, assets);
+prepare(card, root, assets, { draft: true });
 const sample = JSON.parse(read("cards/demo/card.json"));
 const sampleAssets = {};
 prepare(sample, "cards/demo", sampleAssets);

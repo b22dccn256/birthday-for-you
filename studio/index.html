@@ -13,7 +13,7 @@
 <button data-tab="gifts"><i data-lucide="gift"></i>Quà</button>
 <button data-tab="flow"><i data-lucide="list-ordered"></i>Chương</button>
 </nav>
-<aside><div id="panel"></div>
+<aside><div class="draft-bar"><button id="drafts">Bản nháp</button><small id="draft-status" role="status">Tự lưu trên máy khi chỉnh sửa</small></div><div id="panel"></div>
 <footer><span id="info" role="status"></span><button id="reset" title="Khôi phục bản ban đầu"><i data-lucide="rotate-ccw"></i>Đặt lại</button></footer></aside>
 <section aria-label="Xem trước"><div class="toolbar">
 <select id="scene" aria-label="Chương xem trước"></select>
@@ -24,4 +24,22 @@
 <div class="caption">Xem trước tương tác <span id="size"></span></div>
 </section>
 </main>
+<dialog id="review" aria-labelledby="review-title">
+<form method="dialog"><button>Quay lại</button></form>
+<h2 id="review-title">Kiểm tra trước khi gửi</h2>
+<p id="review-recipient"></p>
+<ul id="review-content"></ul>
+<label><input type="checkbox" id="optimize" checked> Giảm dung lượng ảnh JPEG lớn</label>
+<small>Chỉ áp dụng cho HTML. JSON và bản nháp giữ ảnh gốc.</small>
+<p id="review-size" role="status"></p>
+<p id="review-warning" role="alert"></p>
+<p>Người có tệp có thể đọc và sao chép nội dung, kể cả lời nhắn ẩn. Hãy kiểm tra người nhận trước khi gửi.</p>
+<button id="confirm-export" class="primary" disabled>Tải HTML</button>
+</dialog>
+<dialog id="library" aria-labelledby="library-title">
+<form method="dialog"><button>Đóng</button></form>
+<h2 id="library-title">Bản nháp trên máy</h2>
+<p>Chỉ lưu trong trình duyệt này. Hãy lưu JSON trước khi chuyển máy hoặc xóa dữ liệu trình duyệt. Mở phiên bản trước sẽ tạo bản sao.</p>
+<div id="projects"></div>
+</dialog>
 <script type="application/json" id="seed">SEED</script><script>/*EDITOR*/</script></body></html>

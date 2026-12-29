@@ -32,6 +32,42 @@ const files = ["snow.png", "mittens.png"].map((name, i) => {
   return file;
 });
 const bytes = files.map((file) => fs.readFileSync(dir + "/" + file, "base64"));
+const { readProfile } = require("../tools/profile.cjs");
+const copy = readProfile(base);
+assert.deepEqual(readProfile(copy), copy);
+copy.memories[0].alt = "edited-copy";
+assert.notEqual(one.alt, copy.memories[0].alt);
+assert.throws(() => readProfile({ schemaVersion: 2 }), /schemaVersion/);
+const reduced = {
+  ...base,
+  chapters: ["intro", "letter", "end"],
+  gifts: [["hidden-voucher", "hidden-terms"]],
+  memories: [
+    { ...one, file: files[0], alt: "hidden-alt", caption: "hidden-caption" },
+  ],
+  surprise: "visible-globe",
+};
+const sent = render(reduced, dir);
+for (const marker of [
+  ...reduced.gifts.flat(),
+  "hidden-alt",
+  "hidden-caption",
+  bytes[0],
+])
+  assert(!sent.includes(marker), "Disabled chapter content leaked");
+assert(sent.includes("visible-globe"));
+const draftAssets = {};
+prepare(reduced, dir, draftAssets, { draft: true });
+assert(draftAssets[files[0]].endsWith(bytes[0]));
+const sharedPhoto = {
+  ...reduced,
+  chapters: ["intro", "letter", "album", "end"],
+  memories: [...reduced.memories, { ...reduced.memories[0], id: "second" }],
+};
+const active = JSON.parse(prepare(sharedPhoto, dir).payload);
+assert.equal(active.memories.length, 2);
+assert.equal(active.memories[0].src, active.memories[1].src);
+assert.deepEqual(active.gifts, []);
 for (let i = 0; i < 2; i++) {
   const html = render(
     {

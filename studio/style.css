@@ -120,6 +120,70 @@ section {
   min-height: 0;
   min-width: 0;
 }
+.draft-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: #f3f8fc;
+  border-bottom: 1px solid #d8e2ed;
+}
+.draft-bar button {
+  flex: none;
+}
+#review,
+#library {
+  width: min(540px, 94vw);
+  color: inherit;
+  border: 1px solid #d8e2ed;
+  border-radius: 16px;
+  padding: 22px;
+}
+#review::backdrop,
+#library::backdrop {
+  background: #102a4466;
+}
+#review form,
+#library form {
+  float: right;
+}
+#review h2,
+#library h2 {
+  margin: 6px 0 18px;
+}
+#review {
+  overflow-wrap: anywhere;
+}
+#review-content {
+  padding: 14px 14px 14px 32px;
+  background: #f3f8fc;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+#review-size {
+  font-weight: 600;
+}
+#review-warning {
+  color: #983917;
+}
+#confirm-export {
+  width: 100%;
+}
+#projects article {
+  border-top: 1px solid #d8e2ed;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+#projects small {
+  display: block;
+  margin: 4px 0 10px;
+}
+#projects .row {
+  flex-wrap: wrap;
+}
+#projects button:last-child {
+  color: #993b36;
+}
 #panel {
   overflow: auto;
   flex: 1;

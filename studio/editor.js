@@ -20,6 +20,8 @@ import {
   Monitor,
   RefreshCw,
 } from "lucide";
+import { commitDraft, listDrafts, openDraft } from "./drafts.js";
+import { checkPhoto } from "./media.js";
 createIcons({
   icons: {
     Snowflake,
@@ -78,30 +80,37 @@ function fail(e) {
   };
   message(labels[e.message.split(": ").at(-1)] || e.message, true);
 }
-function collect(c, files) {
+function collect(c, files, draft = true) {
   const used = {};
-  const values = prepare(c, (name, field) => {
-    const src = files[name];
-    const type = {
-      jpg: "image/jpeg",
-      png: "image/png",
-      webp: "image/webp",
-      mp3: "audio/mpeg",
-      wav: "audio/wav",
-      m4a: "audio/mp4",
-    }[name.split(".").at(-1).toLowerCase()];
-    if (
-      typeof src !== "string" ||
-      !src.startsWith("data:" + type + ";base64,") ||
-      !/^[a-zA-Z0-9+/]+={0,2}$/.test(src.slice(src.indexOf(",") + 1))
-    )
-      throw Error("Thiếu hoặc sai tệp " + field + " · " + name);
-    return (used[name] = src);
-  });
+  const values = prepare(
+    c,
+    (name, field) => {
+      const src =
+        field === "fallback"
+          ? (seed.sampleAssets ?? seed.assets)[name]
+          : files[name];
+      const type = {
+        jpg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+        mp3: "audio/mpeg",
+        wav: "audio/wav",
+        m4a: "audio/mp4",
+      }[name.split(".").at(-1).toLowerCase()];
+      if (
+        typeof src !== "string" ||
+        !src.startsWith("data:" + type + ";base64,") ||
+        !/^[a-zA-Z0-9+/]+={0,2}$/.test(src.slice(src.indexOf(",") + 1))
+      )
+        throw Error("Thiếu hoặc sai tệp " + field + " · " + name);
+      return (used[name] = src);
+    },
+    { draft },
+  );
   return { values, used };
 }
 function html() {
-  return fill(seed.templates[card.theme], collect(card, assets).values);
+  return fill(seed.templates[card.theme], collect(card, assets, false).values);
 }
 function resize() {
   const { width, height } = $("#stage").getBoundingClientRect();
@@ -142,7 +151,52 @@ function preview() {
     fail(e);
   }
 }
+const status = $("#draft-status");
+const library = $("#library");
+let project,
+  saveTimer,
+  saving = Promise.resolve();
+function localError(error) {
+  status.textContent =
+    error?.message === "conflict"
+      ? "Bản đã đổi ở tab khác. Lưu JSON để giữ chỉnh sửa."
+      : "Không thể lưu trên máy. Kiểm tra dung lượng và lưu JSON.";
+}
+function flush() {
+  clearTimeout(saveTimer);
+  const target = project;
+  saving = saving
+    .then(async () => {
+      if (project !== target || target.saved === target.edit) return;
+      const edit = target.edit;
+      let snapshot;
+      try {
+        snapshot = {
+          card: structuredClone(card),
+          assets: collect(card, assets).used,
+        };
+      } catch {
+        status.textContent = "Sửa trường chưa hợp lệ để tự lưu";
+        return;
+      }
+      target.revision = await commitDraft(target, snapshot);
+      target.saved = edit;
+      if (project === target && target.edit === edit) {
+        dirty = false;
+        status.textContent = "Đã lưu trên máy · v" + target.revision;
+        message("Chỉ trên máy này");
+      }
+    })
+    .catch((error) => {
+      if (project === target) localError(error);
+    });
+  return saving;
+}
 function changed() {
+  project.edit++;
+  status.textContent = "Đang lưu…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 650);
   dirty = true;
   clearTimeout(timer);
   message("Đang cập nhật…");
@@ -510,7 +564,7 @@ function flow() {
   el(
     "p",
     panel,
-    "Ẩn chương chỉ thay đổi điều hướng. Dữ liệu của chương vẫn nằm trong tệp HTML.",
+    "Tắt Album để thay ảnh riêng bằng ảnh hồ băng trong HTML. Tắt Mở quà để loại phiếu quà. Lời nhắn quả cầu vẫn được gửi nếu chưa xóa. JSON giữ đủ dữ liệu.",
   );
   const list = card.chapters;
   for (const id of [
@@ -541,8 +595,18 @@ function draw() {
     .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   ({ card: general, album, letter, gifts, flow })[tab]();
 }
-function load(c, files) {
+function load(c, files, existing) {
   const { used } = collect(c, files);
+  clearTimeout(saveTimer);
+  project = {
+    id: existing?.id ?? crypto.randomUUID(),
+    revision: existing?.revision ?? 0,
+    edit: 0,
+    saved: 0,
+  };
+  status.textContent = existing
+    ? "Đã mở · v" + existing.revision
+    : "Tự lưu trên máy khi chỉnh sửa";
   selected = undefined;
   card = structuredClone(c);
   assets = used;
@@ -565,7 +629,7 @@ $("#new").onclick = () => {
     letter: ["Chúc {recipient} một ngày sinh nhật thật vui!"],
   };
   load(initial, seed.sampleAssets ?? seed.assets);
-  dirty = true;
+  changed();
   message("Thiệp mới dùng ảnh phong cảnh mẫu");
 };
 $("#open").onclick = () => $("#file").click();
@@ -574,8 +638,10 @@ $("#file").onchange = async (e) => {
     const { assets: embedded, ...c } = JSON.parse(
       await e.target.files[0].text(),
     );
-    if (confirmReplace())
+    if (confirmReplace()) {
       load(c, embedded ?? { ...seed.assets, ...seed.sampleAssets });
+      changed();
+    }
   } catch (err) {
     fail(err);
   } finally {
@@ -585,11 +651,11 @@ $("#file").onchange = async (e) => {
 $("#reset").onclick = () => {
   if (confirmReplace()) load(seed.card, seed.assets);
 };
-function download(json) {
+function download(json, reviewed) {
   try {
     const output = json
       ? JSON.stringify({ ...card, assets: collect(card, assets).used }, null, 2)
-      : html();
+      : reviewed;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
       new Blob([output], {
@@ -608,8 +674,201 @@ function download(json) {
     fail(e);
   }
 }
+async function showProjects() {
+  if (!library.open) library.showModal();
+  const list = $("#projects");
+  list.textContent = "Đang đọc…";
+  await flush();
+  try {
+    const items = await listDrafts();
+    list.textContent = items.length ? "" : "Chưa có bản nháp nào.";
+    for (const item of items.sort((a, b) => b.updated - a.updated)) {
+      const entry = el("article", list);
+      el(
+        "strong",
+        entry,
+        item.recipient + (project.id === item.id ? " · Đang mở" : ""),
+      );
+      el(
+        "small",
+        entry,
+        item.theme +
+          " · v" +
+          item.revision +
+          " · " +
+          new Date(item.updated).toLocaleString("vi-VN"),
+      );
+      const actions = row(entry);
+      async function restore(copy, offset = 0) {
+        try {
+          const snapshot = await openDraft(item.id, item.revision - offset);
+          if (!snapshot) throw Error("Bản đã thay đổi. Hãy mở lại danh sách.");
+          if (!confirmReplace()) return;
+          load(snapshot.card, snapshot.assets, copy ? undefined : item);
+          if (copy) {
+            changed();
+            await flush();
+          }
+          library.close();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+      button(actions, "Mở", () => restore(false));
+      button(actions, "Nhân bản", () => restore(true));
+      if (item.revision > 1)
+        button(actions, "Mở bản trước", () => restore(true, 1));
+      button(actions, "Xóa", async () => {
+        if (
+          !confirm(
+            "Xóa cả hai phiên bản đã lưu của thiệp gửi " + item.recipient + "?",
+          )
+        )
+          return;
+        try {
+          await commitDraft(item, null);
+          if (project.id === item.id) {
+            project = {
+              id: crypto.randomUUID(),
+              revision: 0,
+              edit: 0,
+              saved: 0,
+            };
+            dirty = true;
+            status.textContent = "Đã xóa bản lưu. Chỉnh sửa để tạo bản mới.";
+          }
+          await showProjects();
+        } catch {
+          alert("Không thể xóa. Hãy mở lại danh sách.");
+        }
+      });
+    }
+  } catch {
+    list.textContent = "Không đọc được bộ nhớ trình duyệt. Hãy dùng Lưu JSON.";
+  }
+}
+$("#drafts").onclick = showProjects;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flush();
+});
 $("#save").onclick = () => download(true);
-$("#export").onclick = () => download(false);
+const review = $("#review"),
+  confirmExport = $("#confirm-export");
+let reviewRun = 0;
+const mb = (bytes) => (bytes / 1e6).toFixed(2) + " MB";
+async function reviewExport() {
+  const run = ++reviewRun;
+  const source = card,
+    edit = project.edit;
+  const optimize = $("#optimize").checked;
+  confirmExport.disabled = true;
+  confirmExport.onclick = null;
+  const size = $("#review-size"),
+    warning = $("#review-warning");
+  size.textContent = warning.textContent = "";
+  const list = $("#review-content");
+  list.replaceChildren();
+  $("#review-recipient").textContent =
+    "Gửi " + card.recipient + " · " + card.chapters.length + " chương";
+  if (!review.open) review.showModal();
+  try {
+    const { used } = collect(card, assets, false);
+    const album = card.chapters.includes("album");
+    el(
+      "li",
+      list,
+      album
+        ? card.memories.length + " ảnh trong album"
+        : "Đã loại album, quả cầu dùng ảnh hồ băng",
+    );
+    el(
+      "li",
+      list,
+      card.chapters.includes("present")
+        ? card.gifts.length + " phiếu quà"
+        : "Đã loại phiếu quà",
+    );
+    el(
+      "li",
+      list,
+      card.voice ? "Có lời thoại và bản chữ" : "Không có lời thoại",
+    );
+    el(
+      "li",
+      list,
+      (card.surprise ?? defaultSurprise).trim()
+        ? "Có lời nhắn ẩn trong quả cầu"
+        : "Đã tắt lời nhắn ẩn",
+    );
+    for (const [label, url] of card.links ?? []) {
+      let address;
+      try {
+        address = new URL(url);
+      } catch {
+        throw Error("Kiểm tra lại đường dẫn của " + label);
+      }
+      if (!address.hostname || address.username || address.password)
+        throw Error("Kiểm tra lại đường dẫn của " + label);
+      el("li", list, label + " · " + address.hostname);
+    }
+    const photos = Object.keys(used).filter((key) =>
+      used[key].startsWith("data:image/"),
+    );
+    let count = 0,
+      savedBytes = 0;
+    for (const [i, name] of photos.entries()) {
+      size.textContent = "Kiểm tra ảnh " + (i + 1) + "/" + photos.length;
+      const src = used[name];
+      let result;
+      try {
+        result = await checkPhoto(src, optimize && name.startsWith("photos/"));
+      } catch {
+        throw Error(
+          "Không đọc được ảnh " + name + ". Hãy thay ảnh rồi thử lại.",
+        );
+      }
+      if (run !== reviewRun || !review.open) return;
+      if (result !== src) {
+        // Base64 is ASCII. Each reference appears once in the HTML payload.
+        savedBytes +=
+          (src.length - result.length) *
+          source.memories.filter((memory) => memory.file === name).length;
+        used[name] = result;
+        count++;
+      }
+    }
+    if (source !== card || edit !== project.edit)
+      throw Error("Thiệp đã thay đổi. Hãy mở lại bước kiểm tra.");
+    const output = fill(
+      seed.templates[card.theme],
+      prepare(card, (name) => used[name]),
+    );
+    const bytes = new Blob([output]).size;
+    size.textContent =
+      "HTML · " +
+      mb(bytes) +
+      (count ? " · Giảm " + mb(savedBytes) + " từ " + count + " ảnh" : "");
+    if (bytes > 15e6)
+      warning.textContent =
+        "Tệp trên 15 MB có thể mở chậm trên điện thoại. Cân nhắc bớt ảnh hoặc rút ngắn lời thoại.";
+    confirmExport.disabled = false;
+    confirmExport.onclick = () => {
+      if (source !== card || edit !== project.edit) return reviewExport();
+      download(false, output);
+      review.close();
+    };
+  } catch (error) {
+    if (run !== reviewRun) return;
+    size.textContent = "";
+    warning.textContent = error.message;
+  }
+}
+review.onclose = () => {
+  reviewRun++;
+  confirmExport.onclick = null;
+};
+$("#optimize").onchange = reviewExport;
+$("#export").onclick = reviewExport;
 $("#refresh").onclick = preview;
 scene.onchange = preview;
 $("#phone").onclick = () => {

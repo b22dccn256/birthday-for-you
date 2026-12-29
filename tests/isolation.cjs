@@ -16,10 +16,10 @@ const values = [
     escape(line.replaceAll("{recipient}", () => profile.recipient)),
   ),
   ...(profile.links || []).map(([, url]) => escape(url)),
-  ...profile.gifts
+  ...(profile.chapters.includes("present") ? profile.gifts : [])
     .flat()
     .map((s) => JSON.stringify(s).replaceAll("<", "\\u003c")),
-  ...profile.memories
+  ...(profile.chapters.includes("album") ? profile.memories : [])
     .filter((m) => m.file.startsWith("photos/"))
     .map((m) => fs.readFileSync("private/" + m.file, "base64")),
 ];

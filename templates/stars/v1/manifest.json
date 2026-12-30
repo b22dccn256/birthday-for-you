@@ -1,0 +1,76 @@
+{
+  "manifestVersion": 1,
+  "id": "stars",
+  "version": 1,
+  "family": "stars",
+  "name": "A Thousand Stars",
+  "description": "Một lời chúc dưới bầu trời sao.",
+  "author": "Birthday Studio",
+  "status": "beta",
+  "access": "free",
+  "locale": "vi",
+  "category": [
+    "birthday"
+  ],
+  "audience": [
+    "friends"
+  ],
+  "tags": [
+    "stars"
+  ],
+  "palette": [
+    "#fff2ce",
+    "#514478",
+    "#080621"
+  ],
+  "order": 4,
+  "resources": {
+    "tokens": "tokens.json",
+    "sample": "sample.json",
+    "scenes": "scenes.json",
+    "credits": "credits.json"
+  },
+  "backgrounds": {
+    "dawn": "shared/night.jpg",
+    "portrait": "shared/night-portrait.jpg",
+    "dusk": "shared/night.jpg",
+    "evening": "shared/night-portrait.jpg"
+  },
+  "photoPositions": {},
+  "copy": {
+    "globe": "Quả cầu sao",
+    "frame": "Phóng to ảnh kỷ niệm",
+    "title": "A Thousand Stars",
+    "description": "Một lời chúc dưới bầu trời sao.",
+    "invitation": "Có một vì sao tớ để dành cho cậu.\nCùng ngước lên nhé!",
+    "albumTitle": "Trời đêm năm ấy",
+    "cakeMessage": "Chọn một ngôi sao, nhắm mắt và ước nhé.",
+    "closing": "Đêm nay trên ban công,\nmình lại đếm sao nhé.",
+    "endTitle": "Trời sao",
+    "endAction": "Ngắm trời sao",
+    "postcard": "Một ngàn vì sao dành cho cậu",
+    "fallbackAlt": "Hồ dưới trời sao"
+  },
+  "chapters": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "capabilities": {
+    "voice": true,
+    "microphone": true,
+    "puzzle": true,
+    "lantern": true,
+    "postcard": true,
+    "offline": true
+  },
+  "compatibility": {
+    "minEngineVersion": "2.6.0",
+    "cardSchemaVersions": [
+      1
+    ]
+  }
+}

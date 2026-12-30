@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "stars-demo",
+  "recipient": "An",
+  "date": "2000-12-24",
+  "sender": "Người cùng ngắm sao",
+  "theme": "stars",
+  "chapters": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "letter": [
+    "Lúc mất điện cả phố, mình đã mang ghế ra ban công ngồi. Cậu chỉ cho tớ một ngôi sao nhỏ xíu ngay trên mái nhà.",
+    "Chúc {recipient} tuổi mới có thêm thật nhiều buổi tối thảnh thơi như thế, và luôn có người ngồi cạnh nghe cậu kể chuyện."
+  ],
+  "gifts": [
+    [
+      "Một đêm ngắm sao",
+      "Tớ mang kính thiên văn, cậu chọn chỗ ngồi nhé."
+    ]
+  ],
+  "memories": [
+    {
+      "id": "lake",
+      "file": "shared/night.jpg",
+      "alt": "Hồ đêm lấp lánh",
+      "date": "2025-12-21",
+      "caption": "Đêm mất điện"
+    },
+    {
+      "id": "lake-portrait",
+      "file": "shared/night-portrait.jpg",
+      "alt": "Trời sao bên rừng",
+      "date": "2025-12-22",
+      "caption": "Ngôi sao đầu tiên"
+    },
+    {
+      "id": "night",
+      "file": "shared/night.jpg",
+      "alt": "Ánh sáng phía chân trời",
+      "date": "2025-12-23",
+      "caption": "Một điều ước"
+    },
+    {
+      "id": "night-portrait",
+      "file": "shared/night-portrait.jpg",
+      "alt": "Khoảng trời trên ngọn cây",
+      "date": "2025-12-24",
+      "caption": "Hẹn gặp lại"
+    }
+  ],
+  "themeVersion": 1,
+  "surprise": "Ngôi sao mình tìm tối ấy vẫn ở đó. Hẹn cậu trên ban công lúc tám giờ nhé!"
+}

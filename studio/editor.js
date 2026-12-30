@@ -23,12 +23,9 @@ import {
 } from "lucide";
 import { commitDraft, listDrafts, openDraft } from "./drafts.js";
 import { checkPhoto } from "./media.js";
-import {
-  themes,
-  resolveTheme,
-  applyTheme,
-  backgrounds,
-} from "../src/themes/registry.cjs";
+import seed from "./seed.cjs";
+import { stageSwitch } from "./template-switch.cjs";
+import { themes, resolveTheme, applyTheme } from "../src/themes/registry.cjs";
 createIcons({
   icons: {
     Snowflake,
@@ -47,8 +44,8 @@ createIcons({
   },
 });
 const $ = (s) => document.querySelector(s);
-const seed = JSON.parse($("#seed").textContent);
-$("#seed").remove();
+let pending, undoSwitch;
+const activeTheme = (c = card) => resolveTheme(c.theme, c.themeVersion);
 const names = {
   intro: "Lời mời",
   album: "Album",
@@ -94,11 +91,9 @@ function collect(c, files, draft = true) {
     (name, field) => {
       const src =
         field === "fallback"
-          ? background(name.slice(7))
+          ? background(name)
           : (files[name] ??
-            (name.startsWith("shared/")
-              ? background(name.slice(7))
-              : undefined));
+            (name.startsWith("shared/") ? background(name) : undefined));
       const type = {
         jpg: "image/jpeg",
         png: "image/png",
@@ -119,18 +114,18 @@ function collect(c, files, draft = true) {
   );
   return { values, used };
 }
-const background = (file) =>
-  seed.images[file] ?? (seed.sampleAssets ?? seed.assets)["shared/" + file];
-function template() {
+const background = (name) => seed.images[name] ?? seed.assets[name];
+function template(c = card) {
   return applyTheme(
     seed.shell,
-    resolveTheme(card.theme, card.themeVersion),
+    activeTheme(c),
     background,
     seed.decor,
+    c.chapters,
   );
 }
-function html() {
-  return fill(template(), collect(card, assets, false).values);
+function html(c, files) {
+  return fill(template(c), collect(c, files, false).values);
 }
 function resize() {
   const { width, height } = $("#stage").getBoundingClientRect();
@@ -146,8 +141,9 @@ function resize() {
 function preview() {
   clearTimeout(timer);
   try {
-    const output = html();
-    const i = card.chapters.indexOf(scene.value);
+    const source = pending?.card ?? card;
+    const output = html(source, pending?.assets ?? assets);
+    const i = source.chapters.indexOf(scene.value);
     const index = card.memories.findIndex((m) => m.id === selected);
     const jump =
       i > 0
@@ -166,7 +162,13 @@ function preview() {
     frame.srcdoc = output.replace("</body>", () => jump + "</body>");
     $("#size").textContent =
       " · " + (new Blob([output]).size / 1e6).toFixed(2) + " MB";
-    message(dirty ? "Có thay đổi chưa lưu" : "Chỉ trên máy này");
+    message(
+      pending
+        ? "Đang xem thử · Chưa lưu"
+        : dirty
+          ? "Có thay đổi chưa lưu"
+          : "Chỉ trên máy này",
+    );
   } catch (e) {
     fail(e);
   }
@@ -213,6 +215,8 @@ function flush() {
   return saving;
 }
 function changed() {
+  undoSwitch = null;
+  document.querySelector("#undo-template")?.remove();
   project.edit++;
   status.textContent = "Đang lưu…";
   clearTimeout(saveTimer);
@@ -220,16 +224,16 @@ function changed() {
   dirty = true;
   clearTimeout(timer);
   message("Đang cập nhật…");
-  timer = setTimeout(preview, 450);
+  timer = setTimeout(preview, 300);
 }
 function scenes(prefer) {
-  names.end =
-    resolveTheme(card.theme, card.themeVersion).endTitle ?? "Cực quang";
+  const current = pending?.card ?? card;
+  names.end = activeTheme(current).copy.endTitle ?? "Cực quang";
   scene.replaceChildren();
-  for (const id of card.chapters) {
+  for (const id of current.chapters) {
     el("option", scene, names[id]).value = id;
   }
-  if (card.chapters.includes(prefer)) scene.value = prefer;
+  if (current.chapters.includes(prefer)) scene.value = prefer;
 }
 function row(parent = panel) {
   const r = el("div", parent);
@@ -350,6 +354,88 @@ function item() {
   wrap.className = "item";
   return wrap;
 }
+function switchControls(lock) {
+  for (const node of document.querySelectorAll(
+    "header,main>nav,.draft-bar,aside footer",
+  ))
+    node.inert = lock;
+}
+function finishSwitch(apply) {
+  if (!pending) return;
+  const next = pending;
+  pending = null;
+  switchControls(false);
+  if (apply) {
+    const prior = { card, assets };
+    card = next.card;
+    assets = next.assets;
+    changed();
+    undoSwitch = prior;
+  }
+  scenes(apply ? scene.value : next.scene);
+  draw();
+  if (apply) {
+    clearTimeout(timer);
+    message("Đã áp dụng " + next.target.name);
+  } else preview();
+  panel.scrollTop = next.scroll;
+  panel.querySelector(".themes button.active")?.focus({ preventScroll: true });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && pending) finishSwitch(false);
+});
+function tryTheme(theme) {
+  if (theme === activeTheme()) return;
+  try {
+    const next = stageSwitch(card, assets, activeTheme(), theme, background);
+    if (next.issues.includes("voice"))
+      throw Error(
+        "Mẫu này không hỗ trợ lời thoại. Hãy chọn mẫu khác để giữ bản ghi.",
+      );
+    next.assets = collect(next.card, next.assets).used;
+    next.scroll = panel.scrollTop;
+    next.scene = scene.value;
+    pending = next;
+    switchControls(true);
+    panel.replaceChildren();
+    el("h1", panel, "Xem thử " + theme.name);
+    el(
+      "p",
+      panel,
+      "Thay " +
+        next.replaced +
+        " ảnh mẫu. Giữ ảnh tải lên, lời chúc và quà của bạn.",
+    );
+    const actions = row();
+    const cancel = button(actions, "Hủy", () => finishSwitch(false));
+    cancel.id = "cancel-template";
+    const apply = button(actions, "Áp dụng", () => finishSwitch(true));
+    apply.id = "apply-template";
+    apply.className = "primary";
+    if (next.issues.length) {
+      const label = el("label", panel);
+      const accept = el("input", label);
+      accept.type = "checkbox";
+      apply.disabled = true;
+      label.append(
+        " Tắt phần không hỗ trợ trong bản gửi · " +
+          next.issues
+            .map(
+              (id) =>
+                names[id] ?? { lantern: "Đèn trời", puzzle: "Ghép ảnh" }[id],
+            )
+            .join(", "),
+      );
+      accept.onchange = () => (apply.disabled = !accept.checked);
+    }
+    scenes(scene.value);
+    preview();
+    panel.scrollTop = 0;
+    cancel.focus();
+  } catch (error) {
+    fail(error);
+  }
+}
 function general() {
   el("h1", panel, "Thiệp sinh nhật");
   el("p", panel, "Chỉnh lời mời và chọn sắc màu cho hành trình.");
@@ -371,60 +457,39 @@ function general() {
   const choices = row();
   choices.classList.add("themes");
   for (const theme of themes) {
-    const b = button(choices, "", () => {
-      // Only exchange untouched stock images, never imported photos or personal edits.
-      const from = resolveTheme(card.theme, card.themeVersion).petals
-        ? seed.springSample
-        : seed.sample;
-      const to = theme.petals ? seed.springSample : seed.sample;
-      if (from !== to) {
-        for (const m of card.memories) {
-          const target = to.memories.find((item) => item.id === m.id);
-          if (
-            !target ||
-            !from.memories.some(
-              (item) =>
-                item.id === m.id && item.file === m.file && item.alt === m.alt,
-            )
-          )
-            continue;
-          if (assets[m.file] !== background(m.file.slice(7))) continue;
-          if (
-            assets[target.file] &&
-            assets[target.file] !== background(target.file.slice(7))
-          )
-            continue;
-          m.file = target.file;
-          m.alt = target.alt;
-          assets[target.file] = background(target.file.slice(7));
-        }
-      }
-      card.theme = theme.id;
-      card.themeVersion = theme.version;
-      scenes(scene.value);
-      redraw();
-    });
+    if (theme.status === "archived" && theme !== activeTheme()) continue;
+    const b = button(choices, "", () => tryTheme(theme));
     b.dataset.theme = theme.id;
-    b.disabled = !card.chapters.every((id) => theme.chapters.includes(id));
+    b.dataset.version = theme.version;
     b.classList.toggle(
       "active",
       card.theme === theme.id && card.themeVersion === theme.version,
     );
     const img = el("img", b);
     img.className = "swatch";
-    img.style.filter = theme.filter;
-    img.src = background(backgrounds(theme).dawn);
+    img.style.filter = theme.tokens.filter;
+    img.src = background(theme.backgrounds.dawn);
     img.alt = "";
     el("span", b, theme.name + " · v" + theme.version);
   }
-  if (card.theme === "sakura") {
-    const sample = button(panel, "Tạo thiệp mẫu Sakura Memories", async () => {
-      await flush();
-      if (!confirmReplace()) return;
-      load(seed.springSample, {});
+  const current = activeTheme();
+  const sample = button(panel, "Tạo thiệp mẫu " + current.name, async () => {
+    const before = project;
+    await flush();
+    if (before !== project || !confirmReplace()) return;
+    load(current.sample, {});
+    changed();
+  });
+  sample.id = "template-sample";
+  if (undoSwitch) {
+    const undo = button(panel, "Hoàn tác đổi mẫu", () => {
+      ({ card, assets } = undoSwitch);
       changed();
+      scenes(scene.value);
+      draw();
+      preview();
     });
-    sample.id = "sakura-sample";
+    undo.id = "undo-template";
   }
   el("h2", panel, "Liên kết cuối thiệp");
   (card.links || []).forEach((link, i) => {
@@ -522,6 +587,7 @@ function letter() {
     (v) => (card.letter = v.split(/\n\s*\n/)),
     "area",
   ).rows = 12;
+  if (!activeTheme().capabilities.voice) return;
   el("h2", panel, "Lời nhắn thoại");
   picker(
     panel,
@@ -574,6 +640,7 @@ function flow() {
     box = el("input", toggle);
   box.type = "checkbox";
   box.id = "enable-lantern";
+  box.disabled = !theme.capabilities.lantern;
   box.checked = card.lantern !== false;
   toggle.append(" Cho phép viết điều ước và thả đèn");
   box.onchange = () => {
@@ -584,7 +651,7 @@ function flow() {
   const closing = field(
     panel,
     "Lời kết",
-    card.closing ?? theme.closing ?? defaultClosing,
+    card.closing ?? theme.copy.closing ?? defaultClosing,
     (v) => (card.closing = v),
     "area",
   );
@@ -598,6 +665,7 @@ function flow() {
   puzzle.type = "checkbox";
   puzzle.checked = card.puzzle !== false;
   puzzle.id = "enable-puzzle";
+  puzzle.disabled = !theme.capabilities.puzzle;
   play.append(" Ghép ảnh trong album");
   puzzle.onchange = () => {
     card.puzzle = puzzle.checked;
@@ -637,7 +705,8 @@ function flow() {
       check = el("input", head);
     check.type = "checkbox";
     check.checked = list.includes(id);
-    check.disabled = ["intro", "end", "letter"].includes(id);
+    check.disabled =
+      !theme.chapters.includes(id) || ["intro", "end", "letter"].includes(id);
     check.setAttribute("aria-label", names[id]);
     check.onchange = () => {
       if (check.checked) list.splice(-1, 0, id);
@@ -660,6 +729,8 @@ function draw() {
 function load(c, files, existing) {
   const { used } = collect(c, files);
   clearTimeout(saveTimer);
+  pending = undoSwitch = null;
+  switchControls(false);
   project = {
     id: existing?.id ?? crypto.randomUUID(),
     revision: existing?.revision ?? 0,
@@ -690,7 +761,7 @@ $("#new").onclick = () => {
     sender: "",
     letter: ["Chúc {recipient} một ngày sinh nhật thật vui!"],
   };
-  load(initial, seed.sampleAssets ?? seed.assets);
+  load(initial, {});
   changed();
   message("Thiệp mới dùng ảnh phong cảnh mẫu");
 };
@@ -701,7 +772,7 @@ $("#file").onchange = async (e) => {
       await e.target.files[0].text(),
     );
     if (confirmReplace()) {
-      load(c, embedded ?? { ...seed.assets, ...seed.sampleAssets });
+      load(c, embedded ?? {});
       changed();
     }
   } catch (err) {

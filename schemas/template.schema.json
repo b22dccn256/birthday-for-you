@@ -1,0 +1,314 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "manifestVersion",
+    "id",
+    "version",
+    "family",
+    "name",
+    "description",
+    "author",
+    "status",
+    "access",
+    "locale",
+    "category",
+    "audience",
+    "tags",
+    "palette",
+    "order",
+    "resources",
+    "backgrounds",
+    "photoPositions",
+    "copy",
+    "chapters",
+    "capabilities",
+    "compatibility"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "author": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "status": {
+      "enum": [
+        "stable",
+        "beta",
+        "draft",
+        "archived"
+      ]
+    },
+    "access": {
+      "enum": [
+        "free"
+      ]
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "category": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "audience": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+      },
+      "minItems": 1,
+      "uniqueItems": false
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "tokens",
+        "sample",
+        "scenes",
+        "credits"
+      ],
+      "properties": {
+        "tokens": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.json$"
+        },
+        "sample": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.json$"
+        },
+        "scenes": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.json$"
+        },
+        "credits": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.json$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "backgrounds": {
+      "type": "object",
+      "required": [
+        "dawn",
+        "portrait",
+        "dusk",
+        "evening"
+      ],
+      "properties": {
+        "dawn": {
+          "type": "string",
+          "pattern": "^(shared/[a-z0-9_-]+|assets/([a-z0-9_-]+/)*[a-z0-9_-]+)\\.(jpg|png|webp)$"
+        },
+        "portrait": {
+          "type": "string",
+          "pattern": "^(shared/[a-z0-9_-]+|assets/([a-z0-9_-]+/)*[a-z0-9_-]+)\\.(jpg|png|webp)$"
+        },
+        "dusk": {
+          "type": "string",
+          "pattern": "^(shared/[a-z0-9_-]+|assets/([a-z0-9_-]+/)*[a-z0-9_-]+)\\.(jpg|png|webp)$"
+        },
+        "evening": {
+          "type": "string",
+          "pattern": "^(shared/[a-z0-9_-]+|assets/([a-z0-9_-]+/)*[a-z0-9_-]+)\\.(jpg|png|webp)$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "photoPositions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^([0-9]{1,2}|100)% ([0-9]{1,2}|100)%$"
+      }
+    },
+    "copy": {
+      "type": "object",
+      "required": [
+        "globe",
+        "frame"
+      ],
+      "properties": {
+        "globe": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "frame": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "invitation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "albumTitle": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "cakeMessage": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "closing": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "endTitle": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "endAction": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "postcard": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fallbackAlt": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "intro",
+          "album",
+          "party",
+          "letter",
+          "present",
+          "end"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "voice",
+        "microphone",
+        "puzzle",
+        "lantern",
+        "postcard",
+        "offline"
+      ],
+      "properties": {
+        "voice": {
+          "type": "boolean"
+        },
+        "microphone": {
+          "type": "boolean"
+        },
+        "puzzle": {
+          "type": "boolean"
+        },
+        "lantern": {
+          "type": "boolean"
+        },
+        "postcard": {
+          "type": "boolean"
+        },
+        "offline": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "compatibility": {
+      "type": "object",
+      "required": [
+        "minEngineVersion",
+        "cardSchemaVersions"
+      ],
+      "properties": {
+        "minEngineVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "cardSchemaVersions": {
+          "type": "array",
+          "items": {
+            "const": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "stock": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(shared/[a-z0-9_-]+|assets/([a-z0-9_-]+/)*[a-z0-9_-]+)\\.(jpg|png|webp)$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" aria-hidden="true">
+<defs><linearGradient id="foil" x2=".28" y2="1"><stop stop-color="#fffbdc"/><stop offset=".39" stop-color="#efc067"/><stop offset=".55" stop-color="#fff5c4"/><stop offset="1" stop-color="#af6933"/></linearGradient>
+<path id="point" d="M0-94 11-11 0 0-11-11Z" fill="url(#foil)"/><g id="needle"><use href="#point"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/></g></defs>
+<g fill="none" stroke="#ffde9b"><circle r="74"/><circle r="69" stroke-dasharray="1 6.226"/><ellipse rx="96" ry="33" transform="rotate(-31)"/></g>
+<g fill="#fff5bf"><circle cx="-62" cy="-41" r="3"/><circle cx="74" cy="22" r="2"/><circle cx="65" cy="-59" r="4"/><circle cx="-74" cy="47" r="3"/></g>
+<use href="#needle" transform="rotate(45) scale(.65)"/><use href="#needle"/><circle r="14" fill="#351f5d" stroke="url(#foil)" stroke-width="3"/><circle r="7" fill="#ffedac"/>
+</svg>

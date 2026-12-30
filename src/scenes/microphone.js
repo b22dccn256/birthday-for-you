@@ -1,8 +1,10 @@
+import { card } from "../config.js";
 const mic = document.querySelector("#mic"),
   status = document.querySelector("#mic-status");
 let session;
 const idle = "Thổi nến bằng micro";
 if (
+  card.microphone &&
   window.isSecureContext &&
   navigator.mediaDevices?.getUserMedia &&
   window.AudioContext

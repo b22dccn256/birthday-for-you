@@ -7,7 +7,7 @@ body {
   color: var(--ink);
   background: #b5d8f2;
   font:
-    15px/1.65 "Be Vietnam Pro",
+    15px/1.65 var(--body),
     sans-serif;
   display: flex;
   flex-direction: column;

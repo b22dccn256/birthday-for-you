@@ -1,3 +1,5 @@
+const { files } = require("../src/template-engine/registry.cjs");
+const { imageData } = require("../src/template-engine/asset-resolver.cjs");
 const fs = require("node:fs"),
   path = require("node:path");
 const profile = require("./profile.cjs");
@@ -5,9 +7,10 @@ function prepare(card, root, assets = {}, options) {
   return profile.prepare(
     card,
     (name, field) => {
-      const shared = name.startsWith("shared/");
-      const base = shared ? "assets" : root;
-      const file = path.join(base, shared ? path.basename(name) : name);
+      if (name.startsWith("shared/"))
+        return (assets[name] ??= imageData(files.get(name)));
+      const base = root,
+        file = path.join(root, name);
       if (
         !fs.existsSync(file) ||
         !fs.realpathSync(file).startsWith(fs.realpathSync(base) + path.sep) ||

@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0-rc.1",
+  "version": "2.6.0-rc.1",
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
     "@fontsource/cormorant-garamond": "6.0.1",
@@ -29,15 +29,29 @@
     "test:media": "node tests/media.cjs",
     "test:quality": "node tests/quality.cjs",
     "test:browsers": "node tests/browsers.cjs",
+    "setup:firefox": "node tests/firefox-local.cjs",
+    "test:firefox": "node tests/browsers.cjs firefox",
+    "test:android": "node tests/browsers.cjs --android",
     "test:recovery": "node tests/recovery.cjs",
     "check:demo": "npm run build:demo && npm run build:sakura && npm run studio:demo && npm run test:sakura && npm run test:demo && npm run test:studio -- --demo && npm run test:quality && npm run test:media && npm run test:recovery && npm run test:browsers",
     "benchmark:demo": "node tests/benchmark.cjs",
     "test:chapters": "node tests/chapters.cjs",
-    "test:arrival": "node tests/arrival.cjs"
+    "test:arrival": "node tests/arrival.cjs",
+    "template:create": "node tools/templates/cli.cjs create",
+    "template:list": "node tools/templates/cli.cjs list",
+    "template:validate": "node tools/templates/cli.cjs validate",
+    "template:preview": "node tools/templates/cli.cjs preview",
+    "template:build": "node tools/templates/cli.cjs build",
+    "template:test": "node tools/templates/cli.cjs test",
+    "template:benchmark": "node tools/templates/cli.cjs benchmark",
+    "template:check-all": "node tools/templates/cli.cjs check-all",
+    "test:templates": "node tests/templates/registry.cjs && node tests/templates/switching.cjs",
+    "check:26": "npm run template:check-all && npm run studio:demo && node tests/templates/switching.cjs && npm run check:demo"
   },
   "private": true,
   "name": "birthday-for-you",
   "devDependencies": {
+    "ajv": "^8.21.0",
     "playwright-core": "1.66.1",
     "prettier": "3.5.3"
   }

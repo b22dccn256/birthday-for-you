@@ -321,7 +321,8 @@ iframe {
 .themes button {
   flex-direction: column;
 }
-#sakura-sample {
+#template-sample,
+#undo-template {
   width: 100%;
   margin-top: 10px;
   color: #802443;

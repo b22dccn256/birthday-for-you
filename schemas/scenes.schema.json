@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "properties": {
+    "intro": {
+      "type": "object",
+      "required": [
+        "renderer",
+        "icon"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "crystal",
+            "blossom",
+            "constellation"
+          ]
+        },
+        "icon": {
+          "enum": [
+            "flower",
+            "snowflake",
+            "star"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "album": {
+      "type": "object",
+      "required": [
+        "renderer"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "polaroid",
+            "snowman"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "party": {
+      "type": "object",
+      "required": [
+        "renderer"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "classic-cake"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "letter": {
+      "type": "object",
+      "required": [
+        "renderer"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "sealed-envelope"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "present": {
+      "type": "object",
+      "required": [
+        "renderer"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "ribbon-box"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "end": {
+      "type": "object",
+      "required": [
+        "renderer"
+      ],
+      "properties": {
+        "renderer": {
+          "enum": [
+            "aurora",
+            "fireworks"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

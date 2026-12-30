@@ -185,7 +185,8 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
       input.value = "Mai <b>";
       input.dispatchEvent(new Event("input"));
     });
-    await click(".themes button:first-child");
+    await click('[data-theme="winter"][data-version="1"]');
+    if (await p.isVisible("#apply-template")) await click("#apply-template");
     await click('[data-tab="album"]');
     await p
       .locator("#panel input[type=file]")

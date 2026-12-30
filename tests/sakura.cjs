@@ -74,7 +74,8 @@ assert(memories[0].src.endsWith(bytes("sakura-day.jpg")));
     const uploaded = before.memories.find((m) => !m.file.startsWith("shared/"));
     assert(uploaded);
     for (const id of ["sakura", "amber", "sakura"]) {
-      await click('[data-theme="' + id + '"]');
+      await click('[data-theme="' + id + '"][data-version="1"]');
+      await click("#apply-template");
       await save("#save", "edited.json");
       const edited = JSON.parse(read(dir + "edited.json"));
       assert.equal(edited.theme, id);
@@ -92,7 +93,7 @@ assert(memories[0].src.endsWith(bytes("sakura-day.jpg")));
           m.file,
         );
     }
-    await click("#sakura-sample");
+    await click("#template-sample");
     await p.waitForFunction(
       () => document.querySelector("#panel input").value === "An",
     );

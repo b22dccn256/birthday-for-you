@@ -38,16 +38,11 @@ function voiceMarkup(voice, asset) {
     "</details></div>"
   );
 }
-function readProfile(input) {
-  check(
-    input?.schemaVersion === 1,
-    "schemaVersion (Studio hỗ trợ phiên bản 1)",
-  );
-  // Apply future migrations to the copy only, before validation.
-  const copy = structuredClone(input);
-  copy.themeVersion = resolveTheme(copy.theme, copy.themeVersion).version;
-  return copy;
-}
+const { readProfile } = require("../src/template-engine/migration.cjs");
+const {
+  conflicts,
+  engineVersion,
+} = require("../src/template-engine/compatibility.cjs");
 function prepare(input, asset, { draft = false } = {}) {
   const c = readProfile(input);
   check(c.puzzle === undefined || typeof c.puzzle === "boolean", "puzzle");
@@ -79,6 +74,10 @@ function prepare(input, asset, { draft = false } = {}) {
       chapters.every((x) => theme.chapters.includes(x)),
     "chapters",
   );
+  const unsupported = conflicts(theme, c);
+  if (unsupported.length)
+    throw Error("Mẫu không hỗ trợ: " + unsupported.join(", "));
+  const copy = theme.copy;
   check(list(c.memories), "memories");
   const seen = new Set();
   const includeAlbum = draft || chapters.includes("album");
@@ -128,27 +127,25 @@ function prepare(input, asset, { draft = false } = {}) {
     })
     .join("");
   return {
-    title: escape(theme.title ?? "Lumière d’hiver"),
+    title: escape(copy.title ?? "Lumière d’hiver"),
     description: escape(
-      theme.description ??
+      copy.description ??
         "Khám phá sáu cảnh tương tác giữa hồ băng và cực quang. Xoay bánh, thổi nến và lưu bưu thiếp ngay trong trình duyệt.",
     ),
     invitation: escape(
-      theme.invitation ??
+      copy.invitation ??
         "Giữa mùa đông, tớ để dành cho cậu\nmột ngày đầy nắng.",
     ).replaceAll("\n", "<br>"),
-    albumtitle: escape(theme.albumTitle ?? "Miền ký ức"),
+    albumtitle: escape(copy.albumTitle ?? "Miền ký ức"),
     cakemessage: escape(
-      theme.cakeMessage ??
+      copy.cakeMessage ??
         "Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.",
     ),
-    globe: theme.petals ? "Quả cầu hoa" : "Quả cầu tuyết",
-    icon: theme.petals ? "flower" : "snowflake",
-    frame: theme.petals
-      ? "Phóng to ảnh kỷ niệm"
-      : "Phóng to ảnh người tuyết đang cầm",
-    endaction: escape(theme.endAction ?? "Ngắm cực quang"),
-    closing: escape(c.closing ?? theme.closing ?? defaultClosing).replace(
+    globe: escape(copy.globe),
+    icon: theme.scenes.intro.icon,
+    frame: escape(copy.frame),
+    endaction: escape(copy.endAction ?? "Ngắm cực quang"),
+    closing: escape(c.closing ?? copy.closing ?? defaultClosing).replace(
       /\r?\n/g,
       "<br>",
     ),
@@ -185,18 +182,21 @@ function prepare(input, asset, { draft = false } = {}) {
         ? memories
         : [
             {
-              alt: theme.fallbackAlt ?? "Hồ băng",
-              src: asset("shared/" + theme.daylight + ".jpg", "fallback"),
+              alt: copy.fallbackAlt ?? "Hồ băng",
+              src: asset(theme.backgrounds.dawn, "fallback"),
             },
           ],
-      petals: theme.petals,
-      endTitle: theme.endTitle,
-      endAction: theme.endAction,
-      postcard: theme.postcard,
+      engineVersion,
+      tokens: theme.tokens,
+      scenes: theme.scenes,
+      microphone: theme.capabilities.microphone,
+      canSave: theme.capabilities.postcard,
+      endTitle: copy.endTitle,
+      endAction: copy.endAction,
+      postcard: copy.postcard,
       theme: c.theme,
       themeVersion: theme.version,
-      note: theme.note,
-      flakes: theme.flakes,
+      note: theme.tokens.note,
     }).replaceAll("<", "\\u003c"),
   };
 }

@@ -8,13 +8,15 @@ import "./scenes/music.js";
 import { stopListening } from "./scenes/microphone.js";
 import "./scenes/memories.js";
 import { init, wish } from "./scenes/cake.js";
-import { resetGift } from "./scenes/gift.js";
+import { createExperience } from "./core/experience.js";
+import { giftScene, resetGift } from "./scenes/gift.js";
 import { finale } from "./effects/finale.js";
 import {
   createIcons,
   ArrowRight,
   Snowflake,
   Flower,
+  Star,
   Puzzle,
   Wind,
   Flame,
@@ -28,6 +30,7 @@ createIcons({
     ArrowRight,
     Snowflake,
     Flower,
+    Star,
     Puzzle,
     Wind,
     Flame,
@@ -48,7 +51,6 @@ if (/Zalo|FBAN|FBAV|Messenger|; wv\)/i.test(navigator.userAgent)) {
   tip.hidden = false;
 }
 let current = "intro",
-  once = false,
   stop,
   transition,
   sealTimer,
@@ -62,9 +64,9 @@ function sparkle() {
     body.append(f);
     const v =
       "translate(" +
-      Math.cos(i * 2.4) * 55 +
+      Math.cos(i * 2.4) * 55 * card.tokens.motion.intensity +
       "vw," +
-      Math.sin(i * 2.4) * 55 +
+      Math.sin(i * 2.4) * 55 * card.tokens.motion.intensity +
       "vh)";
     f.animate(
       [
@@ -72,12 +74,52 @@ function sparkle() {
         { transform: "none", opacity: 0.95, offset: 0.38 },
         { transform: v + " rotate(180deg)", opacity: 0 },
       ],
-      { duration: 880, delay: i * 5 },
+      { duration: card.tokens.motion.duration, delay: i * 5 },
     ).onfinish = () => f.remove();
   }
 }
 document.addEventListener("spark", sparkle);
 const chapters = createChapters(card.chapters, go);
+let endFrame;
+function startEnd() {
+  endFrame?.();
+  endFrame = finale();
+}
+function stopEnd() {
+  endFrame?.();
+  endFrame = null;
+}
+const experience = createExperience({
+  intro: {
+    mount() {
+      if (card.scenes.intro.renderer === "crystal") arrival();
+    },
+  },
+  party: {
+    mount() {
+      try {
+        Object.assign(this, init());
+      } catch {
+        body.classList.remove("ready");
+      }
+    },
+  },
+  present: giftScene,
+  end: {
+    enter: startEnd,
+    exit: stopEnd,
+    pause: stopEnd,
+    resume: startEnd,
+    dispose: stopEnd,
+  },
+});
+addEventListener("pagehide", (e) => {
+  if (!e.persisted) {
+    clearTimeout(sealTimer);
+    stop?.();
+    transition?.cancel();
+  }
+});
 function go(i, direct = false) {
   const seq = ++revision;
   closeLantern();
@@ -113,17 +155,10 @@ function go(i, direct = false) {
     $("#letter article").hidden = !direct;
     $("#seal").classList.remove("lift");
   }
-  if (i === "party" && !once) {
-    once = true;
-    try {
-      if (document.createElement("canvas").getContext("webgl2")) init();
-    } catch {
-      body.classList.remove("ready");
-    }
-  }
-  if (i === "end") stop = finale();
+
   if (!reduced && seq > 1 && !night) sparkle();
   const el = chapters.activate(i);
+  experience.enter(i);
   if (seq > 1) {
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
@@ -221,7 +256,7 @@ $("#blow").onclick = () => {
 };
 $("#secret").onclick = () => $("#globe").showModal();
 $("#globe button").onclick = () => $("#globe").close();
-if (!document.createElement("canvas").getContext("2d"))
+if (!card.canSave || !document.createElement("canvas").getContext("2d"))
   $("#save").hidden = true;
 $("#save").onclick = async () => {
   const pic = $("#orb img");
@@ -230,7 +265,7 @@ $("#save").onclick = async () => {
   canvas.width = 1080;
   canvas.height = 1350;
   const c = canvas.getContext("2d");
-  c.fillStyle = card.petals ? "#fff6ee" : "#f8fcff";
+  c.fillStyle = card.tokens.postcard.background;
   c.fillRect(0, 0, 1080, 1350);
   c.fillStyle = "#dfeefa";
   c.fillRect(54, 54, 972, 972);
@@ -249,7 +284,7 @@ $("#save").onclick = async () => {
     972,
     972,
   );
-  c.fillStyle = card.petals ? "#752743" : "#173658";
+  c.fillStyle = card.tokens.postcard.text;
   c.font = 'italic 80px "Times New Roman"';
   c.textAlign = "center";
   c.fillText("Chúc mừng sinh nhật " + card.recipient + "!", 540, 1160, 960);
@@ -281,4 +316,3 @@ document.querySelector("#orb").onclick = () => {
       );
 };
 go("intro");
-if (!card.petals) arrival();

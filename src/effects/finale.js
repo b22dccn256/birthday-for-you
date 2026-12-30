@@ -66,7 +66,7 @@ export function finale() {
     const sec = reduce ? 2.8 : (t - start) / 1000,
       k = Math.max(0, 1 - sec / 1.9) ** 3;
     if (t - prev > 65) {
-      if (!card.petals) curtain(sec);
+      if (card.scenes.end.renderer==="aurora") curtain(sec);
       prev = t;
     }
     ctx.clearRect(0, 0, 1200, 560);

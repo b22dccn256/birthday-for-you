@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.birthday.qa26">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <application android:theme="@android:style/Theme.Material.Light.NoActionBar"
+               android:label="Birthday QA" android:allowBackup="false" android:debuggable="true">
+    <activity android:name=".Preview" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden"/>
+  </application>
+</manifest>

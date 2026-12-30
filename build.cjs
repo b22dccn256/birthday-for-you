@@ -21,14 +21,37 @@ function face(file) {
 }
 const {
   resolveTheme,
+  files,
   applyTheme,
-  backgrounds,
 } = require("./src/themes/registry.cjs");
+const { imageData } = require("./src/template-engine/asset-resolver.cjs");
 function decorations() {
-  const blossom = read("src/themes/sakura.svg");
+  const vector = (file, style) => {
+    const svg = read(file);
+    return {
+      ornament: svg,
+      stamp: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")',
+      design: read(style),
+    };
+  };
   return {
-    winter: {
+    fallbacks: Object.fromEntries(
+      ["FALLBACK", "UNLIT", "parcel"].map((file) => [
+        file.toLowerCase(),
+        'src="' + data("assets/" + file + ".png", "image/png") + '"',
+      ]),
+    ),
+    crystal: {
       ornament: '<canvas id="jewel"></canvas>',
+      stamp: "url(" + data("assets/jewel.png", "image/png") + ")",
+      design: "",
+    },
+    blossom: vector("src/themes/sakura.svg", "src/themes/sakura.css"),
+    constellation: vector(
+      "src/styles/compass.svg",
+      "src/styles/constellation.css",
+    ),
+    snowman: {
       mascot:
         '<img class="man" src="' +
         data("assets/snow.png", "image/png") +
@@ -37,15 +60,12 @@ function decorations() {
         '<img class="mittens" src="' +
         data("assets/mittens.png", "image/png") +
         '" alt="">',
-      stamp: "url(" + data("assets/jewel.png", "image/png") + ")",
       design: "",
     },
-    spring: {
-      ornament: blossom,
+    polaroid: {
       mascot: "",
       mittens: "",
-      stamp: 'url("data:image/svg+xml,' + encodeURIComponent(blossom) + '")',
-      design: read("src/themes/sakura.css"),
+      design: read("src/styles/polaroid.css"),
     },
   };
 }
@@ -76,8 +96,12 @@ function shell() {
           /url\(((?:lake|night)(?:-portrait)?\.jpg|jewel\.png)\)/g,
           (_, f) => {
             if (f === "jewel.png") return "{{stamp}}";
-            const slots = backgrounds({ daylight: "lake", evening: "night" });
-            const key = Object.keys(slots).find((key) => slots[key] === f);
+            const key = {
+              "lake.jpg": "dawn",
+              "lake-portrait.jpg": "portrait",
+              "night.jpg": "dusk",
+              "night-portrait.jpg": "evening",
+            }[f];
             return "url({{" + key + "}})";
           },
         ),
@@ -85,7 +109,7 @@ function shell() {
     .replace("CODE", () => js.replaceAll("</script", "<\\/script"))
     .replace(
       /src="([\w]+\.png)"/g,
-      (_, f) => 'src="' + data("assets/" + f, "image/png") + '"',
+      (_, f) => "{{" + path.parse(f).name.toLowerCase() + "}}",
     );
   for (const name of [
     "three",
@@ -119,15 +143,15 @@ function shell() {
   }
   return html;
 }
-const background = (file) => data("assets/" + file, "image/jpeg");
-function template(themeName, version) {
+const background = (file) => imageData(files.get(file));
+function template(themeName, version, chapters) {
   const theme = resolveTheme(themeName, version);
-  return applyTheme(shell(), theme, background, decorations());
+  return applyTheme(shell(), theme, background, decorations(), chapters);
 }
 function render(card, root) {
   const values = require("./tools/card.cjs").prepare(card, root);
   return require("./tools/profile.cjs").fill(
-    template(card.theme, card.themeVersion),
+    template(card.theme, card.themeVersion, card.chapters),
     values,
   );
 }
@@ -141,7 +165,9 @@ if (require.main === module) {
     throw Error(
       "Thiếu " + root + "/card.json. Dùng npm run build:demo để dựng bản mẫu.",
     );
-  const card = JSON.parse(read(root + "/card.json"));
+  const card = sakura
+    ? resolveTheme("sakura").sample
+    : JSON.parse(read(root + "/card.json"));
   const html = render(card, root);
   const bytes = Buffer.byteLength(html);
   const baseline = demo ? 5753882 : 6965827;
@@ -157,7 +183,7 @@ if (require.main === module) {
       sum +
       fs.statSync(
         m.file.startsWith("shared/")
-          ? path.join("assets", path.basename(m.file))
+          ? files.get(m.file)
           : path.join(root, m.file),
       ).size,
     0,

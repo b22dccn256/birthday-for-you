@@ -6,13 +6,12 @@ const fs = require("node:fs");
 const dir = "test-results/browsers";
 fs.mkdirSync(dir, { recursive: true });
 
-async function journey(page, name, url, tap) {
+async function journey(page, name, url, action) {
   const errors = [];
   page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
-  const action = (selector) =>
-    tap ? page.locator(selector).tap() : page.locator(selector).click();
+  if (url)
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   async function check(id) {
     await page.waitForSelector("body[data-step=" + id + "]");
     const overflow = await page.evaluate(
@@ -36,7 +35,13 @@ async function journey(page, name, url, tap) {
     );
   }
   await action("#quality");
+  await page.waitForSelector(
+    'body[data-quality="light"] #quality[aria-pressed="true"]',
+  );
   await action("#next");
+  await page.waitForFunction(() =>
+    /02/.test(document.querySelector("output").textContent),
+  );
   assert.match(await page.textContent("output"), /02/);
   await page.screenshot({ path: dir + "/" + name + "-album.png" });
   await action("#go");
@@ -62,39 +67,8 @@ async function journey(page, name, url, tap) {
     !["--android", "firefox", "webkit", "webview"].includes(process.argv[2])
   )
     throw Error("Unknown browser target: " + process.argv[2]);
-  if (process.argv.includes("--android")) {
-    const http = require("node:http");
-    const ten = process.argv.includes("--ten");
-    const demo = ten ? "test-results/media/ten.html" : "dist/demo/index.html";
-    fs.accessSync(demo);
-    const server = http.createServer((req, res) => {
-      if (req.url !== "/") return res.writeHead(404).end();
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store",
-      });
-      fs.createReadStream(demo).pipe(res);
-    });
-    await new Promise((resolve) => server.listen(8255, "127.0.0.1", resolve));
-    let browser;
-    try {
-      browser = await chromium.connectOverCDP("http://127.0.0.1:9255");
-      const page = await browser.contexts()[0].newPage();
-      console.log("Android Chrome", browser.version());
-      await journey(
-        page,
-        ten ? "android-ten" : "android",
-        "http://127.0.0.1:8255/",
-        false,
-      );
-      await page.close();
-    } finally {
-      server.close();
-      server.closeAllConnections();
-      await browser?.close();
-    }
-    return;
-  }
+  if (process.argv.includes("--android"))
+    return require("./android.cjs").run(journey, process.argv.slice(3));
   for (const [name, engine] of [
     ["webkit", webkit],
     ["webview", chromium],
@@ -102,7 +76,11 @@ async function journey(page, name, url, tap) {
   ]) {
     if (process.argv[2] && process.argv[2] !== name) continue;
     const browser = await engine.launch(
-      name === "webview" ? { channel: "chrome" } : {},
+      name === "webview"
+        ? { channel: "chrome" }
+        : name === "firefox"
+          ? require("./firefox-local.cjs").options(firefox)
+          : {},
     );
     try {
       const mobile = name !== "firefox";
@@ -117,19 +95,31 @@ async function journey(page, name, url, tap) {
           : {}),
       });
       console.log(name, browser.version());
+      const action = (selector) =>
+        mobile ? page.locator(selector).tap() : page.locator(selector).click();
       await journey(
         page,
         name,
         pathToFileURL("dist/demo/index.html").href,
-        mobile,
+        action,
       );
       if (fs.existsSync("dist/sakura/index.html")) {
         await journey(
           page,
           name + "-sakura",
           pathToFileURL("dist/sakura/index.html").href,
-          mobile,
+          action,
         );
+      }
+      for (const id of ["winter", "stars"]) {
+        const file = "dist/templates/" + id + "/v1/index.html";
+        if (fs.existsSync(file))
+          await journey(
+            page,
+            name + "-" + id,
+            pathToFileURL(file).href,
+            action,
+          );
       }
       await page.goto(pathToFileURL("dist/studio-demo/index.html").href);
       await page.waitForSelector("#panel h1");

@@ -93,4 +93,8 @@ function pauseMedia() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseMedia();
 });
-window.addEventListener("pagehide", pauseMedia);
+window.addEventListener("pagehide", (e) => {
+  pauseMedia();
+  if (!e.persisted && audio?.state !== "closed")
+    audio?.close?.().catch(() => {});
+});

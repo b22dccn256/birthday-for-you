@@ -1,0 +1,238 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "colors",
+    "typography",
+    "filter",
+    "note",
+    "cake",
+    "gift",
+    "particles",
+    "postcard",
+    "motion"
+  ],
+  "properties": {
+    "colors": {
+      "type": "object",
+      "required": [
+        "ink",
+        "glass",
+        "frozen",
+        "night"
+      ],
+      "properties": {
+        "ink": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "glass": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "frozen": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "night": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "heading",
+        "body"
+      ],
+      "properties": {
+        "heading": {
+          "enum": [
+            "Cormorant Garamond",
+            "Times New Roman",
+            "Be Vietnam Pro"
+          ]
+        },
+        "body": {
+          "enum": [
+            "Be Vietnam Pro",
+            "Arial"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "filter": {
+      "type": "string",
+      "pattern": "^(none|((sepia|hue-rotate|brightness|saturate|contrast)\\(-?[0-9.]+(deg|%)?\\) ?)+)$"
+    },
+    "note": {
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "cake": {
+      "type": "object",
+      "required": [
+        "accent",
+        "dark",
+        "base",
+        "ribbon",
+        "decoration",
+        "berry",
+        "berryAlt",
+        "berryTip",
+        "candle",
+        "ice",
+        "motif"
+      ],
+      "properties": {
+        "accent": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "ribbon": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "decoration": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "berry": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "berryAlt": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "berryTip": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "candle": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "ice": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "motif": {
+          "enum": [
+            "flower",
+            "crystal"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "gift": {
+      "type": "object",
+      "required": [
+        "paper",
+        "ribbon",
+        "edge",
+        "bow"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "ribbon": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "edge": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "bow": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "particles": {
+      "type": "object",
+      "required": [
+        "type",
+        "count",
+        "speed"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "snow",
+            "petals",
+            "stars",
+            "none"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false
+    },
+    "postcard": {
+      "type": "object",
+      "required": [
+        "background",
+        "text"
+      ],
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[\\da-fA-F]{6}([\\da-fA-F]{2})?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "duration",
+        "intensity"
+      ],
+      "properties": {
+        "duration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

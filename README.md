@@ -1,6 +1,12 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.5.0-rc.1 · Bản thử nghiệm trước phát hành**
+**Birthday For You · 2.6.0-rc.1 · Template Foundation**
+
+[Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
+
+Chạy `npm ci`, `npm run template:build` và `npm run studio:demo`. Mở `dist/studio-demo/index.html` trong trình duyệt để thử bốn mẫu, gồm Hồ băng, Nắng ấm, Sakura Memories và A Thousand Stars. Thiệp mẫu nằm ở `dist/templates/<id>/v1/index.html`. Các tệp này tự chạy ngoại tuyến sau khi dựng.
+
+Chọn một mẫu khác để xem thử. Chọn **Hủy** để giữ thiệp hiện tại hoặc **Áp dụng** để đổi mẫu. Dùng **Hoàn tác đổi mẫu** ngay sau khi áp dụng nếu muốn quay lại. **Tạo thiệp mẫu** bắt đầu một dự án mới. Dùng **Lưu JSON** trước khi đổi tên hoặc di chuyển Studio.
 
 [Ghi chú 2.5 và hướng dẫn thử trên điện thoại](RELEASE-2.5.md) · [Kết quả kiểm thử](PLAN-2.5.md)
 
@@ -101,7 +107,7 @@ Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài 
 
 - Giữ `schemaVersion` bằng 1. Đặt `id`, tên người nhận `recipient`, chữ ký `sender` (có thể để trống) và ngày `date` dạng YYYY-MM-DD. Mỗi phần tử trong `letter` là một đoạn văn, có thể chèn `{recipient}`. Mỗi phần tử trong `gifts` là cặp tiêu đề và nội dung. `links` tùy chọn chứa các cặp nhãn và URL HTTPS.
 - Mỗi mục `memories` có ID duy nhất, `file` dạng photos/ten-anh.jpg (cũng nhận png và webp), mô tả `alt` và tùy chọn `caption`, `date`, `focus` (vị trí dọc 0–100%). Bốn ảnh nền dùng chung có đường dẫn như bản mẫu. Cần ít nhất một ảnh và một quà.
-- `theme` nhận winter, amber hoặc sakura. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh nền của mẫu cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
+- `theme` nhận ID có trong danh mục, chẳng hạn winter, amber, sakura hoặc stars. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh nền của mẫu cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
 - Chỉ chia sẻ tệp xuất đã kiểm tra. GitHub Pages chỉ phục vụ index.html mẫu từ nhánh gh-pages. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
 
 ## Đồ họa và mẫu thiệp 2.5
@@ -114,9 +120,7 @@ Studio lưu thêm `themeVersion` trong bản nháp và JSON. Thiệp cũ thiếu
 
 ### Thêm mẫu
 
-1. Tạo cấu hình trong `src/themes/` dựa trên Winter. Đăng ký trong `src/themes/registry.cjs` với ID, số phiên bản, tên hiển thị và các chương được hỗ trợ. Giữ nguyên cấu hình phiên bản cũ khi thêm phiên bản mới.
-2. Với mỗi nền ban ngày và ban đêm, cung cấp hai tệp trong `assets/` có đuôi `.jpg` và `-portrait.jpg`. Studio lấy ảnh xem trước từ nền ban ngày và bộ lọc của mẫu. Mẫu hiện dùng chung sáu cảnh, có thể giới hạn các chương tùy chọn.
-3. Dựng lại demo và Studio. Chạy `npm run test:quality` để kiểm tra chế độ nhẹ, màn hình hẹp, nội dung dài và xuất PNG. Chạy `npm run benchmark:demo -- index.html` để so thời gian mở với bản mẫu ở gốc repo nếu có. Trên CI chỉ có bản dựng, dùng `npm run benchmark:demo`.
+Chạy `npm run template:create -- galaxy` rồi sửa các tệp JSON trong `templates/galaxy/v1/`. Dùng `npm run template:validate -- galaxy`, `npm run template:preview -- galaxy` và `npm run template:test -- galaxy`. Dựng lại Studio để nạp danh mục. Xem [cách quản lý phiên bản, tài nguyên và cảnh](docs/templates/README.md).
 
 ## Công nghệ
 

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "theme": "sakura",
+  "themeVersion": 1,
+  "id": "sakura-demo",
+  "recipient": "An",
+  "date": "2000-03-24",
+  "sender": "Người đi cùng cậu hôm ấy",
+  "chapters": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "letter": [
+    "Cậu còn nhớ hôm mình đi lạc không? Tớ nhất quyết rẽ trái, cậu cầm ngược tấm bản đồ. Thế mà cuối con đường lại là một cây cầu đỏ và cả một trời hoa.",
+    "Trong cuốn sổ năm ấy, tớ vẫn giữ một cánh hoa ép giữa hai tấm vé xe. Mỗi lần mở ra, tớ lại nhớ tiếng cậu cười khi gió thổi bay mất tấm bản đồ.",
+    "Tuổi mới, chúc cậu được đi những nơi mình thích. Nếu có hôm nào muốn đi lạc một chút, cứ gọi tớ nhé."
+  ],
+  "gifts": [
+    [
+      "Hai tấm vé xe",
+      "Cậu chọn điểm đến, tớ chuẩn bị đồ ăn. Lần này nhớ mang bản đồ nhé!"
+    ],
+    [
+      "Một buổi trà bên hồ",
+      "Tớ mang trà và bánh. Cậu chỉ cần mang theo cuốn sổ cũ."
+    ]
+  ],
+  "surprise": "{recipient} à, thật ra tớ đã biết đường về từ lúc qua cầu. Tớ chỉ muốn đi bộ cùng cậu thêm một đoạn.",
+  "memories": [
+    {
+      "id": "lake",
+      "file": "shared/sakura-day.jpg",
+      "alt": "Cầu đỏ trong vườn anh đào",
+      "caption": "Chỗ mình rẽ nhầm",
+      "date": "2025-03-21"
+    },
+    {
+      "id": "lake-portrait",
+      "file": "shared/sakura-day-portrait.jpg",
+      "alt": "Cành anh đào bên hồ",
+      "caption": "Cánh hoa trong cuốn sổ",
+      "date": "2025-03-22"
+    },
+    {
+      "id": "night",
+      "file": "shared/sakura-night.jpg",
+      "alt": "Đèn bên hồ",
+      "caption": "Lúc bên kia hồ lên đèn",
+      "date": "2025-03-23"
+    },
+    {
+      "id": "night-portrait",
+      "file": "shared/sakura-night-portrait.jpg",
+      "alt": "Hoa dưới trời sao",
+      "caption": "Mình đi thêm một đoạn",
+      "date": "2025-03-24"
+    }
+  ]
+}

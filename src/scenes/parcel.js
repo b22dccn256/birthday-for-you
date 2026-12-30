@@ -61,18 +61,18 @@ export function makePresent(canvas) {
   root.add(lid);
   lid.add(bow);
   const satin = new T.MeshStandardMaterial({
-    color: card.petals ? 0xffe0cf : 0xd8e6fc,
+    color: card.tokens.gift.paper,
     metalness: 0.35,
     roughness: 0.28,
     side: T.DoubleSide,
   });
   const blue = new T.MeshStandardMaterial({
-    color: card.petals ? 0xac2756 : 0x174475,
+    color: card.tokens.gift.ribbon,
     metalness: 0.24,
     roughness: 0.36,
   });
   const silver = new T.MeshStandardMaterial({
-    color: card.petals ? 0xffbd8f : 0xbad5ef,
+    color: card.tokens.gift.edge,
     metalness: 0.52,
     roughness: 0.23,
   });
@@ -129,7 +129,7 @@ export function makePresent(canvas) {
   box(lid, 3.19, 0.035, 0.45, satin, 0, 0.251, 0);
   box(bow, 0.45, 0.37, 0.48, satin, 0, 0.46, 0.04, 0.13);
   const ice = new T.MeshStandardMaterial({
-    color: card.petals ? 0xff8393 : 0x85bae3,
+    color: card.tokens.gift.bow,
     metalness: 0.28,
     roughness: 0.18,
     flatShading: true,

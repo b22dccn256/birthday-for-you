@@ -1,0 +1,66 @@
+{
+  "manifestVersion": 1,
+  "id": "winter",
+  "version": 1,
+  "family": "winter",
+  "name": "Hồ băng",
+  "description": "Thiệp sinh nhật bên hồ mùa đông",
+  "author": "Birthday Studio",
+  "status": "stable",
+  "access": "free",
+  "locale": "vi",
+  "category": [
+    "birthday"
+  ],
+  "audience": [
+    "friends"
+  ],
+  "tags": [
+    "snow"
+  ],
+  "palette": [
+    "#173658",
+    "#e3f1fc",
+    "#091c37"
+  ],
+  "order": 1,
+  "resources": {
+    "tokens": "tokens.json",
+    "sample": "sample.json",
+    "scenes": "scenes.json",
+    "credits": "credits.json"
+  },
+  "backgrounds": {
+    "dawn": "shared/lake.jpg",
+    "portrait": "shared/lake-portrait.jpg",
+    "dusk": "shared/night.jpg",
+    "evening": "shared/night-portrait.jpg"
+  },
+  "photoPositions": {},
+  "copy": {
+    "globe": "Quả cầu tuyết",
+    "frame": "Phóng to ảnh người tuyết đang cầm"
+  },
+  "chapters": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "capabilities": {
+    "voice": true,
+    "microphone": true,
+    "puzzle": true,
+    "lantern": true,
+    "postcard": true,
+    "offline": true
+  },
+  "compatibility": {
+    "minEngineVersion": "2.6.0",
+    "cardSchemaVersions": [
+      1
+    ]
+  }
+}

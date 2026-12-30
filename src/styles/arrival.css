@@ -67,7 +67,7 @@ body[data-step="intro"] main {
   display: flex;
   align-items: center;
   gap: 18px;
-  font: 400 clamp(12px, 1.6svh, 16px) / 1.6 "Be Vietnam Pro";
+  font: 400 clamp(12px, 1.6svh, 16px) / 1.6 var(--body);
   letter-spacing: 0.31em;
   color: #31567e;
 }
@@ -83,7 +83,7 @@ body[data-step="intro"] main {
 }
 #intro h1 {
   font:
-    italic 500 min(15.8svh, 16vw) / 1.1 "Cormorant Garamond",
+    italic 500 min(15.8svh, 16vw) / 1.1 var(--heading),
     "Times New Roman",
     serif;
   letter-spacing: -0.055em;
@@ -92,7 +92,7 @@ body[data-step="intro"] main {
 }
 #intro p {
   font:
-    400 clamp(16px, 2.12svh, 22px) / 1.75 "Be Vietnam Pro",
+    400 clamp(16px, 2.12svh, 22px) / 1.75 var(--body),
     sans-serif;
   letter-spacing: -0.025em;
   color: #213f5e;

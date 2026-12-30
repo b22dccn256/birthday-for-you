@@ -33,10 +33,11 @@ export function init() {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const group = new T.Group();
   scene.add(group);
+  const cake = card.tokens.cake;
   const white = 0xfffaf6,
-    blue = card.petals ? 0xd4537b : 0x438dff,
+    blue = cake.accent,
     pink = 0xff9eb7,
-    dark = card.petals ? 0x702239 : 0x162c60,
+    dark = cake.dark,
     gold = 0xffbd38;
   const sphere = new T.SphereGeometry(1, 20, 14);
   const materials = new Map();
@@ -73,7 +74,7 @@ export function init() {
     points.push(new T.Vector2(0, h / 2));
     return mesh(new T.LatheGeometry(points, 96), c, 0, y, 0);
   }
-  round(card.petals ? 0x933253 : 0x345378, -2.02, 2.54, 0.13, 0.06);
+  round(cake.base, -2.02, 2.54, 0.13, 0.06);
   round(0xe6edf7, -1.94, 2.5, 0.12, 0.055);
   round(0xfffaf6, -0.77, 1.96, 2.28, 0.1);
   function ring(n, r, f) {
@@ -83,9 +84,8 @@ export function init() {
     }
   }
   ring(88, 1.923, (x, z) => ball(0xfafcff, x, -0.77, z, 0.084, 1.126, 0.084));
-  round(card.petals ? 0xb84969 : 0x183b67, -1.42, 2.015, 0.32, 0.015);
-  for (const y of [-1.57, -1.27])
-    round(card.petals ? 0xffcc87 : 0xa9c7e7, y, 2.02, 0.024, 0.01);
+  round(cake.ribbon, -1.42, 2.015, 0.32, 0.015);
+  for (const y of [-1.57, -1.27]) round(cake.decoration, y, 2.02, 0.024, 0.01);
   round(0xfafcff, 0.32, 1.995, 0.14, 0.069);
   ring(75, 1.88, (x, z) => ball(0xfff9ee, x, 0.4, z, 0.082));
   for (let i = 0; i < 30; i++) {
@@ -100,23 +100,9 @@ export function init() {
       leaf.rotation.y = t + 0.55;
       leaf.rotation.x = -0.48;
     } else {
-      const berry = card.petals
-        ? i % 2
-          ? 0xb52240
-          : 0xe25068
-        : i % 2
-          ? 0x172e53
-          : 0x314b77;
+      const berry = i % 2 ? cake.berry : cake.berryAlt;
       ball(berry, x, 0.4 + rad, z, rad);
-      ball(
-        card.petals ? dark : 0x112543,
-        x,
-        0.395 + 2 * rad,
-        z,
-        0.045,
-        0.014,
-        0.045,
-      );
+      ball(cake.berryTip, x, 0.395 + 2 * rad, z, 0.045, 0.014, 0.045);
     }
     if (i % 3 === 0)
       ball(0xdbe9ff, x * 0.79, 0.46, z * 0.79, 0.076).material.metalness = 0.48;
@@ -146,7 +132,7 @@ export function init() {
   ]) {
     const shaft = mesh(
       new T.CylinderGeometry(0.042, 0.047, h, 24),
-      card.petals ? 0xffc3a7 : 0xc0d9f3,
+      cake.candle,
       x,
       0.38 + h / 2,
       z,
@@ -183,7 +169,7 @@ export function init() {
 
   const ice = mesh(
     new T.CylinderGeometry(2.55, 2.78, 0.54, 32),
-    card.petals ? 0xf6c9c7 : 0xb4d9f3,
+    cake.ice,
     0,
     -2.39,
     0,
@@ -195,7 +181,7 @@ export function init() {
   ice.material.opacity = 0.8;
   const flake = new T.BufferGeometry(),
     points = [];
-  const arms = card.petals ? 5 : 6;
+  const arms = cake.motif === "flower" ? 5 : 6;
   for (let k = 0; k < arms; k++) {
     const a = (k * 2 * Math.PI) / arms,
       v = (x, y) => [
@@ -203,7 +189,7 @@ export function init() {
         Math.cos(a) * x - Math.sin(a) * y,
         0,
       ];
-    if (card.petals) {
+    if (cake.motif === "flower") {
       for (const sign of [-1, 1]) {
         const tip = v(0.112, 0),
           side = v(0.076, 0.041 * sign);
@@ -299,15 +285,22 @@ export function init() {
     renderer.render(scene, cam);
   }
   draw(0);
-  document.addEventListener("qualitychange", () => {
-    quality();
-    if (!view.closest("section").hidden) draw(performance.now());
-  });
+  const events = new AbortController();
+  const { signal } = events;
+  document.addEventListener(
+    "qualitychange",
+    () => {
+      quality();
+      if (!view.closest("section").hidden) draw(performance.now());
+    },
+    { signal },
+  );
   document.body.classList.add("ready");
 
-  new MutationObserver(() => {
+  const observer = new MutationObserver(() => {
     if (!view.closest("section").hidden) draw(performance.now());
-  }).observe(document.body, {
+  });
+  observer.observe(document.body, {
     attributes: true,
     attributeFilter: ["data-extinguished"],
   });
@@ -328,17 +321,44 @@ export function init() {
           },
     );
   };
-  new MutationObserver(active).observe(view.closest("section"), {
-    attributes: true,
-    attributeFilter: ["hidden"],
-  });
-  document.addEventListener("visibilitychange", active);
-  view.addEventListener("webglcontextlost", () =>
-    document.body.classList.remove("ready"),
+  view.addEventListener(
+    "webglcontextlost",
+    () => document.body.classList.remove("ready"),
+    { signal },
   );
-  view.addEventListener("webglcontextrestored", () => {
-    document.body.classList.add("ready");
-    draw(performance.now());
-  });
-  active();
+  view.addEventListener(
+    "webglcontextrestored",
+    () => {
+      document.body.classList.add("ready");
+      draw(performance.now());
+    },
+    { signal },
+  );
+  const pause = () => renderer.setAnimationLoop(null);
+  return {
+    enter: active,
+    pause,
+    resume: active,
+    exit: pause,
+    dispose() {
+      pause();
+      events.abort();
+      observer.disconnect();
+      view.onpointerdown =
+        view.onpointermove =
+        view.onlostpointercapture =
+        view.onkeydown =
+          null;
+      const resources = new Set();
+      scene.traverse((o) => {
+        if (o.geometry) resources.add(o.geometry);
+        if (o.material) {
+          resources.add(o.material);
+          if (o.material.map) resources.add(o.material.map);
+        }
+      });
+      for (const resource of resources) resource.dispose();
+      renderer.dispose();
+    },
+  };
 }

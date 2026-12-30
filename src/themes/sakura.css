@@ -83,52 +83,6 @@ body.night #steps button[aria-current="true"]:after {
 body[data-step="end"] footer nav:empty {
   display: none;
 }
-#album .figure {
-  background: none;
-}
-#album .figure::before {
-  display: none;
-}
-#album .embrace {
-  transform: rotate(6deg);
-}
-#album .card {
-  width: 76%;
-  height: 81%;
-  left: 12%;
-  top: 9%;
-  padding: 4% 4% 0;
-  background: #fffbf2;
-  box-shadow:
-    0 13px 28px #91395a36,
-    0 1px 3px #8b614f42;
-}
-#album .card::before {
-  content: "";
-  position: absolute;
-  width: 40%;
-  height: 13%;
-  top: -6%;
-  left: 30%;
-  transform: rotate(-12deg);
-  background: repeating-linear-gradient(
-    45deg,
-    #d6778399 0 4px,
-    #f6c1bdaf 4px 9px
-  );
-}
-#album .card strong {
-  color: #7c3646;
-}
-#album .print {
-  background: linear-gradient(135deg, #fffaf0, #fff4ee);
-  color: #783445;
-}
-#album .print span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
 #seal:before {
   background: linear-gradient(150deg, #fff8ea, #f2b0ac);
 }
@@ -197,12 +151,7 @@ body.night #secret {
     padding: 0 3px;
     font-size: 16px;
   }
-  #album .card {
-    width: 68%;
-    left: 16%;
-    height: 78%;
-    top: 11%;
-  }
+
   #intro p {
     font-size: 15px;
   }

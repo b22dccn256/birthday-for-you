@@ -1,0 +1,21 @@
+{
+  "intro": {
+    "renderer": "constellation",
+    "icon": "star"
+  },
+  "album": {
+    "renderer": "polaroid"
+  },
+  "party": {
+    "renderer": "classic-cake"
+  },
+  "letter": {
+    "renderer": "sealed-envelope"
+  },
+  "present": {
+    "renderer": "ribbon-box"
+  },
+  "end": {
+    "renderer": "aurora"
+  }
+}

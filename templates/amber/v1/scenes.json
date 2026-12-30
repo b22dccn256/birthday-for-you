@@ -1,0 +1,21 @@
+{
+  "intro": {
+    "renderer": "crystal",
+    "icon": "snowflake"
+  },
+  "album": {
+    "renderer": "snowman"
+  },
+  "party": {
+    "renderer": "classic-cake"
+  },
+  "letter": {
+    "renderer": "sealed-envelope"
+  },
+  "present": {
+    "renderer": "ribbon-box"
+  },
+  "end": {
+    "renderer": "aurora"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "demo",
+  "recipient": "An",
+  "date": "2000-12-24",
+  "sender": "Một người bạn",
+  "theme": "amber",
+  "chapters": [
+    "intro",
+    "album",
+    "party",
+    "letter",
+    "present",
+    "end"
+  ],
+  "letter": [
+    "Chúc {recipient} có một ngày thật vui!",
+    "Mong năm mới của cậu có thêm những chuyến đi và những lần ngồi bên nhau bên tách trà nóng."
+  ],
+  "gifts": [
+    [
+      "Một tách trà",
+      "Cậu chọn vị trà nhé!"
+    ],
+    [
+      "Một buổi dạo chơi",
+      "Cùng đi ngắm hoàng hôn nhé."
+    ]
+  ],
+  "memories": [
+    {
+      "id": "lake",
+      "file": "shared/lake.jpg",
+      "alt": "Hồ băng giữa rừng",
+      "date": "2025-12-21"
+    },
+    {
+      "id": "lake-portrait",
+      "file": "shared/lake-portrait.jpg",
+      "alt": "Rừng thông tuyết",
+      "date": "2025-12-22"
+    },
+    {
+      "id": "night",
+      "file": "shared/night.jpg",
+      "alt": "Hồ băng ban đêm",
+      "date": "2025-12-23"
+    },
+    {
+      "id": "night-portrait",
+      "file": "shared/night-portrait.jpg",
+      "alt": "Trời đêm bên hồ",
+      "date": "2025-12-24"
+    }
+  ],
+  "themeVersion": 1
+}

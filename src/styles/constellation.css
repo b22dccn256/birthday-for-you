@@ -1,0 +1,86 @@
+body,
+#dawn {
+  background: var(--night);
+}
+#dawn:before,
+#sky:before {
+  background-size: cover;
+}
+#dawn:after,
+#sky {
+  background: radial-gradient(ellipse, #21173888, #08072444);
+}
+body #intro,
+body:not(.night),
+#intro p,
+body:not(.night) .date,
+body #intro .date {
+  color: var(--ink);
+}
+#intro .jewel {
+  background: none;
+  filter: drop-shadow(0 3px 16px #ffc75f74);
+}
+#intro .jewel svg {
+  height: 100%;
+  width: 100%;
+}
+#intro .date:before,
+#intro .date:after {
+  background: linear-gradient(90deg, transparent, #ffd893);
+}
+#intro button,
+body:not(.night) #album #go,
+body:not(.night) #blow,
+#save,
+#play-puzzle,
+body.night #end button {
+  color: #25163f;
+  background: linear-gradient(120deg, #ffefbd, #e5ae61);
+  border-color: #fff1bd;
+}
+body:not(.night)
+  :is(#secret, #choose, #mic, #music, #quality, #skip, #back, .controls button),
+body #secret {
+  background: var(--glass);
+  color: var(--ink);
+}
+#letter article,
+#ticket,
+#browser-tip {
+  color: #352350;
+}
+#album .date,
+#party .copy {
+  color: #ffecbb;
+}
+body #steps button[aria-current="true"]:after {
+  background: #946518;
+}
+#album .card:before {
+  filter: hue-rotate(54deg);
+}
+@media (max-width: 480px) {
+  body #album .gallery h1 {
+    font-size: min(10vw, 5.2svh);
+  }
+  body #secret {
+    padding: 0 3px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #intro .jewel svg {
+    animation: orbit 80s linear infinite;
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+#party .hint {
+  color: #2a2044;
+  background: #fff3d7e6;
+}

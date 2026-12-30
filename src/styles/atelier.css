@@ -40,7 +40,7 @@ body[data-step="end"] #aurora {
 }
 body:not([data-step="intro"]) {
   color: #10253f;
-  --script: italic 500 1em/1.06 "Cormorant Garamond", "Times New Roman", serif;
+  --script: italic 500 1em/1.06 var(--heading), "Times New Roman", serif;
 }
 body.night:not([data-step="intro"]) {
   color: #f8fafc;
@@ -90,7 +90,7 @@ footer,
   padding: 18px 4.5vw;
 }
 #secret {
-  font: italic 500 26px "Cormorant Garamond";
+  font: italic 500 26px var(--heading);
 }
 #skip,
 #quality,

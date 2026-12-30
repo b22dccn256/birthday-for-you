@@ -1,6 +1,6 @@
 const fs = require("node:fs"),
   { shell, background, decorations } = require("../build.cjs"),
-  { themes, backgrounds } = require("../src/themes/registry.cjs"),
+  { themes, sharedPhotos } = require("../src/themes/registry.cjs"),
   { prepare } = require("../tools/card.cjs");
 const demo = process.argv.includes("--demo");
 const root = demo ? "cards/demo" : "private";
@@ -10,19 +10,14 @@ const card = JSON.parse(read(root + "/card.json")),
   assets = {};
 prepare(card, root, assets, { draft: true });
 const sample = JSON.parse(read("cards/demo/card.json"));
-const sampleAssets = {};
-prepare(sample, "cards/demo", sampleAssets);
 const images = {};
-for (const theme of themes) {
-  for (const file of Object.values(backgrounds(theme))) {
-    if (!sampleAssets["shared/" + file]) images[file] ??= background(file);
-  }
+for (const name of sharedPhotos) {
+  if (!assets[name]) images[name] = background(name);
 }
 const seed = {
+  catalog: themes,
   decor: decorations(),
-  springSample: JSON.parse(read("cards/sakura/card.json")),
   sample,
-  sampleAssets: demo ? null : sampleAssets,
   card,
   assets,
   shell: shell(),
@@ -31,6 +26,7 @@ const seed = {
 const code = require("esbuild").buildSync({
   entryPoints: ["studio/editor.js"],
   bundle: true,
+  define: { STUDIO_BUILD: "true" },
   write: false,
   minify: true,
   legalComments: "inline",

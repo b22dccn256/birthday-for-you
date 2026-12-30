@@ -39,23 +39,27 @@ function sync() {
     box.classList.remove("real");
   }
 }
-new MutationObserver(sync).observe(box.closest("section"), {
-  attributes: true,
-  attributeFilter: ["hidden"],
-});
-document.addEventListener("visibilitychange", sync);
 document.addEventListener("qualitychange", () => {
   model?.quality();
   sync();
 });
-addEventListener("pagehide", () => {
-  cancelAnimationFrame(frame);
-  model?.dispose();
-  model = null;
-});
-addEventListener("pageshow", (e) => {
-  if (e.persisted) sync();
-});
+export const giftScene = {
+  enter: sync,
+  resume: sync,
+  pause() {
+    cancelAnimationFrame(frame);
+  },
+  exit() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  },
+  dispose() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    model?.dispose();
+    model = null;
+  },
+};
 cube.onwebglcontextlost = () => {
   cancelAnimationFrame(frame);
   box.classList.remove("real");

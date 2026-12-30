@@ -44,7 +44,8 @@ assert.equal(
   themes.length,
 );
 for (const theme of themes) {
-  const legacy = { ...base, theme: theme.id };
+  const legacy = { ...theme.sample };
+  delete legacy.themeVersion;
   const pinned = { ...legacy, themeVersion: theme.version };
   if (theme.version === 1)
     assert.deepEqual(prepare(legacy, root), prepare(pinned, root));
@@ -72,6 +73,11 @@ for (const marker of [
 ])
   assert(!sent.includes(marker), "Disabled chapter content leaked");
 assert(sent.includes("visible-globe"));
+for (const file of ["snow", "mittens", "parcel", "FALLBACK", "UNLIT"])
+  assert(
+    !sent.includes(fs.readFileSync("assets/" + file + ".png", "base64")),
+    file + " from hidden chapter",
+  );
 const draftAssets = {};
 prepare(reduced, dir, draftAssets, { draft: true });
 assert(draftAssets[files[0]].endsWith(bytes[0]));

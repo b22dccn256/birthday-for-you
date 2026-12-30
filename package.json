@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0-beta.2",
+  "version": "2.7.0-rc.1",
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
     "@fontsource/cormorant-garamond": "6.0.1",
@@ -15,6 +15,8 @@
     "test:dashboard": "node tests/studio/dashboard.cjs",
     "test:editor": "node tests/studio/beta.cjs",
     "test:mobile": "node tests/studio/mobile.cjs",
+    "test:accessibility": "node tests/studio/accessibility.cjs",
+    "test:budget": "node tests/studio/budget.cjs",
     "test:studio": "node tests/studio.cjs",
     "release:local": "npm run build && npm run build:demo && node tests/isolation.cjs && npm run test:all && npm run test:demo",
     "build:demo": "node build.cjs --demo",
@@ -51,13 +53,15 @@
     "template:check-all": "node tools/templates/cli.cjs check-all",
     "test:templates": "node tests/templates/registry.cjs && node tests/templates/switching.cjs",
     "check:26": "npm run template:check-all && npm run studio:demo && node tests/templates/switching.cjs && npm run check:demo",
-    "check:27": "npm run check:26 && npm run test:dashboard && npm run test:editor && npm run test:mobile"
+    "check:27": "npm run check:26 && npm run test:dashboard && npm run test:editor && npm run test:mobile && npm run test:accessibility && npm run test:budget"
   },
   "private": true,
   "name": "birthday-for-you",
   "devDependencies": {
     "ajv": "^8.21.0",
+    "axe-core": "^4.14.1",
     "playwright-core": "1.66.1",
-    "prettier": "3.5.3"
+    "prettier": "3.5.3",
+    "sharp": "^0.35.6"
   }
 }

@@ -92,6 +92,10 @@ export function previewControls({ frame, scene, preview, icons }) {
     light = value;
     $("#light").setAttribute("aria-pressed", String(value));
     $("#light span").textContent = value ? "Nhẹ" : "Tự động";
+    $("#light").setAttribute(
+      "aria-label",
+      "Chất lượng · " + $("#light span").textContent,
+    );
   }
   function highlight() {
     for (const b of timeline.children)

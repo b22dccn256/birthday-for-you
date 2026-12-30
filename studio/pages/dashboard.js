@@ -24,8 +24,9 @@ function button(parent, label, run, cls, icon) {
   if (icon) el(b, "i").dataset.lucide = icon;
   if (label) b.append(label);
   b.onclick = async () => {
-    if (b.disabled) return;
-    b.disabled = true;
+    if (b.disabled || b.getAttribute("aria-disabled") === "true") return;
+    // Keep the trigger focusable so native dialogs can restore keyboard focus.
+    b.setAttribute("aria-disabled", "true");
     try {
       await run();
     } catch (error) {
@@ -38,7 +39,7 @@ function button(parent, label, run, cls, icon) {
         el($("#popup-body"), "p", "error", text).setAttribute("role", "alert");
       } else $("#notice").textContent = text;
     } finally {
-      b.disabled = false;
+      b.removeAttribute("aria-disabled");
     }
   };
   return b;
@@ -393,9 +394,15 @@ export function mountDashboard({
       heart(tile, item.favorite, title(item), async () => {
         await updateProject(item, { favorite: !item.favorite });
         await refresh();
+        (
+          Array.from(list.querySelectorAll(".project"))
+            .find((n) => n.dataset.project === item.id)
+            ?.querySelector(".favorite") ?? search
+        ).focus();
       });
     const caption = el(tile, "div", "caption27");
     el(caption, "h3", null, title(item));
+    tile.dataset.project = item.id;
     el(
       caption,
       "div",
@@ -431,6 +438,7 @@ export function mountDashboard({
         sort = s.value;
         store({ sort });
         draw();
+        list.querySelector(".group select")?.focus();
       };
     }
     const grid = el(list, "div", "tiles");

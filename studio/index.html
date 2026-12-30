@@ -97,7 +97,7 @@
 <select id="scene" aria-label="Chương xem trước"></select>
 <span data-viewport></span>
 <div class="preview-tools">
-<button id="light" title="Chế độ nhẹ" aria-label="Chế độ nhẹ" aria-pressed="false"><i data-lucide="feather"></i><span>Tự động</span></button>
+<button id="light" title="Chế độ nhẹ" aria-label="Chất lượng · Tự động" aria-pressed="false"><i data-lucide="feather"></i><span>Tự động</span></button>
 <button id="refresh" title="Phát lại chương" aria-label="Phát lại chương"><i data-lucide="refresh-cw"></i></button>
 <button id="expand" title="Mở rộng" aria-label="Mở rộng" aria-pressed="false"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
 </div>
@@ -130,6 +130,8 @@
 <p id="review-warning" role="alert"></p>
 <p>Người có tệp có thể đọc và sao chép nội dung, kể cả lời nhắn ẩn. Hãy kiểm tra người nhận trước khi gửi.</p>
 <button id="confirm-export" class="primary" disabled>Tải HTML</button>
+<button id="review-backup" aria-describedby="backup-note">Sao lưu dự án JSON</button>
+<small id="backup-note" role="status">Bản sao riêng có cả nội dung đã tắt. Chỉ gửi tệp HTML.</small>
 </dialog>
 <dialog id="library" aria-labelledby="library-title">
 <form method="dialog"><button>Đóng</button></form>

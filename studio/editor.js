@@ -174,6 +174,7 @@ function collect(c, files, draft = true) {
   return { values, used };
 }
 const background = (name) => seed.images[name] ?? seed.assets[name];
+const thumbnail = (name) => seed.covers[name] ?? background(name);
 function template(c = card) {
   return applyTheme(
     seed.shell,
@@ -277,7 +278,7 @@ function changed(field) {
   dirty = true;
   clearTimeout(timer);
   message("Đang cập nhật…");
-  timer = setTimeout(preview, 300);
+  timer = setTimeout(preview, 230);
 }
 function moveHistory(redo) {
   if (pending || $("#editor").hidden) return;
@@ -578,7 +579,7 @@ function themeChoices() {
     const img = el("img", b);
     img.className = "swatch";
     img.style.filter = theme.tokens.filter;
-    img.src = background(theme.backgrounds.dawn);
+    img.src = thumbnail(theme.backgrounds.dawn);
     img.alt = "";
     const duplicate = themes.some((t) => t !== theme && t.name === theme.name);
     el("span", b, duplicate ? theme.name + " · v" + theme.version : theme.name);
@@ -1015,8 +1016,10 @@ function download(json, reviewed) {
     downloadFile(output, card.recipient, json);
     if (json) dirty = false;
     message(json ? "Đã tạo JSON kèm tệp" : "Đã tạo HTML ngoại tuyến");
+    return true;
   } catch (e) {
     fail(e);
+    return false;
   }
 }
 async function showProjects() {
@@ -1091,9 +1094,29 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && !$("#editor").hidden) flush();
 });
 $("#save").onclick = () => download(true);
+$("#save").setAttribute("aria-keyshortcuts", "Control+S Meta+S");
+document.addEventListener("keydown", (e) => {
+  if (
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    e.shiftKey ||
+    e.key.toLowerCase() !== "s" ||
+    $("#editor").hidden
+  )
+    return;
+  e.preventDefault();
+  if (pending || e.repeat) return;
+  if (review.open) $("#review-backup").click();
+  else if (!document.querySelector("dialog[open]")) download(true);
+});
 const review = $("#review"),
   confirmExport = $("#confirm-export");
 let reviewRun = 0;
+$("#review-backup").onclick = () => {
+  $("#backup-note").textContent = download(true)
+    ? "Đã yêu cầu tải bản sao riêng. Chỉ gửi tệp HTML."
+    : "Chưa thể sao lưu. Quay lại để kiểm tra dữ liệu.";
+};
 const mb = (bytes) => (bytes / 1e6).toFixed(2) + " MB";
 async function reviewExport() {
   const run = ++reviewRun;
@@ -1111,6 +1134,8 @@ async function reviewExport() {
     "Gửi " + card.recipient + " · " + card.chapters.length + " chương";
   $("#sample-check").textContent = sampleCheck(card, activeTheme().sample);
   if (!review.open) review.showModal();
+  $("#backup-note").textContent =
+    "Bản sao riêng có cả nội dung đã tắt. Chỉ gửi tệp HTML.";
   try {
     const { used } = collect(card, assets, false);
     const album = card.chapters.includes("album");
@@ -1229,6 +1254,13 @@ function openTab(name) {
     }[tab],
   );
   preview();
+  focusPanel();
+}
+function focusPanel() {
+  const heading = panel.querySelector("h1");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 document
   .querySelectorAll("[data-tab]")
@@ -1242,11 +1274,12 @@ window.addEventListener("beforeunload", (e) => {
 });
 const dashboard = mountDashboard({
   themes,
-  background,
+  background: thumbnail,
   icons,
   render: (theme) => html(theme.sample, {}),
   edit: (data, item, guided) => {
     load(data.card, data.assets, item, guided);
+    queueMicrotask(focusPanel);
     if (!item) {
       state.schedule();
       dirty = true;
@@ -1271,6 +1304,7 @@ $("#home").onclick = async () => {
   state.clear();
   project = card = assets = undefined;
   await dashboard();
+  $("#choose").focus({ preventScroll: true });
 };
 if (location.hash === "#editor" || document.body.dataset.start === "editor")
   load(seed.card, seed.assets);

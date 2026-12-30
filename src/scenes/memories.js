@@ -20,6 +20,7 @@ import { card } from "../config.js";
       p.hidden = images.length === 1 && i !== 1;
     });
     prints[1].querySelector("span").textContent = labels[index];
+    prints[1].setAttribute("aria-label", "Phóng to ảnh · " + labels[index]);
     const held = one(".card img");
     held.src = images[index];
     held.alt = prints[1].querySelector("img").alt =
@@ -36,6 +37,10 @@ import { card } from "../config.js";
       " / " +
       String(images.length).padStart(2, "0");
     one("#prev").disabled = one("#next").disabled = images.length === 1;
+    one("#browse").setAttribute(
+      "aria-label",
+      "Xem tất cả ảnh · " + one("output").textContent,
+    );
     one("#orb img").src = images[index];
     one("#orb img").style.objectPosition = details[index]?.position ?? "";
     if (motion && step)

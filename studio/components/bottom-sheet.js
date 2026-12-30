@@ -58,7 +58,12 @@ export function bottomSheet() {
   phone.addEventListener("change", layout);
   narrow.addEventListener("change", layout);
   $("#mobile-reset").onclick = () => $("#reset").click();
-  extra.onclick = () => menu(!nav.classList.contains("extra-open"));
+  extra.onclick = () => {
+    const open = !nav.classList.contains("extra-open");
+    menu(open);
+    if (open)
+      nav.querySelector("[data-tab=gifts]").focus({ preventScroll: true });
+  };
   document.addEventListener("click", (e) => {
     if (!extra.contains(e.target)) menu(false);
   });

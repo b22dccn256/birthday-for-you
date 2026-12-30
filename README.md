@@ -1,6 +1,22 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.6.0-rc.1 · Template Foundation**
+**Birthday For You · 2.7.0-alpha.1 · Birthday Studio**
+
+## Mở trang quản lý từ terminal
+
+Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một cách truy cập và dùng lại cách đó cho những lần sau.
+
+| Môi trường | Lệnh |
+| --- | --- |
+| Máy chủ cục bộ | `npm run studio:serve` rồi mở [Birthday Studio](http://127.0.0.1:4173/). Nhấn Ctrl+C để dừng. |
+| PowerShell, mở bản ngoại tuyến đã dựng | `Start-Process .\dist\studio-demo\index.html` |
+| CMD, mở bản ngoại tuyến đã dựng | `start "" "dist\studio-demo\index.html"` |
+
+Để dựng lại bản ngoại tuyến, chạy `npm run studio:demo`. Đường dẫn mặc định mở trang quản lý. Thêm `#editor` vào cuối địa chỉ để vào thẳng trình chỉnh sửa. Máy chủ cục bộ chỉ phục vụ Studio mẫu trên máy này.
+
+**Bản nháp gắn với trình duyệt và địa chỉ mở.** Trước khi chuyển giữa tệp ngoại tuyến và máy chủ, đổi tên tệp hoặc đổi máy, hãy sao lưu JSON rồi chọn **Mở từ máy** ở nơi mới. Bản nháp không tự đồng bộ.
+
+[Tính năng và giới hạn của bản 2.7 alpha](RELEASE-2.7.md)
 
 [Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
 
@@ -69,7 +85,7 @@ Mở [Studio riêng](dist/studio/index.html) hoặc [Studio mẫu](dist/studio-d
 
 Để đo lại dung lượng, chạy `npm run studio:demo` rồi `npm run test:media`. Bài thử dùng 10 ảnh JPEG tổng hợp 2.400 × 1.600 px trong Chrome ngoại tuyến ở khung nhìn 360 × 740. Mức giảm phụ thuộc nội dung ảnh và trình duyệt.
 
-**Bản nháp** lưu trong IndexedDB của trình duyệt, theo đường dẫn Studio. Khi tạo mới, nhập JSON hoặc chỉnh sửa, đợi trạng thái **Đã lưu trên máy** trước khi đóng tab. Nếu trường chưa hợp lệ, bản tốt gần nhất vẫn còn. Khi quay lại, chọn **Bản nháp → Mở**. Mỗi thiệp giữ hai lần lưu thành công gần nhất, gồm cả media. **Nhân bản** và **Mở bản trước** tạo thiệp riêng. Xóa bản nháp sẽ xóa các phiên bản lưu trên máy, không xóa JSON đã tải.
+**Bản nháp** lưu trong IndexedDB của trình duyệt, theo đường dẫn Studio. Khi tạo mới, nhập JSON hoặc chỉnh sửa, đợi trạng thái **Đã lưu trên máy** trước khi đóng tab. Nếu trường chưa hợp lệ, bản tốt gần nhất vẫn còn. Khi quay lại, mở **Thiệp của tôi** hoặc chọn **Bản nháp → Mở** trong trình chỉnh sửa. Mỗi thiệp giữ hai lần lưu thành công gần nhất, gồm cả ảnh và âm thanh. **Nhân bản** và **Mở bản trước** tạo thiệp riêng. Thiệp đã xóa vẫn chiếm dung lượng và có thể khôi phục từ **Thùng rác**.
 
 Người dùng chung hồ sơ trình duyệt có thể mở bản nháp. Trước khi đổi máy, chuyển đường dẫn Studio hoặc xóa dữ liệu trình duyệt, hãy sao lưu JSON. Nếu hết dung lượng hay có xung đột với tab khác, lưu JSON rồi mở lại tệp thành dự án mới.
 
@@ -153,6 +169,8 @@ Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Chạ
 | `npm run test:demo` | Cùng quy trình cho mẫu chuẩn bốn ảnh, không cần private. |
 | `npm run test:browsers` | Sáu chương và hộp kiểm tra HTML trên WebKit, Chrome giả lập ứng dụng nhắn tin và Firefox. |
 | `npm run test:recovery` | Nhập JSON lỗi, phiên bản không hỗ trợ, hủy giao dịch IndexedDB, sao lưu JSON và khôi phục bản tốt. |
+| `npm run test:dashboard` | Kiểm tra dự án, sao lưu, xung đột, xem thử và hai danh sách giả lập 100 mục sau khi dựng Studio mẫu. |
+| `npm run check:27` | Chạy bộ hồi quy mẫu và Studio, sau đó kiểm tra Dashboard. |
 | `npm run test:quality` | Chế độ Nhẹ, cấu hình máy yếu giả lập, tên dài, xoay màn hình và tải PNG. |
 | `npm run test:media` | Xuất thiệp thử có 10 JPEG tổng hợp, so dung lượng và kiểm tra ngưỡng cảnh báo. |
 | `npm test` | Tên và ngày trên thiệp, hành trình qua sáu cảnh, điều khiển nhạc, xuất PNG và chế độ thiếu WebGL. |

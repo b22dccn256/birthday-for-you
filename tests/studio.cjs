@@ -30,7 +30,8 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
       if (/^https?:/.test(r.url())) errors.push(r.url());
     });
     await p.goto(
-      url(isDemo ? "dist/studio-demo/index.html" : "dist/studio/index.html"),
+      url(isDemo ? "dist/studio-demo/index.html" : "dist/studio/index.html") +
+        "#editor",
     );
     const click = (s) => p.locator(s).click();
     const save = async (selector, name) => {

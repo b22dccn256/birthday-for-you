@@ -12,7 +12,9 @@ const fs = require("node:fs");
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(pathToFileURL("dist/studio-demo/index.html").href);
+    await page.goto(
+      pathToFileURL("dist/studio-demo/index.html").href + "#editor",
+    );
     const field = page.locator("#panel input").first();
     await field.fill("Last good draft");
     await page.waitForFunction(() =>

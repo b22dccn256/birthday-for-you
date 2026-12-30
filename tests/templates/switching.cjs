@@ -42,7 +42,7 @@ const read = (f) => fs.readFileSync(f, "utf8");
           .querySelector("#draft-status")
           .textContent.startsWith("Đã lưu"),
       );
-    const url = pathToFileURL(studio).href;
+    const url = pathToFileURL(studio).href + "#editor";
     if (legacy) {
       fs.copyFileSync(studio25, studio);
       await p.goto(url);

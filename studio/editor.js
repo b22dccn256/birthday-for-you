@@ -7,7 +7,22 @@ import {
 } from "../tools/profile.cjs";
 import {
   createIcons,
-  Snowflake,
+  ArrowLeft,
+  Undo2,
+  Redo2,
+  House,
+  Folder,
+  LayoutGrid,
+  Heart,
+  Trash2,
+  Settings,
+  CircleHelp,
+  Search,
+  Plus,
+  X,
+  Ellipsis,
+  ArrowRight,
+  Play,
   FolderOpen,
   Save,
   Download,
@@ -21,28 +36,48 @@ import {
   Monitor,
   RefreshCw,
 } from "lucide";
-import { commitDraft, listDrafts, openDraft } from "./drafts.js";
+import { createEditorState } from "./core/editor-state.js";
+import { mountDashboard } from "./pages/dashboard.js";
+import { downloadFile, trash } from "./core/projects.js";
+import { listDrafts, openDraft } from "./drafts.js";
 import { checkPhoto } from "./media.js";
 import seed from "./seed.cjs";
 import { stageSwitch } from "./template-switch.cjs";
 import { themes, resolveTheme, applyTheme } from "../src/themes/registry.cjs";
-createIcons({
-  icons: {
-    Snowflake,
-    FolderOpen,
-    Save,
-    Download,
-    SlidersHorizontal,
-    Images,
-    Mail,
-    Gift,
-    ListOrdered,
-    RotateCcw,
-    Smartphone,
-    Monitor,
-    RefreshCw,
-  },
-});
+const icons = () =>
+  createIcons({
+    icons: {
+      ArrowLeft,
+      Undo2,
+      Redo2,
+      House,
+      Folder,
+      LayoutGrid,
+      Heart,
+      Trash2,
+      Settings,
+      CircleHelp,
+      Search,
+      Plus,
+      X,
+      Ellipsis,
+      ArrowRight,
+      Play,
+      FolderOpen,
+      Save,
+      Download,
+      SlidersHorizontal,
+      Images,
+      Mail,
+      Gift,
+      ListOrdered,
+      RotateCcw,
+      Smartphone,
+      Monitor,
+      RefreshCw,
+    },
+  });
+icons();
 const $ = (s) => document.querySelector(s);
 let pending, undoSwitch;
 const activeTheme = (c = card) => resolveTheme(c.theme, c.themeVersion);
@@ -175,57 +210,69 @@ function preview() {
 }
 const status = $("#draft-status");
 const library = $("#library");
-let project,
-  saveTimer,
-  saving = Promise.resolve();
+let project;
 function localError(error) {
   status.textContent =
     error?.message === "conflict"
       ? "Bản đã đổi ở tab khác. Lưu JSON để giữ chỉnh sửa."
       : "Không thể lưu trên máy. Kiểm tra dung lượng và lưu JSON.";
 }
-function flush() {
-  clearTimeout(saveTimer);
-  const target = project;
-  saving = saving
-    .then(async () => {
-      if (project !== target || target.saved === target.edit) return;
-      const edit = target.edit;
-      let snapshot;
-      try {
-        snapshot = {
-          card: structuredClone(card),
-          assets: collect(card, assets).used,
-        };
-      } catch {
-        status.textContent = "Sửa trường chưa hợp lệ để tự lưu";
-        return;
-      }
-      target.revision = await commitDraft(target, snapshot);
-      target.saved = edit;
-      if (project === target && target.edit === edit) {
-        dirty = false;
-        status.textContent = "Đã lưu trên máy · v" + target.revision;
-        message("Chỉ trên máy này");
-      }
-    })
-    .catch((error) => {
-      if (project === target) localError(error);
-    });
-  return saving;
+const state = createEditorState({
+  snapshot: (validate) =>
+    validate
+      ? { card: structuredClone(card), assets: collect(card, assets).used }
+      : { card, assets },
+  status,
+  failed: localError,
+  saved: (revision) => {
+    dirty = false;
+    status.textContent = "Đã lưu trên máy · v" + revision;
+    message("Chỉ trên máy này");
+  },
+});
+const flush = state.flush;
+function syncHistory() {
+  $("#undo").disabled = !state.canUndo();
+  $("#redo").disabled = !state.canRedo();
 }
-function changed() {
+function changed(field) {
   undoSwitch = null;
-  document.querySelector("#undo-template")?.remove();
-  project.edit++;
-  status.textContent = "Đang lưu…";
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(flush, 650);
+  $("#undo-template")?.remove();
+  state.change(field);
+  syncHistory();
   dirty = true;
   clearTimeout(timer);
   message("Đang cập nhật…");
   timer = setTimeout(preview, 300);
 }
+function moveHistory(redo) {
+  if (pending || $("#editor").hidden) return;
+  const prior = state.move(redo);
+  if (!prior) return;
+  ({ card, assets } = prior);
+  dirty = true;
+  undoSwitch = null;
+  syncHistory();
+  scenes(scene.value);
+  draw();
+  preview();
+}
+$("#undo").onclick = () => moveHistory(false);
+$("#redo").onclick = () => moveHistory(true);
+document.addEventListener("keydown", (e) => {
+  if (
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    $("#editor").hidden ||
+    document.querySelector("dialog[open]") ||
+    e.target.matches("input,textarea,select")
+  )
+    return;
+  if (["z", "y"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    moveHistory(e.shiftKey || e.key.toLowerCase() === "y");
+  }
+});
 function scenes(prefer) {
   const current = pending?.card ?? card;
   names.end = activeTheme(current).copy.endTitle ?? "Cực quang";
@@ -265,7 +312,7 @@ function field(parent, title, value, update, type = "text") {
         ? input.value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1")
         : input.value,
     );
-    changed();
+    changed(input);
   };
   return input;
 }
@@ -366,11 +413,10 @@ function finishSwitch(apply) {
   pending = null;
   switchControls(false);
   if (apply) {
-    const prior = { card, assets };
     card = next.card;
     assets = next.assets;
     changed();
-    undoSwitch = prior;
+    undoSwitch = true;
   }
   scenes(apply ? scene.value : next.scene);
   draw();
@@ -483,11 +529,7 @@ function general() {
   sample.id = "template-sample";
   if (undoSwitch) {
     const undo = button(panel, "Hoàn tác đổi mẫu", () => {
-      ({ card, assets } = undoSwitch);
-      changed();
-      scenes(scene.value);
-      draw();
-      preview();
+      moveHistory(false);
     });
     undo.id = "undo-template";
   }
@@ -728,21 +770,24 @@ function draw() {
 }
 function load(c, files, existing) {
   const { used } = collect(c, files);
-  clearTimeout(saveTimer);
+  const next = readProfile(c);
+  clearTimeout(timer);
   pending = undoSwitch = null;
   switchControls(false);
-  project = {
-    id: existing?.id ?? crypto.randomUUID(),
-    revision: existing?.revision ?? 0,
-    edit: 0,
-    saved: 0,
-  };
+  $("#workspace").hidden = true;
+  $("#editor").hidden = false;
+  if (!frame.isConnected) $("#stage").append(frame);
+  card = next;
+  assets = used;
+  project = state.reset(existing);
+  syncHistory();
+  resize();
+  window.scrollTo(0, 0);
   status.textContent = existing
     ? "Đã mở · v" + existing.revision
     : "Tự lưu trên máy khi chỉnh sửa";
   selected = undefined;
-  card = readProfile(c);
-  assets = used;
+
   dirty = false;
   tab = "card";
   scenes("intro");
@@ -762,7 +807,8 @@ $("#new").onclick = () => {
     letter: ["Chúc {recipient} một ngày sinh nhật thật vui!"],
   };
   load(initial, {});
-  changed();
+  state.schedule();
+  dirty = true;
   message("Thiệp mới dùng ảnh phong cảnh mẫu");
 };
 $("#open").onclick = () => $("#file").click();
@@ -773,10 +819,13 @@ $("#file").onchange = async (e) => {
     );
     if (confirmReplace()) {
       load(c, embedded ?? {});
-      changed();
+      state.schedule();
+      dirty = true;
     }
   } catch (err) {
-    fail(err);
+    if ($("#editor").hidden)
+      $("#notice").textContent = "Không mở được tệp dự án. " + err.message;
+    else fail(err);
   } finally {
     e.target.value = "";
   }
@@ -789,18 +838,7 @@ function download(json, reviewed) {
     const output = json
       ? JSON.stringify({ ...card, assets: collect(card, assets).used }, null, 2)
       : reviewed;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([output], {
-        type: json ? "application/json" : "text/html;charset=utf-8",
-      }),
-    );
-    a.download =
-      "Birthday-" +
-      card.recipient.replace(/[^\p{L}\p{N}_-]/gu, "-") +
-      (json ? ".json" : ".html");
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    downloadFile(output, card.recipient, json);
     if (json) dirty = false;
     message(json ? "Đã tạo JSON kèm tệp" : "Đã tạo HTML ngoại tuyến");
   } catch (e) {
@@ -852,23 +890,16 @@ async function showProjects() {
       if (item.revision > 1)
         button(actions, "Mở bản trước", () => restore(true, 1));
       button(actions, "Xóa", async () => {
-        if (
-          !confirm(
-            "Xóa cả hai phiên bản đã lưu của thiệp gửi " + item.recipient + "?",
-          )
-        )
+        if (!confirm("Chuyển thiệp gửi " + item.recipient + " vào thùng rác?"))
           return;
         try {
-          await commitDraft(item, null);
+          await trash(item);
           if (project.id === item.id) {
-            project = {
-              id: crypto.randomUUID(),
-              revision: 0,
-              edit: 0,
-              saved: 0,
-            };
+            project = state.reset();
+            syncHistory();
             dirty = true;
-            status.textContent = "Đã xóa bản lưu. Chỉnh sửa để tạo bản mới.";
+            status.textContent =
+              "Đã chuyển vào thùng rác. Chỉnh sửa để tạo bản mới.";
           }
           await showProjects();
         } catch {
@@ -882,7 +913,7 @@ async function showProjects() {
 }
 $("#drafts").onclick = showProjects;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) flush();
+  if (document.hidden && !$("#editor").hidden) flush();
 });
 $("#save").onclick = () => download(true);
 const review = $("#review"),
@@ -1037,5 +1068,41 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = true;
   }
 });
-resize();
-load(seed.card, seed.assets);
+const dashboard = mountDashboard({
+  themes,
+  background,
+  icons,
+  render: (theme) => html(theme.sample, {}),
+  edit: (data, item) => {
+    load(data.card, data.assets, item);
+    if (!item) {
+      state.schedule();
+      dirty = true;
+    }
+  },
+  openFile: () => $("#file").click(),
+});
+$("#home").onclick = async () => {
+  await flush();
+  if (dirty) {
+    message(
+      "Hãy sửa dữ liệu chưa hợp lệ hoặc lưu JSON trước khi rời trang.",
+      true,
+    );
+    return;
+  }
+  clearTimeout(timer);
+  frame.remove();
+  frame.removeAttribute("srcdoc");
+  panel.replaceChildren();
+  $("#editor").hidden = true;
+  state.clear();
+  project = card = assets = undefined;
+  await dashboard();
+};
+if (location.hash === "#editor" || document.body.dataset.start === "editor")
+  load(seed.card, seed.assets);
+else {
+  frame.remove();
+  dashboard();
+}

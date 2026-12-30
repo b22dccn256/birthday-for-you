@@ -11,7 +11,9 @@ const assert = require("node:assert/strict");
       viewport: { width: 360, height: 740 },
       reducedMotion: "reduce",
     });
-    await page.goto(pathToFileURL("dist/studio-demo/index.html").href);
+    await page.goto(
+      pathToFileURL("dist/studio-demo/index.html").href + "#editor",
+    );
     const photos = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = 2400;
@@ -41,13 +43,11 @@ const assert = require("node:assert/strict");
       card.assets[file] = data;
       return { id: "id" + i, file, alt: "Sample " + i };
     });
-    await page
-      .locator("#file")
-      .setInputFiles({
-        name: "ten.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(card)),
-      });
+    await page.locator("#file").setInputFiles({
+      name: "ten.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(card)),
+    });
     await page.waitForFunction(
       () => document.querySelector("#panel input").value === "Ten photos",
     );

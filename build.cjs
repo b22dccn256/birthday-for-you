@@ -155,7 +155,7 @@ function render(card, root) {
     values,
   );
 }
-module.exports = { render, template, shell, background, decorations };
+module.exports = { render, template, shell, background, decorations, face };
 if (require.main === module) {
   const demo = process.argv.includes("--demo");
   const sakura = process.argv.includes("--sakura");

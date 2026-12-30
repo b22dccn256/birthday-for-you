@@ -68,7 +68,7 @@ async function studio(page) {
   const tap = await androidTap(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(origin + "/studio", {
+  await page.goto(origin + "/studio#editor", {
     waitUntil: "domcontentloaded",
     timeout: 60000,
   });

@@ -1,7 +1,47 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio · Birthday For You</title><style>/*STYLE*/</style></head>
-<body data-version="APP_VERSION">
-<header><div class="brand"><i data-lucide="snowflake"></i>Birthday Studio</div>
+<body data-version="APP_VERSION" data-start="STUDIO_START">
+<div id="workspace" hidden>
+  <div class="rail">
+    <div class="wordmark"><span><i data-lucide="gift"></i></span>Birthday Studio</div>
+    <div role="navigation" aria-label="Quản lý thiệp" id="sections">
+      <button data-page="home"><i data-lucide="house"></i>Trang chủ</button>
+      <button data-page="projects"><i data-lucide="folder"></i>Thiệp của tôi</button>
+      <button data-page="gallery"><i data-lucide="layout-grid"></i>Thư viện mẫu</button>
+      <button data-page="favorites"><i data-lucide="heart"></i>Yêu thích</button>
+      <button data-page="trash"><i data-lucide="trash-2"></i>Thùng rác</button>
+    </div>
+    <div class="rail-bottom">
+      <button id="settings"><i data-lucide="settings"></i>Cài đặt</button>
+      <button id="help"><i data-lucide="circle-help"></i>Trợ giúp</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="topline">
+      <label class="find"><i data-lucide="search"></i><input id="query" type="search" placeholder="Tìm thiệp hoặc mẫu…" aria-label="Tìm thiệp hoặc mẫu"></label>
+      <button class="primary" id="create"><i data-lucide="plus"></i>Tạo thiệp</button>
+    </div>
+    <div class="page-body">
+      <div id="welcome">
+        <div class="welcome-copy">
+          <h1>Gửi một điều ước</h1>
+          <p>Tạo thiệp sinh nhật từ ảnh, lời chúc và những kỷ niệm của bạn.</p>
+          <div class="actions"><button class="primary" id="choose"><i data-lucide="layout-grid"></i>Chọn mẫu thiệp</button>
+          <button id="import"><i data-lucide="folder-open"></i>Mở từ máy</button></div>
+        </div>
+        <!--ART-->
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+<dialog id="popup" aria-labelledby="popup-title">
+  <form method="dialog"><button aria-label="Đóng"><i data-lucide="x"></i></button></form>
+  <div id="popup-body"></div>
+</dialog>
+<div id="editor" hidden>
+<header><button id="home" class="brand" aria-label="Về trang chủ"><i data-lucide="arrow-left"></i>Birthday Studio</button>
 <button id="new">+ Tạo mới</button><button id="open"><i data-lucide="folder-open"></i>Mở JSON</button><input type="file" accept=".json" id="file" hidden>
 <button id="save"><i data-lucide="save"></i>Lưu JSON</button>
 <button id="export" class="primary"><i data-lucide="download"></i>Xuất HTML</button></header>
@@ -13,7 +53,7 @@
 <button data-tab="gifts"><i data-lucide="gift"></i>Quà</button>
 <button data-tab="flow"><i data-lucide="list-ordered"></i>Chương</button>
 </nav>
-<aside><div class="draft-bar"><button id="drafts">Bản nháp</button><small id="draft-status" role="status">Tự lưu trên máy khi chỉnh sửa</small></div><div id="panel"></div>
+<aside><div class="draft-bar"><button id="drafts">Bản nháp</button><small id="draft-status" role="status">Tự lưu trên máy khi chỉnh sửa</small><button id="undo" title="Hoàn tác" aria-label="Hoàn tác"><i data-lucide="undo-2"></i></button><button id="redo" title="Làm lại" aria-label="Làm lại"><i data-lucide="redo-2"></i></button></div><div id="panel"></div>
 <footer><span id="info" role="status"></span><button id="reset" title="Khôi phục bản ban đầu"><i data-lucide="rotate-ccw"></i>Đặt lại</button></footer></aside>
 <section aria-label="Xem trước"><div class="toolbar">
 <select id="scene" aria-label="Chương xem trước"></select>
@@ -24,6 +64,7 @@
 <div class="caption">Xem trước tương tác <span id="size"></span></div>
 </section>
 </main>
+</div>
 <dialog id="review" aria-labelledby="review-title">
 <form method="dialog"><button>Quay lại</button></form>
 <h2 id="review-title">Kiểm tra trước khi gửi</h2>

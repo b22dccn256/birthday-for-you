@@ -1,5 +1,5 @@
 const fs = require("node:fs"),
-  { shell, background, decorations } = require("../build.cjs"),
+  { shell, background, decorations, face } = require("../build.cjs"),
   { themes, sharedPhotos } = require("../src/themes/registry.cjs"),
   { prepare } = require("../tools/card.cjs");
 const demo = process.argv.includes("--demo");
@@ -33,7 +33,16 @@ const code = require("esbuild").buildSync({
 }).outputFiles[0].text;
 const html = read("studio/index.html")
   .replace("APP_VERSION", require("../package.json").version)
-  .replace("/*STYLE*/", () => read("studio/style.css"))
+  .replace("STUDIO_START", demo ? "home" : "editor")
+  .replace("/*STYLE*/", () =>
+    [
+      face("@fontsource/be-vietnam-pro/400.css"),
+      face("@fontsource/be-vietnam-pro/600.css"),
+      read("studio/style.css"),
+      read("studio/styles/dashboard.css"),
+    ].join("\n"),
+  )
+  .replace("<!--ART-->", () => read("studio/styles/invitation.svg"))
   .replace("/*EDITOR*/", () => code.replace(/<\/script/gi, "<\\/script"))
   .replace("SEED", () => JSON.stringify(seed).replaceAll("<", "\\u003c"));
 fs.mkdirSync(out, { recursive: true });

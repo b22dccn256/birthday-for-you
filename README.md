@@ -1,6 +1,6 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.7.0-beta.1 · Birthday Studio**
+**Birthday For You · 2.7.0-beta.2 · Birthday Studio**
 
 ## Mở trang quản lý từ terminal
 
@@ -16,7 +16,11 @@ Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một c�
 
 **Bản nháp gắn với trình duyệt và địa chỉ mở.** Trước khi chuyển giữa tệp ngoại tuyến và máy chủ, đổi tên tệp hoặc đổi máy, hãy sao lưu JSON rồi chọn **Mở từ máy** ở nơi mới. Bản nháp không tự đồng bộ.
 
-[Tính năng và giới hạn của bản 2.7 Beta 1](RELEASE-2.7.md)
+Để làm thiệp đầu tiên, chọn **Tạo nhanh** ở trang chủ. Chọn mẫu, nhập thông tin, thêm ảnh, viết lời chúc rồi xem lại thiệp. **Studio nâng cao** mở cùng dự án và giữ lịch sử hoàn tác trong phiên. **Tạo thiệp** trên thanh đầu trang vẫn mở biểu mẫu trực tiếp.
+
+Trên điện thoại, kéo tay nắm hoặc dùng hai mũi tên để thu gọn và mở rộng bảng chỉnh sửa. Chọn **Thêm** để chỉnh quà, âm thanh, chương và thiết kế. **… → Lưu JSON** sao lưu dự án. **Xong → Tải HTML** tạo tệp gửi cho người nhận.
+
+[Tính năng và giới hạn của bản 2.7 Beta 2](RELEASE-2.7.md)
 
 [Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
 

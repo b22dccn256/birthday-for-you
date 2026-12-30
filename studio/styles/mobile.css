@@ -1,121 +1,565 @@
-#sheet-bar,#editor #extra-tabs,#editor #mobile-reset,.files>button span,#export .short{display:none}
-#quick-intro,#guide,#quick-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#quick-intro{margin:0 0 18px;flex-wrap:wrap}
-#guide{flex-wrap:wrap;font-size:13px;padding:12px 18px 0;gap:6px}
-#guide progress{width:100%;accent-color:var(--primary);height:6px}
-#advanced,#leave-quick{border:0;background:var(--pale);color:var(--primary);font-size:12px;padding:8px}
-#editor.guided nav,#editor.guided #reset,#editor.guided footer #info:not(.error){display:none}
-#editor.guided main{grid-template-columns:clamp(345px,31vw,440px) minmax(0,1fr)}
-#editor.guided footer{display:block}
-#quick-actions button{min-height:44px}
-#editor.guided:has(#cancel-template) #quick-actions{display:none}
-#sample-check,.sample-note{color:#854504!important;background:#fff4dc;padding:12px;border-radius:10px;overflow-wrap:anywhere}
-#sample-check:empty{display:none}
-#panel{overflow-wrap:anywhere;min-height:0;overscroll-behavior:contain}
-#panel audio{max-width:100%}
-#panel select{width:100%}
-#panel .photo-handle{cursor:grab;touch-action:none;user-select:none}
-#panel .drop-photo{outline:2px solid var(--primary);background:var(--pale)}
-#panel #use-wish,#panel #quick-save{background:var(--pale);color:var(--primary);border:0}
-#quick-save{display:block;margin-top:10px}
-#panel #include-album,#panel #include-present{margin:10px 2px}
-#editor.guided #panel h1:not(:first-child){font-size:18px;margin-top:28px}
-#panel .item .row b{min-width:0}
-#editor.guided #info.error{display:block;margin-bottom:6px}
-@media(max-width:899px){
- body:has(#editor:not([hidden])){overflow:hidden}
- #editor{position:fixed;top:var(--top,0);left:0;right:0;height:var(--visible,100dvh);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:white}
- #editor header{flex:none;flex-wrap:nowrap;gap:3px;padding:5px 8px;z-index:5;position:relative}
- #editor.focused header{z-index:0}
- #editor header .project-heading{min-width:0;flex:1 1 0}
- #editor #draft-status{font-size:10px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
- #editor header #rename{font-size:14px;min-height:24px}
- #editor header #home,#editor .history button,#editor #more summary{width:40px;min-width:40px;padding:6px}
- #editor #more>div{left:auto;right:0}
- #editor #mobile-reset{display:flex}
- #editor main,#editor.guided main{display:grid;position:relative;flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--sheet,46%) auto;isolation:isolate;background:#f2f3fb}
- #editor[data-sheet=low]{--sheet:56px}
- #editor[data-sheet=high]{--sheet:88%}
- #editor.guided[data-sheet=mid]{--sheet:54%}
- #editor main>nav{grid-row:3;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:4px;gap:2px;overflow:visible;position:relative;z-index:2}
- #editor nav button{min-width:0;min-height:50px;font-size:11px;padding:4px 0}
- #editor main>aside{grid-row:2;position:relative;background:white;z-index:1;border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px #18154710;overflow:hidden}
- #sheet-bar{flex:none;display:flex;align-items:center;padding:0 8px 0 16px;gap:2px;min-height:46px}
- #sheet-bar button{background:none;border:0;display:grid;place-items:center;padding:0;color:var(--ink);font-size:23px;width:44px;height:44px}
- #sheet-bar button:disabled{opacity:.25}
- #sheet-bar #sheet-handle{flex:1;text-align:left;display:block;font-size:16px;letter-spacing:-.4px;touch-action:none;cursor:ns-resize;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- #sheet-handle span{position:absolute;top:5px;left:calc(50% - 20px);width:40px;height:4px;border-radius:5px;background:#ced0de}
- #editor #panel{max-height:none;flex:1 1 0;padding:0 16px 18px;scroll-padding:10px}
- #panel h1:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #panel p{margin:3px 0 12px}
- #panel label{margin-top:10px}
- #panel input:not([type=checkbox]),#panel select,#panel textarea,.new-card input,.new-card select,#project-name{font-size:16px}
- #panel button,#panel summary{min-height:44px}
- #panel summary{padding:10px 0}
- #panel .item .row button{min-width:40px}
- #editor footer{padding:5px 12px}
- #editor:not(.guided) footer:not(:has(.error)),#editor #reset{display:none}
- #editor[data-sheet=low]:not(.typing) aside>:not(#sheet-bar){display:none}
- #editor[data-sheet=low] #sheet-bar{height:100%}
- #guide{padding:0 14px 6px;gap:3px}
- #editor main>#viewer{grid-row:1;min-height:0;height:auto;overflow:hidden}
- #editor main>#viewer .toolbar{padding:6px 10px;gap:3px}
- #editor main>#viewer #stage{margin:5px 12px 10px}
- #editor main>#viewer .sequence{border:0;min-height:36px;padding:0;background:transparent}
- #editor main>#viewer .sequence-label{display:none}
- #editor main>#viewer #timeline{display:flex;gap:0;justify-content:center;flex:0 1 auto}
- #editor main>#viewer #timeline button{font-size:0;min-width:36px;width:38px;padding:0;min-height:36px;height:36px;gap:0;border:0;background:none}
- #timeline button svg{display:none}
- #timeline button::after{content:"";display:block;width:7px;height:7px;border-radius:8px;background:#a7a6c0}
- #timeline button[aria-pressed=true]::after{width:21px;background:var(--primary)}
- #editor.focused main>#viewer{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:10;height:auto}
- #editor:not(.focused)[data-sheet=high] main>#viewer .sequence{display:none}
- #editor:not(.focused)[data-sheet=high] main>#viewer #stage{visibility:hidden}
- #editor:not(.focused)[data-sheet=high] main>#viewer .toolbar{margin:auto 0}
- #editor:not(.focused)[data-sheet=high] main>#viewer #stage{flex:none;height:0;margin:0}
- #editor.typing:not(.focused) main{grid-template-rows:0 minmax(0,1fr) 0}
- #editor.typing:not(.focused) main>nav,#editor.typing:not(.focused) #guide,#editor.typing:not(.focused) footer{display:none}
- #editor.typing #panel textarea{max-height:42dvh}
- #review,#library,#popup{max-height:90dvh;overflow-y:auto}
+#sheet-bar,
+#editor #extra-tabs,
+#editor #mobile-reset,
+.files > button span,
+#export .short {
+  display: none;
 }
-@media(max-width:599px){
- #editor header #show-preview,#editor header #export svg,#editor header #export span:not(.short),#editor header #rename svg{display:none}
- #editor #export .short{display:block}
- #editor header #export{padding:6px 10px}
- #editor main>nav{grid-template-columns:repeat(5,minmax(0,1fr))}
- #editor #extra-tabs{display:flex;grid-column:5;grid-row:2}
- #editor nav button:nth-child(-n+4){grid-row:2}
- #editor nav button:nth-child(n+5):not(#extra-tabs){grid-row:1}
- #editor nav:not(.extra-open) button:nth-child(n+5):not(#extra-tabs){display:none}
- #editor nav.extra-open button:nth-child(n+5):not(#extra-tabs){background:#393357}
- #editor nav.extra-open button.active{background:var(--primary)}
- #editor nav:not(.extra-open) button:nth-child(-n+4),#editor nav:not(.extra-open) #extra-tabs{grid-row:1}
- #viewer .modes span,#viewer #light span{display:none}
- #editor main>#viewer .modes button,#editor main>#viewer .preview-tools button{width:42px;min-height:40px;min-width:40px}
- #editor main>#viewer .preview-tools,#editor main>#viewer .modes{padding:1px;gap:0}
- #editor header #home,#editor .history button,#editor #more summary{min-width:36px;width:36px}
- #editor header .history{gap:0}
- #editor #more>div{right:-32px}
- #editor.guided #guide strong{font-size:12px}
- #guide #advanced{padding:7px;font-size:11px}
- #quick-actions button{font-size:13px;padding:8px 11px}
- #review,#library{padding:15px}
+#quick-intro,
+#guide,
+#quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-@media(min-width:600px) and (max-width:899px) and (orientation:landscape){
- #editor main,#editor.guided main,#editor.typing:not(.focused) main{grid-template-columns:minmax(0,1fr) minmax(310px,46%);grid-template-rows:minmax(0,1fr) auto}
- #editor main>aside{grid-column:2;grid-row:1;border-radius:0}
- #editor main>nav{grid-column:1/-1;grid-row:2}
- #editor main>#viewer{grid-column:1;grid-row:1}
- #editor:not(.focused)[data-sheet=high] main>aside{grid-column:1/-1}
- #editor:not(.focused)[data-sheet=low]:not(.typing) main>aside{align-self:end}
- #editor:not(.focused)[data-sheet=low] main>#viewer{grid-column:1/-1}
- #editor main>#viewer .modes span{display:none}
- #editor main>#viewer .toolbar{padding:3px}
- #editor.typing header,#editor.typing #sheet-bar{display:none}
+#quick-intro {
+  margin: 0 0 18px;
+  flex-wrap: wrap;
 }
-@media(max-width:899px) and (max-height:580px){
- #editor.typing header,#editor.typing #sheet-bar{display:none}
- #guide{padding-bottom:2px}
- #guide progress{display:none}
- #editor main>#viewer .sequence{display:none}
+.quick-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.quick-options button {
+  min-height: 44px;
+  font-size: 13px;
+  flex: auto;
+  padding: 7px;
+}
+#guide {
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding: 12px 18px 0;
+  gap: 6px;
+}
+#guide progress {
+  width: 100%;
+  accent-color: var(--primary);
+  height: 6px;
+}
+#advanced,
+#leave-quick {
+  border: 0;
+  background: var(--pale);
+  color: var(--primary);
+  font-size: 12px;
+  padding: 8px;
+}
+#editor.guided nav,
+#editor.guided #reset,
+#editor.guided footer #info:not(.error) {
+  display: none;
+}
+#editor.guided main {
+  grid-template-columns: clamp(345px, 31vw, 440px) minmax(0, 1fr);
+}
+#editor.guided footer {
+  display: block;
+}
+#quick-actions button {
+  min-height: 44px;
+}
+#editor.guided:has(#cancel-template) #quick-actions {
+  display: none;
+}
+#sample-check,
+.sample-note {
+  color: #854504 !important;
+  background: #fff4dc;
+  padding: 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#sample-check:empty {
+  display: none;
+}
+#panel {
+  overflow-wrap: anywhere;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+#panel audio {
+  max-width: 100%;
+}
+#panel select {
+  width: 100%;
+}
+#panel .photo-handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#panel .drop-photo {
+  outline: 2px solid var(--primary);
+  background: var(--pale);
+}
+#panel #use-wish,
+#panel #quick-save {
+  background: var(--pale);
+  color: var(--primary);
+  border: 0;
+}
+#quick-save {
+  display: block;
+  margin-top: 10px;
+}
+#panel #include-album,
+#panel #include-present {
+  margin: 10px 2px;
+}
+#editor.guided #panel h1:not(:first-child) {
+  font-size: 18px;
+  margin-top: 28px;
+}
+#panel .item .row b {
+  min-width: 0;
+}
+#editor.guided #info.error {
+  display: block;
+  margin-bottom: 6px;
+}
+@media (max-width: 899px) {
+  body:has(#editor:not([hidden])) {
+    overflow: hidden;
+  }
+  #editor {
+    position: fixed;
+    top: var(--top, 0);
+    left: 0;
+    right: 0;
+    height: var(--visible, 100dvh);
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: white;
+  }
+  #editor header {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 5px 8px;
+    z-index: 5;
+    position: relative;
+  }
+  #editor.focused header {
+    z-index: 0;
+  }
+  #editor header .project-heading {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  #editor #draft-status {
+    font-size: 10px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  #editor header #rename {
+    font-size: 14px;
+    min-height: 24px;
+  }
+  #editor header #home,
+  #editor .history button,
+  #editor #more summary {
+    width: 40px;
+    min-width: 40px;
+    padding: 6px;
+  }
+  #editor #more > div {
+    left: auto;
+    right: 0;
+  }
+  #editor #mobile-reset {
+    display: flex;
+  }
+  #editor main,
+  #editor.guided main {
+    display: grid;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--sheet, 46%) auto;
+    isolation: isolate;
+    background: #f2f3fb;
+  }
+  #editor[data-sheet="low"] {
+    --sheet: 56px;
+  }
+  #editor[data-sheet="high"] main {
+    grid-template-rows: 62px minmax(0, 1fr) auto;
+  }
+  #editor.guided[data-sheet="mid"] {
+    --sheet: 54%;
+  }
+  #editor main > nav {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding: 4px;
+    gap: 2px;
+    overflow: visible;
+    position: relative;
+    z-index: 2;
+  }
+  #editor nav button {
+    min-width: 0;
+    min-height: 50px;
+    font-size: 11px;
+    padding: 4px 0;
+  }
+  #editor main > aside {
+    grid-row: 2;
+    position: relative;
+    background: white;
+    z-index: 1;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 18px #18154710;
+    overflow: hidden;
+  }
+  #sheet-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 8px 0 16px;
+    gap: 2px;
+    min-height: 46px;
+  }
+  #sheet-bar button {
+    background: none;
+    border: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: var(--ink);
+    font-size: 23px;
+    width: 44px;
+    height: 44px;
+  }
+  #sheet-bar button:disabled {
+    opacity: 0.25;
+  }
+  #sheet-bar #sheet-handle {
+    flex: 1;
+    text-align: left;
+    display: block;
+    font-size: 16px;
+    letter-spacing: -0.4px;
+    touch-action: none;
+    cursor: ns-resize;
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  #sheet-handle span {
+    position: absolute;
+    top: 5px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 5px;
+    background: #ced0de;
+  }
+  #editor #panel {
+    max-height: none;
+    flex: 1 1 0;
+    padding: 0 16px 18px;
+    scroll-padding: 10px;
+  }
+  #panel h1:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #panel p {
+    margin: 3px 0 12px;
+  }
+  #panel label {
+    margin-top: 10px;
+  }
+  #panel input:not([type="checkbox"]),
+  #panel select,
+  #panel textarea,
+  .new-card input,
+  .new-card select,
+  #project-name {
+    font-size: 16px;
+  }
+  #panel button,
+  #panel summary {
+    min-height: 44px;
+  }
+  #panel summary {
+    padding: 10px 0;
+  }
+  #panel .item .row button {
+    min-width: 40px;
+  }
+  #editor footer {
+    padding: 5px 12px;
+  }
+  #editor:not(.guided) footer:not(:has(.error)),
+  #editor #reset {
+    display: none;
+  }
+  #editor[data-sheet="low"]:not(.typing) aside > :not(#sheet-bar) {
+    display: none;
+  }
+  #editor[data-sheet="low"] #sheet-bar {
+    height: 100%;
+  }
+  #guide {
+    padding: 0 14px 6px;
+    gap: 3px;
+  }
+  #editor main > #viewer {
+    grid-row: 1;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+  }
+  #editor main > #viewer .toolbar {
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  #editor main > #viewer #stage {
+    margin: 5px 12px 10px;
+  }
+  #editor main > #viewer .sequence {
+    border: 0;
+    min-height: 36px;
+    padding: 0;
+    background: transparent;
+  }
+  #editor main > #viewer .sequence-label {
+    display: none;
+  }
+  #editor main > #viewer #timeline {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    flex: 0 1 auto;
+  }
+  #editor main > #viewer #timeline button {
+    font-size: 0;
+    min-width: 36px;
+    width: 38px;
+    padding: 0;
+    min-height: 36px;
+    height: 36px;
+    gap: 0;
+    border: 0;
+    background: none;
+  }
+  #timeline button svg {
+    display: none;
+  }
+  #timeline button::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 8px;
+    background: #a7a6c0;
+  }
+  #timeline button[aria-pressed="true"]::after {
+    width: 21px;
+    background: var(--primary);
+  }
+  #editor.focused main > #viewer {
+    position: fixed;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    z-index: 10;
+    height: auto;
+  }
+  #editor:not(.focused)[data-sheet="high"] main > #viewer .sequence {
+    display: none;
+  }
+  #editor:not(.focused)[data-sheet="high"] main > #viewer #stage {
+    visibility: hidden;
+  }
+  #editor:not(.focused)[data-sheet="high"] main > #viewer .toolbar {
+    margin: auto 0;
+  }
+  #editor:not(.focused)[data-sheet="high"] main > #viewer #stage {
+    flex: none;
+    height: 0;
+    margin: 0;
+  }
+  #editor.typing:not(.focused) main {
+    grid-template-rows: 0 minmax(0, 1fr) 0;
+  }
+  #editor.typing:not(.focused) main > nav,
+  #editor.typing:not(.focused) #guide,
+  #editor.typing:not(.focused) footer {
+    display: none;
+  }
+  #editor.typing #panel textarea {
+    max-height: clamp(88px, calc(var(--visible) - 144px), 42dvh);
+  }
+  #editor.typing #panel {
+    scroll-padding-block: 8px;
+  }
+  #editor.typing #panel :is(input, textarea, select) {
+    scroll-margin-block: 6px;
+  }
+  #workspace {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #review,
+  #library,
+  #popup {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 599px) {
+  #editor header #show-preview,
+  #editor header #export svg,
+  #editor header #export span:not(.short),
+  #editor header #rename svg {
+    display: none;
+  }
+  #editor #export .short {
+    display: block;
+  }
+  #editor header #export {
+    padding: 6px 10px;
+  }
+  #editor main > nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #editor #extra-tabs {
+    display: flex;
+    grid-column: 5;
+    grid-row: 2;
+  }
+  #editor nav button:nth-child(-n + 4) {
+    grid-row: 2;
+  }
+  #editor nav button:nth-child(n + 5):not(#extra-tabs) {
+    grid-row: 1;
+  }
+  #editor nav:not(.extra-open) button:nth-child(n + 5):not(#extra-tabs) {
+    display: none;
+  }
+  #editor nav.extra-open button:nth-child(n + 5):not(#extra-tabs) {
+    background: #393357;
+  }
+  #editor nav.extra-open button.active {
+    background: var(--primary);
+  }
+  #editor nav:not(.extra-open) button:nth-child(-n + 4),
+  #editor nav:not(.extra-open) #extra-tabs {
+    grid-row: 1;
+  }
+  #viewer .modes span,
+  #viewer #light span {
+    display: none;
+  }
+  #editor main > #viewer .modes button,
+  #editor main > #viewer .preview-tools button {
+    width: 42px;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  #editor main > #viewer .preview-tools,
+  #editor main > #viewer .modes {
+    padding: 1px;
+    gap: 0;
+  }
+  #editor header #home,
+  #editor .history button,
+  #editor #more summary {
+    min-width: 36px;
+    width: 36px;
+  }
+  #editor header .history {
+    gap: 0;
+  }
+  #editor #more > div {
+    right: -32px;
+  }
+  #editor.guided #guide strong {
+    font-size: 12px;
+  }
+  #guide #advanced {
+    padding: 7px;
+    font-size: 11px;
+  }
+  #quick-actions button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  #review,
+  #library {
+    padding: 15px;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) and (orientation: landscape) {
+  #editor main,
+  #editor.guided main,
+  #editor.typing:not(.focused) main {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 46%);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #editor main > aside {
+    grid-column: 2;
+    grid-row: 1;
+    border-radius: 0;
+  }
+  #editor main > nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #editor main > #viewer {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #editor:not(.focused)[data-sheet="high"] main > aside {
+    grid-column: 1/-1;
+  }
+  #editor:not(.focused)[data-sheet="low"]:not(.typing) main > aside {
+    align-self: end;
+  }
+  #editor:not(.focused)[data-sheet="low"] main > #viewer {
+    grid-column: 1/-1;
+  }
+  #editor main > #viewer .modes span {
+    display: none;
+  }
+  #editor main > #viewer .toolbar {
+    padding: 3px;
+  }
+  #editor.typing header,
+  #editor.typing #sheet-bar {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 580px) {
+  #editor.typing header,
+  #editor.typing #sheet-bar {
+    display: none;
+  }
+  #guide {
+    padding-bottom: 2px;
+  }
+  #guide progress {
+    display: none;
+  }
+  #editor main > #viewer .sequence {
+    display: none;
+  }
 }

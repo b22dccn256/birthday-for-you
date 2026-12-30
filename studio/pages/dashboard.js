@@ -70,6 +70,7 @@ export function mountDashboard({
   const filter = galleryFilters($("#filters"), catalog, draw);
   let detailView;
   let quick = false;
+  let contact;
   let page = "home",
     projects = [],
     sort = preferences().sort === "createdAt" ? "createdAt" : "updatedAt",
@@ -203,7 +204,7 @@ export function mountDashboard({
     const form = el(body, "form", "new-card");
     const choose = el(el(form, "label", null, "Mẫu thiệp"), "select");
     for (const t of catalog) choose.add(new Option(t.name, key(t)));
-    if(initial)choose.value=key(initial);
+    if (initial) choose.value = key(initial);
     const art = el(form, "div", "art");
     choose.onchange = () => {
       art.replaceChildren();
@@ -218,13 +219,44 @@ export function mountDashboard({
     date.required = true;
     const sender = el(el(form, "label", null, "Người gửi (tùy chọn)"), "input");
     let relation, advanced;
-    if(initial){
-      relation=el(el(form,"label",null,"Mối quan hệ để gợi ý lời chúc"),"select");
-      for(const label of ["Không chọn","Bạn bè","Gia đình","Người thương"])relation.add(new Option(label));
+    if (initial) {
+      relation = el(
+        el(form, "label", null, "Mối quan hệ để gợi ý lời chúc"),
+        "select",
+      );
+      for (const label of ["Không chọn", "Bạn bè", "Gia đình", "Người thương"])
+        relation.add(new Option(label));
     }
-    const submit = el(form, "button", "primary", initial?"Tiếp tục đến album":"Bắt đầu chỉnh sửa");
+    const submit = el(
+      form,
+      "button",
+      "primary",
+      initial ? "Tiếp tục đến album" : "Bắt đầu chỉnh sửa",
+    );
     submit.type = "submit";
-    if(initial) advanced=el(form,"button",null,"Mở Studio nâng cao");
+    if (initial) {
+      const actions = el(form, "div", "quick-options");
+      const back = el(actions, "button", null, "Quay lại");
+      back.type = "button";
+      back.id = "choose-again";
+      back.onclick = () => {
+        contact = {
+          recipient: recipient.value,
+          date: date.value,
+          sender: sender.value,
+          relation: relation.selectedIndex,
+        };
+        dialog.close();
+      };
+      advanced = el(actions, "button", null, "Mở Studio nâng cao");
+      if (contact) {
+        recipient.value = contact.recipient;
+        date.value = contact.date;
+        sender.value = contact.sender;
+        relation.selectedIndex = contact.relation;
+        contact = undefined;
+      }
+    }
     recipient.oninput = () => recipient.setCustomValidity("");
     form.onsubmit = (e) => {
       e.preventDefault();
@@ -235,16 +267,22 @@ export function mountDashboard({
       }
       const sample = byKey.get(choose.value).sample;
       try {
-        edit({
-          card: {
-            ...sample,
-            ...(initial ? {surprise:"",links:[]} : {}),
-            recipient: recipient.value.trim(),
-            date: date.value,
-            sender: sender.value.trim(),
+        edit(
+          {
+            card: {
+              ...sample,
+              ...(initial ? { surprise: "", links: [] } : {}),
+              recipient: recipient.value.trim(),
+              date: date.value,
+              sender: sender.value.trim(),
+            },
+            assets: {},
           },
-          assets: {},
-        },undefined,initial && e.submitter!==advanced ? {relation:relation.selectedIndex} : null);
+          undefined,
+          initial && e.submitter !== advanced
+            ? { relation: relation.selectedIndex }
+            : null,
+        );
         dialog.close();
       } catch {
         form.querySelector(".error")?.remove();
@@ -476,9 +514,10 @@ export function mountDashboard({
     }
     icons();
   }
-  function go(next, guided=false) {
-    quick=guided;
-    $("#quick-intro").hidden=!guided;
+  function go(next, guided = false) {
+    contact = undefined;
+    quick = guided;
+    $("#quick-intro").hidden = !guided;
     page = next;
     $("#notice").textContent = "";
     search.value = "";
@@ -493,7 +532,7 @@ export function mountDashboard({
   }
   for (const node of pages) node.onclick = () => go(node.dataset.page);
   search.oninput = draw;
-  $("#choose").onclick = () => go("gallery",true);
+  $("#choose").onclick = () => go("gallery", true);
   $("#leave-quick").onclick = () => go("gallery");
   $("#import").onclick = openFile;
   $("#create").onclick = () => createCard();

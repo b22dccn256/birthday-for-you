@@ -64,7 +64,64 @@ async function androidTap(page) {
   };
 }
 
-async function studio(page) {
+async function keyboard(page, tap) {
+  const before = await page.evaluate(() => visualViewport.height);
+  async function typeWithKeyboard(selector, name) {
+    const previous = await page.inputValue(selector);
+    await tap(selector);
+    const visible = await page.waitForFunction(
+      ({ selector, before }) => {
+        const field = document.querySelector(selector);
+        const rect = field.getBoundingClientRect();
+        const panel = document.querySelector("#panel").getBoundingClientRect();
+        const { height, offsetTop } = visualViewport;
+        if (
+          document.activeElement !== field ||
+          height >= before - 100 ||
+          rect.top < Math.max(panel.top, offsetTop) - 1 ||
+          rect.bottom > Math.min(panel.bottom, height + offsetTop) + 1
+        )
+          return false;
+        return {
+          height,
+          top: rect.top - offsetTop,
+          bottom: rect.bottom - offsetTop,
+        };
+      },
+      { selector, before },
+    );
+    console.log(
+      name,
+      "before",
+      before,
+      "with Android keyboard",
+      await visible.jsonValue(),
+    );
+    await page.screenshot({
+      path: "test-results/browsers/android-keyboard-" + name + ".png",
+    });
+    await page.keyboard.insertText(" QA");
+    assert.notEqual(await page.inputValue(selector), previous);
+    await page.evaluate(() => document.activeElement.blur());
+    await page.waitForFunction((h) => visualViewport.height > h - 100, before);
+  }
+  const sender = "#panel label:nth-of-type(3) input";
+  await typeWithKeyboard(sender, "sender");
+  await tap("#sheet-up");
+  await page.waitForSelector('[data-sheet="high"]');
+  await tap('[data-tab="letter"]');
+  await typeWithKeyboard("#panel textarea", "letter");
+  await tap('[data-tab="card"]');
+  assert((await page.inputValue(sender)).includes("QA"));
+  await tap('[data-tab="letter"]');
+  assert((await page.inputValue("#panel textarea")).includes("QA"));
+  await page.waitForFunction(() =>
+    document.querySelector("#draft-status").textContent.startsWith("Đã lưu"),
+  );
+  console.log("Android letter visible, input retained across tabs and saved");
+}
+
+async function studio(page, checkKeyboard) {
   const tap = await androidTap(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -73,6 +130,11 @@ async function studio(page) {
     timeout: 60000,
   });
   await page.waitForSelector(".themes button.active");
+  if (checkKeyboard) {
+    await keyboard(page, tap);
+    assert.deepEqual(errors, []);
+    return;
+  }
   const current = await page
     .locator(".themes button.active")
     .getAttribute("data-theme");
@@ -135,7 +197,14 @@ async function runWebView(journey, ids) {
 async function run(journey, args) {
   if (
     args.some(
-      (a) => !["--all", "--ten", "--webview", "--from-message"].includes(a),
+      (a) =>
+        ![
+          "--all",
+          "--ten",
+          "--webview",
+          "--from-message",
+          "--keyboard",
+        ].includes(a),
     ) ||
     (args.length > 1 &&
       !(
@@ -144,16 +213,21 @@ async function run(journey, args) {
         args.includes("--webview")
       ))
   )
-    throw Error("Use --all, --ten, --from-message or --webview [--all]");
+    throw Error(
+      "Use --all, --ten, --keyboard, --from-message or --webview [--all]",
+    );
+  const checkKeyboard = args.includes("--keyboard");
   const fromMessage = args.includes("--from-message");
-  const ids = fromMessage
-    ? ["sakura"]
-    : args.includes("--all")
-      ? ["winter", "amber", "sakura", "stars"]
-      : [args.includes("--ten") ? "ten" : "amber"];
+  const ids = checkKeyboard
+    ? []
+    : fromMessage
+      ? ["sakura"]
+      : args.includes("--all")
+        ? ["winter", "amber", "sakura", "stars"]
+        : [args.includes("--ten") ? "ten" : "amber"];
   if (args.includes("--webview")) return runWebView(journey, ids);
   const routes = new Map(ids.map((id) => ["/" + id, cards[id]]));
-  if (args.includes("--all"))
+  if (args.includes("--all") || checkKeyboard)
     routes.set("/studio", "dist/studio-demo/index.html");
   for (const file of routes.values()) fs.accessSync(file);
   const readInbox = fromMessage && inbox();
@@ -215,7 +289,7 @@ async function run(journey, args) {
     if (routes.has("/studio")) {
       const page = await context.newPage();
       try {
-        await studio(page);
+        await studio(page, checkKeyboard);
       } finally {
         await page.close();
       }

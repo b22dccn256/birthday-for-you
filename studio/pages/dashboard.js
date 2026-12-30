@@ -69,6 +69,7 @@ export function mountDashboard({
   const images = new Map();
   const filter = galleryFilters($("#filters"), catalog, draw);
   let detailView;
+  let quick = false;
   let page = "home",
     projects = [],
     sort = preferences().sort === "createdAt" ? "createdAt" : "updatedAt",
@@ -187,14 +188,22 @@ export function mountDashboard({
     draw();
   }
   function use(t) {
+    if (quick) {
+      detailView?.disconnect();
+      detailView = undefined;
+      createCard(t);
+      return;
+    }
+    body.querySelector("iframe")?.remove();
     edit({ card: t.sample, assets: {} });
     dialog.close();
   }
-  function createCard() {
-    popup("Tạo thiệp sinh nhật");
+  function createCard(initial) {
+    popup(initial ? "Bước 2/5 · Thông tin" : "Tạo thiệp sinh nhật");
     const form = el(body, "form", "new-card");
     const choose = el(el(form, "label", null, "Mẫu thiệp"), "select");
     for (const t of catalog) choose.add(new Option(t.name, key(t)));
+    if(initial)choose.value=key(initial);
     const art = el(form, "div", "art");
     choose.onchange = () => {
       art.replaceChildren();
@@ -208,8 +217,14 @@ export function mountDashboard({
     date.type = "date";
     date.required = true;
     const sender = el(el(form, "label", null, "Người gửi (tùy chọn)"), "input");
-    const submit = el(form, "button", "primary", "Bắt đầu chỉnh sửa");
+    let relation, advanced;
+    if(initial){
+      relation=el(el(form,"label",null,"Mối quan hệ để gợi ý lời chúc"),"select");
+      for(const label of ["Không chọn","Bạn bè","Gia đình","Người thương"])relation.add(new Option(label));
+    }
+    const submit = el(form, "button", "primary", initial?"Tiếp tục đến album":"Bắt đầu chỉnh sửa");
     submit.type = "submit";
+    if(initial) advanced=el(form,"button",null,"Mở Studio nâng cao");
     recipient.oninput = () => recipient.setCustomValidity("");
     form.onsubmit = (e) => {
       e.preventDefault();
@@ -223,12 +238,13 @@ export function mountDashboard({
         edit({
           card: {
             ...sample,
+            ...(initial ? {surprise:"",links:[]} : {}),
             recipient: recipient.value.trim(),
             date: date.value,
             sender: sender.value.trim(),
           },
           assets: {},
-        });
+        },undefined,initial && e.submitter!==advanced ? {relation:relation.selectedIndex} : null);
         dialog.close();
       } catch {
         form.querySelector(".error")?.remove();
@@ -460,7 +476,9 @@ export function mountDashboard({
     }
     icons();
   }
-  function go(next) {
+  function go(next, guided=false) {
+    quick=guided;
+    $("#quick-intro").hidden=!guided;
     page = next;
     $("#notice").textContent = "";
     search.value = "";
@@ -475,9 +493,10 @@ export function mountDashboard({
   }
   for (const node of pages) node.onclick = () => go(node.dataset.page);
   search.oninput = draw;
-  $("#choose").onclick = () => go("gallery");
+  $("#choose").onclick = () => go("gallery",true);
+  $("#leave-quick").onclick = () => go("gallery");
   $("#import").onclick = openFile;
-  $("#create").onclick = createCard;
+  $("#create").onclick = () => createCard();
   $("#help").onclick = () => {
     popup("Trợ giúp");
     el(

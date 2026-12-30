@@ -41,6 +41,7 @@ const html = read("studio/index.html")
       read("studio/style.css"),
       read("studio/styles/dashboard.css"),
       read("studio/styles/editor.css"),
+      read("studio/styles/mobile.css"),
     ].join("\n"),
   )
   .replace("<!--ART-->", () => read("studio/styles/invitation.svg"))

@@ -1,4 +1,6 @@
 import { projectHeader, previewControls } from "./core/controls.js";
+import { bottomSheet, reorderPhoto } from "./components/bottom-sheet.js";
+import { quickCreate, sampleCheck } from "./pages/quick-create.js";
 import {
   prepare,
   fill,
@@ -12,6 +14,8 @@ import {
   Pencil,
   Type,
   AudioLines,
+  ChevronUp,
+  ChevronDown,
   Maximize2,
   Minimize2,
   Feather,
@@ -61,6 +65,8 @@ const icons = () =>
       Pencil,
       Type,
       AudioLines,
+      ChevronUp,
+      ChevronDown,
       Maximize2,
       Minimize2,
       Feather,
@@ -181,6 +187,16 @@ function html(c, files) {
   return fill(template(c), collect(c, files, false).values);
 }
 const viewer = previewControls({ frame, scene, preview, icons });
+const sheet = bottomSheet();
+const quick = quickCreate({
+  panel, el, button, getCard:()=>card,theme:activeTheme,changed,open:openTab,
+  redraw(id){scenes(id);redraw()},
+  validate(){
+    try{collect(card,assets);return true}
+    catch(error){fail(error);return false}
+  },
+  exportCard:reviewExport,save:()=>download(true)
+});
 function preview() {
   clearTimeout(timer);
   try {
@@ -330,6 +346,8 @@ function picker(parent, label, accept, multiple, apply) {
   button(parent, label, () => input.click());
   input.onchange = async () => {
     const target = card;
+    const wizard=quick.active;
+    if(wizard)$("#quick-actions").inert=true;
     try {
       const items = [];
       for (const f of input.files) {
@@ -369,6 +387,7 @@ function picker(parent, label, accept, multiple, apply) {
     } catch (e) {
       fail(e);
     } finally {
+      if(wizard)$("#quick-actions").inert=false;
       input.value = "";
     }
   };
@@ -408,7 +427,7 @@ function item() {
 }
 function switchControls(lock) {
   for (const node of document.querySelectorAll(
-    "header,main>nav,.draft-bar,aside footer",
+    "#editor header,main>nav,#guide,aside footer",
   ))
     node.inert = lock;
 }
@@ -496,6 +515,7 @@ function tryTheme(theme) {
     preview();
     panel.scrollTop = 0;
     cancel.focus();
+    sheet.sync();
   } catch (error) {
     fail(error);
   }
@@ -517,6 +537,7 @@ function general() {
     card.sender,
     (v) => (card.sender = v),
   ).placeholder = "Tên người gửi";
+  if(quick.active)return;
   el("h2", panel, "Mẫu thiệp");
   themeChoices();
   links();
@@ -542,6 +563,7 @@ function themeChoices() {
     el("span", b, duplicate ? theme.name + " · v" + theme.version : theme.name);
   }
   const current = activeTheme();
+  if(quick.active)return;
   const sample = button(panel, "Tạo thiệp mẫu " + current.name, async () => {
     const before = project;
     await flush();
@@ -582,8 +604,15 @@ function links() {
 let selected;
 function album() {
   el("h1", panel, "Album · " + card.memories.length + " ảnh");
-  el("p", panel, "Thứ tự ở đây cũng là thứ tự trên dòng thời gian.");
+  if(quick.active&&!quick.chapter("album","Đưa album vào thiệp")){
+    el("p",panel,"Thiệp sẽ dùng ảnh nền của mẫu. Ảnh đã thêm vẫn được giữ trong bản nháp.");
+    return;
+  }
+  const replace=quick.active && card.memories.every(m=>m.file.startsWith("shared/")) &&
+       JSON.stringify(card.memories)===JSON.stringify(activeTheme().sample.memories);
+  el("p", panel, (replace?"Ảnh tải lên sẽ thay bộ ảnh mẫu. ":"")+"Kéo ảnh hoặc dùng mũi tên để sắp xếp.");
   picker(panel, "+ Thêm ảnh", ".jpg,.jpeg,.webp,.png", true, (items) => {
+    if(replace)card.memories=[];
     for (const { src, ext } of items) {
       let n = card.memories.length + 1;
       while (
@@ -607,6 +636,13 @@ function album() {
       img = el("img", head);
     img.src = assets[m.file];
     img.alt = m.alt;
+    wrap.dataset.photo=i;
+    reorderPhoto(img,wrap,to=>{
+      card.memories.splice(i,1);
+      card.memories.splice(to,0,m);
+      selected=m.id;
+      redraw();
+    });
     const title = el("b", head, i + 1 + ". " + (m.caption || m.alt));
     controls(card.memories, i, head);
     const d = el("details", wrap);
@@ -647,6 +683,7 @@ function album() {
 }
 function letter() {
   el("h1", panel, "Lá thư");
+  if(quick.active)quick.suggestions();
   el("p", panel, "Dùng {recipient} ở chỗ muốn gọi tên người nhận.");
   field(
     panel,
@@ -654,8 +691,12 @@ function letter() {
     card.letter.join("\n\n"),
     (v) => (card.letter = v.split(/\n\s*\n/)),
     "area",
-  ).rows = 12;
+  ).rows = quick.active ? 6 : 12;
   field(panel, "Chữ ký cuối thư", card.sender, (v) => (card.sender = v));
+  if(quick.active){
+    if(activeTheme().capabilities.voice)audio();
+    if(quick.chapter("present","Kèm phiếu quà tặng"))gifts();
+  }
 }
 function audio() {
   el("h1", panel, "Âm thanh");
@@ -861,9 +902,11 @@ function draw() {
     audio,
     flow,
     design,
+    finish:quick.summary,
   })[tab]();
+  sheet.sync();
 }
-function load(c, files, existing) {
+function load(c, files, existing, guided) {
   const { used } = collect(c, files);
   const next = readProfile(c);
   clearTimeout(timer);
@@ -885,8 +928,10 @@ function load(c, files, existing) {
   selected = undefined;
 
   dirty = false;
-  tab = "card";
-  scenes("intro");
+  quick.set(guided?2:-1,guided);
+  sheet.set(1);
+  tab = guided?"album":"card";
+  scenes(guided?"album":"intro");
   draw();
   preview();
 }
@@ -1031,6 +1076,7 @@ async function reviewExport() {
   list.replaceChildren();
   $("#review-recipient").textContent =
     "Gửi " + card.recipient + " · " + card.chapters.length + " chương";
+  $("#sample-check").textContent=sampleCheck(card,activeTheme().sample);
   if (!review.open) review.showModal();
   try {
     const { used } = collect(card, assets, false);
@@ -1130,10 +1176,10 @@ review.onclose = () => {
 };
 $("#optimize").onchange = reviewExport;
 $("#export").onclick = reviewExport;
-document.querySelectorAll("[data-tab]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      tab = b.dataset.tab;
+function openTab(name){
+      if(pending)return;
+      tab = name;
+      sheet.open();
       draw();
       panel.scrollTop = 0;
       scenes(
@@ -1146,11 +1192,12 @@ document.querySelectorAll("[data-tab]").forEach(
           letter: "letter",
           gifts: "present",
           flow: "end",
+          finish:"intro",
         }[tab],
       );
       preview();
-    }),
-);
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 
 window.addEventListener("beforeunload", (e) => {
   if (dirty) {
@@ -1163,8 +1210,8 @@ const dashboard = mountDashboard({
   background,
   icons,
   render: (theme) => html(theme.sample, {}),
-  edit: (data, item) => {
-    load(data.card, data.assets, item);
+  edit: (data, item, guided) => {
+    load(data.card, data.assets, item, guided);
     if (!item) {
       state.schedule();
       dirty = true;

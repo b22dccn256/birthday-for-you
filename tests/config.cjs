@@ -34,6 +34,22 @@ const files = ["snow.png", "mittens.png"].map((name, i) => {
 const bytes = files.map((file) => fs.readFileSync(dir + "/" + file, "base64"));
 const { readProfile } = require("../tools/profile.cjs");
 const copy = readProfile(base);
+assert.equal(copy.themeVersion, 1);
+assert.equal(base.themeVersion, undefined);
+assert.throws(() => readProfile({ ...base, themeVersion: 99 }), /themeVersion/);
+assert.throws(() => readProfile({ ...base, theme: "../main" }), /theme/);
+const { themes, resolveTheme } = require("../src/themes/registry.cjs");
+assert.equal(
+  new Set(themes.map((t) => t.id + ":" + t.version)).size,
+  themes.length,
+);
+for (const theme of themes) {
+  const legacy = { ...base, theme: theme.id };
+  const pinned = { ...legacy, themeVersion: theme.version };
+  if (theme.version === 1)
+    assert.deepEqual(prepare(legacy, root), prepare(pinned, root));
+  assert.equal(resolveTheme(theme.id, theme.version), theme);
+}
 assert.deepEqual(readProfile(copy), copy);
 copy.memories[0].alt = "edited-copy";
 assert.notEqual(one.alt, copy.memories[0].alt);

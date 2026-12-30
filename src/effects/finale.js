@@ -1,3 +1,5 @@
+import { lightMode } from "../core/quality.js";
+import { card } from "../config.js";
 export function finale() {
   const canvas = document.querySelector("#stars"),
     ctx = canvas.getContext("2d"),
@@ -17,7 +19,8 @@ export function finale() {
       gradient.addColorStop(0.58, j ? "#476eff3b" : "#36b7ff50");
       gradient.addColorStop(0.886, j ? "#99afffaf" : "#59ecedcd");
       gradient.addColorStop(1, "#9eefff00");
-      for (let x = 0; x < 720; x += 2) {
+      const stride = lightMode() ? 4 : 2;
+      for (let x = 0; x < 720; x += stride) {
         const u = x / 720,
           t = time * 0.15 + j * 2.6;
         const y =
@@ -31,7 +34,7 @@ export function finale() {
           (0.62 + 0.16 * Math.sin(x * 0.8 + t) + 0.12 * Math.cos(x * 0.29)) *
           (0.7 + 0.3 * Math.cos(15 * u + t));
         light.fillStyle = gradient;
-        light.fillRect(0, -180, 2.5, 202);
+        light.fillRect(0, -180, stride + 0.5, 202);
       }
     }
     light.resetTransform();
@@ -63,7 +66,7 @@ export function finale() {
     const sec = reduce ? 2.8 : (t - start) / 1000,
       k = Math.max(0, 1 - sec / 1.9) ** 3;
     if (t - prev > 65) {
-      curtain(sec);
+      if (!card.petals) curtain(sec);
       prev = t;
     }
     ctx.clearRect(0, 0, 1200, 560);
@@ -72,7 +75,7 @@ export function finale() {
       if (u > 1 || u < 0 || reduce) continue;
       ctx.fillStyle = ["#a7deff", "#fff", "#c7fff9"][i % 3];
       ctx.globalAlpha = 1 - u;
-      for (let n = 0; n < 135; n++) {
+      for (let n = 0; n < (lightMode() ? 60 : 135); n++) {
         let d = (1 - (1 - u) ** 4) * (60 + (n % 7) * 12),
           a = n * 2.4;
         ctx.fillRect(

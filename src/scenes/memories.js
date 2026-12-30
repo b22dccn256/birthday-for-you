@@ -13,8 +13,10 @@ import { card } from "../config.js";
   function paint(step = 0) {
     index = (index + step + images.length) % images.length;
     prints.forEach((p, i) => {
-      p.querySelector("img").src =
-        images[(index + i - 1 + images.length) % images.length];
+      const pos = (index + i - 1 + images.length) % images.length;
+      const img = p.querySelector("img");
+      img.src = images[pos];
+      img.style.objectPosition = details[pos]?.position ?? "";
       p.hidden = images.length === 1 && i !== 1;
     });
     prints[1].querySelector("span").textContent = labels[index];
@@ -23,17 +25,19 @@ import { card } from "../config.js";
     held.alt = prints[1].querySelector("img").alt =
       details[index]?.alt || labels[index];
     held.style.objectPosition =
+      details[index]?.position ??
       "50% " +
-      (images[index].startsWith("blob:")
-        ? 42
-        : (card.memories[index]?.focus ?? 29)) +
-      "%";
+        (images[index].startsWith("blob:")
+          ? 42
+          : (card.memories[index]?.focus ?? 29)) +
+        "%";
     one("output").textContent =
       String(index + 1).padStart(2, "0") +
       " / " +
       String(images.length).padStart(2, "0");
     one("#prev").disabled = one("#next").disabled = images.length === 1;
     one("#orb img").src = images[index];
+    one("#orb img").style.objectPosition = details[index]?.position ?? "";
     if (motion && step)
       one(".figure").animate(
         [
@@ -67,6 +71,7 @@ import { card } from "../config.js";
         pic.decoding = "async";
         pic.alt = String(i + 1) + " · " + labels[i];
         pic.src = src;
+        pic.style.objectPosition = details[i]?.position ?? "";
         const info = document.createElement("span");
         const date = details[i]?.date;
         const marker = document.createElement(date ? "time" : "small");

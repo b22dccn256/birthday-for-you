@@ -71,6 +71,18 @@ body:not([data-step="intro"]) .date {
   background: #87a7c8;
   margin: 0 12px;
 }
+main,
+dialog,
+footer nav {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+main > section,
+#intro h1,
+#party .copy {
+  min-width: 0;
+  max-width: 100%;
+}
 header,
 footer,
 .night footer {
@@ -81,6 +93,7 @@ footer,
   font: italic 500 26px "Cormorant Garamond";
 }
 #skip,
+#quality,
 #music,
 #back,
 footer nav {
@@ -92,6 +105,44 @@ footer nav {
   font-size: 13px;
   padding: 10px 19px;
   border-radius: 30px;
+}
+#stars {
+  pointer-events: none;
+}
+/* Some embedded browsers draw behind the Android status and gesture bars. */
+body:has(#browser-tip:not([hidden])) > header {
+  padding-top: max(26px, env(safe-area-inset-top, 0px));
+}
+body:has(#browser-tip:not([hidden])) > footer {
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+header {
+  position: relative;
+  z-index: 1;
+}
+#quality[aria-pressed="true"] {
+  background: #193e5c;
+  color: white;
+}
+@media (max-width: 480px) {
+  body header,
+  body header nav {
+    gap: 4px;
+  }
+  body header :is(#skip, #quality, #music) {
+    font-size: 11px;
+    padding-inline: 7px;
+    line-height: 1.25;
+  }
+  body header #secret {
+    white-space: nowrap;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 350px) {
+  body header #secret svg {
+    display: none;
+  }
 }
 #skip:hover,
 #music:hover,

@@ -9,7 +9,9 @@ if (!paths.length) throw Error("No legacy photos to compare");
 const pages = [
   "index.html",
   "dist/demo/index.html",
+  ...(fs.existsSync("dist/sakura/index.html") ? ["dist/sakura/index.html"] : []),
   "dist/studio-demo/index.html",
+  ...(process.argv.includes("--ten") ? ["test-results/media/ten.html"] : []),
 ].map((path) => fs.readFileSync(path, "utf8"));
 let hits = 0;
 for (const file of paths) {

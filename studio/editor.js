@@ -3,6 +3,7 @@ import {
   fill,
   defaultClosing,
   defaultSurprise,
+  readProfile,
 } from "../tools/profile.cjs";
 import {
   createIcons,
@@ -22,6 +23,12 @@ import {
 } from "lucide";
 import { commitDraft, listDrafts, openDraft } from "./drafts.js";
 import { checkPhoto } from "./media.js";
+import {
+  themes,
+  resolveTheme,
+  applyTheme,
+  backgrounds,
+} from "../src/themes/registry.cjs";
 createIcons({
   icons: {
     Snowflake,
@@ -87,8 +94,11 @@ function collect(c, files, draft = true) {
     (name, field) => {
       const src =
         field === "fallback"
-          ? (seed.sampleAssets ?? seed.assets)[name]
-          : files[name];
+          ? background(name.slice(7))
+          : (files[name] ??
+            (name.startsWith("shared/")
+              ? background(name.slice(7))
+              : undefined));
       const type = {
         jpg: "image/jpeg",
         png: "image/png",
@@ -109,8 +119,18 @@ function collect(c, files, draft = true) {
   );
   return { values, used };
 }
+const background = (file) =>
+  seed.images[file] ?? (seed.sampleAssets ?? seed.assets)["shared/" + file];
+function template() {
+  return applyTheme(
+    seed.shell,
+    resolveTheme(card.theme, card.themeVersion),
+    background,
+    seed.decor,
+  );
+}
 function html() {
-  return fill(seed.templates[card.theme], collect(card, assets, false).values);
+  return fill(template(), collect(card, assets, false).values);
 }
 function resize() {
   const { width, height } = $("#stage").getBoundingClientRect();
@@ -203,6 +223,8 @@ function changed() {
   timer = setTimeout(preview, 450);
 }
 function scenes(prefer) {
+  names.end =
+    resolveTheme(card.theme, card.themeVersion).endTitle ?? "Cực quang";
   scene.replaceChildren();
   for (const id of card.chapters) {
     el("option", scene, names[id]).value = id;
@@ -346,24 +368,63 @@ function general() {
     (v) => (card.sender = v),
   ).placeholder = "Tên người gửi";
   el("h2", panel, "Chủ đề");
-  const themes = row();
-  themes.classList.add("themes");
-  for (const [key, name] of [
-    ["winter", "Hồ băng"],
-    ["amber", "Nắng ấm"],
-  ]) {
-    const b = button(themes, "", () => {
-      card.theme = key;
+  const choices = row();
+  choices.classList.add("themes");
+  for (const theme of themes) {
+    const b = button(choices, "", () => {
+      // Only exchange untouched stock images, never imported photos or personal edits.
+      const from = resolveTheme(card.theme, card.themeVersion).petals
+        ? seed.springSample
+        : seed.sample;
+      const to = theme.petals ? seed.springSample : seed.sample;
+      if (from !== to) {
+        for (const m of card.memories) {
+          const target = to.memories.find((item) => item.id === m.id);
+          if (
+            !target ||
+            !from.memories.some(
+              (item) =>
+                item.id === m.id && item.file === m.file && item.alt === m.alt,
+            )
+          )
+            continue;
+          if (assets[m.file] !== background(m.file.slice(7))) continue;
+          if (
+            assets[target.file] &&
+            assets[target.file] !== background(target.file.slice(7))
+          )
+            continue;
+          m.file = target.file;
+          m.alt = target.alt;
+          assets[target.file] = background(target.file.slice(7));
+        }
+      }
+      card.theme = theme.id;
+      card.themeVersion = theme.version;
+      scenes(scene.value);
       redraw();
     });
-    b.classList.toggle("active", card.theme === key);
+    b.dataset.theme = theme.id;
+    b.disabled = !card.chapters.every((id) => theme.chapters.includes(id));
+    b.classList.toggle(
+      "active",
+      card.theme === theme.id && card.themeVersion === theme.version,
+    );
     const img = el("img", b);
-    img.className = "swatch " + (key === "amber" ? "warm" : "");
-    img.src = seed.templates.winter.match(
-      /url\((data:image\/jpeg;base64,[^)]+)\)/,
-    )[1];
+    img.className = "swatch";
+    img.style.filter = theme.filter;
+    img.src = background(backgrounds(theme).dawn);
     img.alt = "";
-    el("span", b, name);
+    el("span", b, theme.name + " · v" + theme.version);
+  }
+  if (card.theme === "sakura") {
+    const sample = button(panel, "Tạo thiệp mẫu Sakura Memories", async () => {
+      await flush();
+      if (!confirmReplace()) return;
+      load(seed.springSample, {});
+      changed();
+    });
+    sample.id = "sakura-sample";
   }
   el("h2", panel, "Liên kết cuối thiệp");
   (card.links || []).forEach((link, i) => {
@@ -507,7 +568,8 @@ function gifts() {
 }
 function flow() {
   el("h1", panel, "Hành trình");
-  el("h2", panel, "Cực quang và đèn trời");
+  const theme = resolveTheme(card.theme, card.themeVersion);
+  el("h2", panel, names.end + " và đèn trời");
   const toggle = el("label", panel),
     box = el("input", toggle);
   box.type = "checkbox";
@@ -522,7 +584,7 @@ function flow() {
   const closing = field(
     panel,
     "Lời kết",
-    card.closing ?? defaultClosing,
+    card.closing ?? theme.closing ?? defaultClosing,
     (v) => (card.closing = v),
     "area",
   );
@@ -544,7 +606,7 @@ function flow() {
   };
   const note = field(
     panel,
-    "Lời nhắn trong quả cầu tuyết",
+    "Lời nhắn trong quả cầu",
     card.surprise ?? defaultSurprise,
     (v) => (card.surprise = v),
     "area",
@@ -564,7 +626,7 @@ function flow() {
   el(
     "p",
     panel,
-    "Tắt Album để thay ảnh riêng bằng ảnh hồ băng trong HTML. Tắt Mở quà để loại phiếu quà. Lời nhắn quả cầu vẫn được gửi nếu chưa xóa. JSON giữ đủ dữ liệu.",
+    "Tắt Album để thay ảnh riêng bằng ảnh nền của mẫu. Tắt Mở quà để loại phiếu quà. Lời nhắn quả cầu vẫn được gửi nếu chưa xóa. JSON giữ đủ dữ liệu.",
   );
   const list = card.chapters;
   for (const id of [
@@ -608,7 +670,7 @@ function load(c, files, existing) {
     ? "Đã mở · v" + existing.revision
     : "Tự lưu trên máy khi chỉnh sửa";
   selected = undefined;
-  card = structuredClone(c);
+  card = readProfile(c);
   assets = used;
   dirty = false;
   tab = "card";
@@ -779,7 +841,7 @@ async function reviewExport() {
       list,
       album
         ? card.memories.length + " ảnh trong album"
-        : "Đã loại album, quả cầu dùng ảnh hồ băng",
+        : "Đã loại album, quả cầu dùng ảnh nền của mẫu",
     );
     el(
       "li",
@@ -840,7 +902,7 @@ async function reviewExport() {
     if (source !== card || edit !== project.edit)
       throw Error("Thiệp đã thay đổi. Hãy mở lại bước kiểm tra.");
     const output = fill(
-      seed.templates[card.theme],
+      template(),
       prepare(card, (name) => used[name]),
     );
     const bytes = new Blob([output]).size;

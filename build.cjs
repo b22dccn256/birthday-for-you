@@ -19,8 +19,37 @@ function face(file) {
     )
     .join("\n");
 }
-function template(themeName) {
-  const theme = require("./src/themes/" + themeName + ".js");
+const {
+  resolveTheme,
+  applyTheme,
+  backgrounds,
+} = require("./src/themes/registry.cjs");
+function decorations() {
+  const blossom = read("src/themes/sakura.svg");
+  return {
+    winter: {
+      ornament: '<canvas id="jewel"></canvas>',
+      mascot:
+        '<img class="man" src="' +
+        data("assets/snow.png", "image/png") +
+        '" alt="Người tuyết đội mũ len xanh">',
+      mittens:
+        '<img class="mittens" src="' +
+        data("assets/mittens.png", "image/png") +
+        '" alt="">',
+      stamp: "url(" + data("assets/jewel.png", "image/png") + ")",
+      design: "",
+    },
+    spring: {
+      ornament: blossom,
+      mascot: "",
+      mittens: "",
+      stamp: 'url("data:image/svg+xml,' + encodeURIComponent(blossom) + '")',
+      design: read("src/themes/sakura.css"),
+    },
+  };
+}
+function shell() {
   const faces =
     face("@fontsource/be-vietnam-pro/400.css") +
     face("@fontsource/cormorant-garamond/500-italic.css");
@@ -33,27 +62,24 @@ function template(themeName) {
     legalComments: "inline",
   }).outputFiles[0].text;
   const css =
-    ` :root{--ink:${theme.ink};--glass:${theme.glass};--frozen:${theme.frozen};--night:${theme.night}} #dawn:before,#sky:before{filter:${theme.filter}} ` +
+    "{{palette}}" +
     ["album", "theme", "responsive", "arrival", "atelier", "lantern", "puzzle"]
       .map((n) => read("src/styles/" + n + ".css"))
       .join("\n");
   let html = read("src/page.html")
+    .replace("APP_VERSION", require("./package.json").version)
     .replace(
       "STYLE",
       () =>
         faces +
         css.replace(
           /url\(((?:lake|night)(?:-portrait)?\.jpg|jewel\.png)\)/g,
-          (_, f) =>
-            "url(" +
-            data(
-              "assets/" +
-                f
-                  .replace(/^lake/, theme.daylight)
-                  .replace(/^night/, theme.evening),
-              f.endsWith("jpg") ? "image/jpeg" : "image/png",
-            ) +
-            ")",
+          (_, f) => {
+            if (f === "jewel.png") return "{{stamp}}";
+            const slots = backgrounds({ daylight: "lake", evening: "night" });
+            const key = Object.keys(slots).find((key) => slots[key] === f);
+            return "url({{" + key + "}})";
+          },
         ),
     )
     .replace("CODE", () => js.replaceAll("</script", "<\\/script"))
@@ -93,15 +119,24 @@ function template(themeName) {
   }
   return html;
 }
+const background = (file) => data("assets/" + file, "image/jpeg");
+function template(themeName, version) {
+  const theme = resolveTheme(themeName, version);
+  return applyTheme(shell(), theme, background, decorations());
+}
 function render(card, root) {
   const values = require("./tools/card.cjs").prepare(card, root);
-  return require("./tools/profile.cjs").fill(template(card.theme), values);
+  return require("./tools/profile.cjs").fill(
+    template(card.theme, card.themeVersion),
+    values,
+  );
 }
-module.exports = { render, template };
+module.exports = { render, template, shell, background, decorations };
 if (require.main === module) {
   const demo = process.argv.includes("--demo");
-  const root = demo ? "cards/demo" : "private";
-  const output = demo ? "dist/demo" : "dist/tran";
+  const sakura = process.argv.includes("--sakura");
+  const root = sakura ? "cards/sakura" : demo ? "cards/demo" : "private";
+  const output = sakura ? "dist/sakura" : demo ? "dist/demo" : "dist/tran";
   if (!fs.existsSync(root + "/card.json"))
     throw Error(
       "Thiếu " + root + "/card.json. Dùng npm run build:demo để dựng bản mẫu.",

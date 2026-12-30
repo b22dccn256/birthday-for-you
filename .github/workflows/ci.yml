@@ -20,7 +20,33 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build:demo
+      - run: npm run build:sakura
       - run: npm run test:demo
       - run: npm run studio:demo
+      - run: npm run test:sakura
       - run: npm run test:studio -- --demo
       - run: npm run test:media
+      - run: npm run test:quality
+      - run: npm run test:recovery
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/index.html
+            !/assets/photos/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps webkit firefox
+      - run: npm run build:demo
+      - run: npm run build:sakura
+      - run: npm run studio:demo
+      - run: npm run test:browsers

@@ -1,4 +1,5 @@
 {
+  "version": "2.5.0-rc.1",
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
     "@fontsource/cormorant-garamond": "6.0.1",
@@ -13,6 +14,8 @@
     "test:studio": "node tests/studio.cjs",
     "release:local": "npm run build && npm run build:demo && node tests/isolation.cjs && npm run test:all && npm run test:demo",
     "build:demo": "node build.cjs --demo",
+    "build:sakura": "node build.cjs --sakura",
+    "test:sakura": "node tests/sakura.cjs",
     "build": "node build.cjs",
     "test": "node tests/journey.cjs",
     "test:all": "node tests/all.cjs",
@@ -24,6 +27,11 @@
     "test:config": "node tests/config.cjs",
     "test:privacy": "node tests/privacy.cjs",
     "test:media": "node tests/media.cjs",
+    "test:quality": "node tests/quality.cjs",
+    "test:browsers": "node tests/browsers.cjs",
+    "test:recovery": "node tests/recovery.cjs",
+    "check:demo": "npm run build:demo && npm run build:sakura && npm run studio:demo && npm run test:sakura && npm run test:demo && npm run test:studio -- --demo && npm run test:quality && npm run test:media && npm run test:recovery && npm run test:browsers",
+    "benchmark:demo": "node tests/benchmark.cjs",
     "test:chapters": "node tests/chapters.cjs",
     "test:arrival": "node tests/arrival.cjs"
   },

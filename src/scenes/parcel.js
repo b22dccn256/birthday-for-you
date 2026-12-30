@@ -34,6 +34,8 @@ function ribbon(points, width, twist, mat) {
   g.computeVertexNormals();
   return new T.Mesh(g, mat);
 }
+import { lightMode } from "../core/quality.js";
+import { card } from "../config.js";
 export function makePresent(canvas) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) return;
@@ -43,11 +45,11 @@ export function makePresent(canvas) {
     alpha: true,
     antialias: true,
   });
-  renderer.setSize(
-    innerWidth < 600 ? 520 : 760,
-    innerWidth < 600 ? 520 : 760,
-    false,
-  );
+  function quality() {
+    const size = lightMode() ? 360 : innerWidth < 600 ? 520 : 760;
+    renderer.setSize(size, size, false);
+  }
+  quality();
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(33, 1, 0.1, 40);
   cam.position.set(0, 3.4, 9.8);
@@ -59,18 +61,18 @@ export function makePresent(canvas) {
   root.add(lid);
   lid.add(bow);
   const satin = new T.MeshStandardMaterial({
-    color: 0xd8e6fc,
+    color: card.petals ? 0xffe0cf : 0xd8e6fc,
     metalness: 0.35,
     roughness: 0.28,
     side: T.DoubleSide,
   });
   const blue = new T.MeshStandardMaterial({
-    color: 0x174475,
+    color: card.petals ? 0xac2756 : 0x174475,
     metalness: 0.24,
     roughness: 0.36,
   });
   const silver = new T.MeshStandardMaterial({
-    color: 0xbad5ef,
+    color: card.petals ? 0xffbd8f : 0xbad5ef,
     metalness: 0.52,
     roughness: 0.23,
   });
@@ -127,7 +129,7 @@ export function makePresent(canvas) {
   box(lid, 3.19, 0.035, 0.45, satin, 0, 0.251, 0);
   box(bow, 0.45, 0.37, 0.48, satin, 0, 0.46, 0.04, 0.13);
   const ice = new T.MeshStandardMaterial({
-    color: 0x85bae3,
+    color: card.petals ? 0xff8393 : 0x85bae3,
     metalness: 0.28,
     roughness: 0.18,
     flatShading: true,
@@ -167,6 +169,7 @@ export function makePresent(canvas) {
   }
   return {
     draw,
+    quality,
     dispose() {
       scene.traverse((o) => {
         o.geometry?.dispose();

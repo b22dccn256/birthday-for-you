@@ -114,6 +114,7 @@ function crystalMaterial() {
   });
 }
 
+import { lightMode, reportSlowFrames } from "../core/quality.js";
 export function arrival() {
   const canvas = document.querySelector("#jewel"),
     intro = document.querySelector("#intro");
@@ -144,11 +145,6 @@ export function arrival() {
       alpha: true,
       antialias: true,
     });
-    const size = Math.min(
-      560,
-      Math.max(320, Math.round(canvas.clientWidth * devicePixelRatio * 1.45)),
-    );
-    renderer.setSize(size, size, false);
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(32, 1, 0.1, 12);
     gem = new THREE.Mesh(cutSnowflake(), crystalMaterial());
@@ -165,6 +161,7 @@ export function arrival() {
     const t = (now - start) / 1000 + 1.08;
     if (t > 1.4 && t < 4 && now - last > 42) samples++;
     if (samples > 10 && renderer.domElement.width > 310) {
+      reportSlowFrames();
       renderer.setSize(310, 310, false);
     }
     last = now;
@@ -189,6 +186,16 @@ export function arrival() {
     }
     try {
       if (!renderer && !init()) return;
+      const size = lightMode()
+        ? 310
+        : Math.min(
+            560,
+            Math.max(
+              320,
+              Math.round(canvas.clientWidth * devicePixelRatio * 1.45),
+            ),
+          );
+      renderer.setSize(size, size, false);
       samples = 0;
       start = performance.now();
       render(start);

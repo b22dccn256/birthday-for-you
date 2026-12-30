@@ -35,6 +35,16 @@ Trên bản sao đầy đủ của repo, chạy `npm run build:demo`, `npm run s
 
 Studio đã thêm tùy chọn giảm dung lượng JPEG khi xuất HTML, kiểm tra ảnh có thể giải mã, tên miền liên kết, nội dung riêng tư và dung lượng bản gửi. Cần đo tiếp với 10 ảnh trên điện thoại thật, kiểm tra chữ tràn và thử trình duyệt tích hợp trước khi chốt mốc 2.5.
 
+### Kế hoạch tiếp theo cho 2.5
+
+Đã dựng [2.5.0-rc.1](RELEASE-2.5.md) gồm danh mục Winter và Amber có phiên bản, chế độ đồ họa nhẹ và hỗ trợ trình duyệt tích hợp. Đã thử trên Android Emulator, WebKit, Firefox và Chrome. Xem [kế hoạch và kết quả kiểm tra 2.5](PLAN-2.5.md). Chưa chốt phát hành khi chưa có kết quả từ điện thoại thật.
+
+### Mẫu thử song song với 2.5
+
+Đã tích hợp [Sakura Memories v1](cards/sakura/huong-dan.txt) vào Studio trên máy. Thiệp và dự án dùng dữ liệu mẫu. Bốn tranh nền ngày, đêm, ngang và dọc trong `assets/sakura-*.jpg` được tạo bằng OpenAI ImageGen cho lần thử này. Biểu tượng hoa được vẽ bằng SVG trong mã nguồn. Vẫn cần rà soát quyền sử dụng toàn bộ tài nguyên trước khi mở bán.
+
+Đợt thử miễn phí dùng phản hồi tự nguyện. Ghi số người bắt đầu, số người xuất được HTML, thời gian tạo và lý do chọn mẫu. Không thu bản nháp hay ảnh người thử. Ưu tiên tiếp theo là kiểm chứng luồng xuất bản riêng của 3.0 bằng dữ liệu giả.
+
 ## Thứ tự đầu tư
 
 | Mốc | Việc cần làm | Điều kiện chuyển bước |

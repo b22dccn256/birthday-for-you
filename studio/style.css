@@ -314,11 +314,19 @@ iframe {
   border-radius: 6px;
   object-fit: cover;
 }
-.warm {
-  filter: sepia(0.58) saturate(1.45) hue-rotate(335deg);
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
 }
 .themes button {
   flex-direction: column;
+}
+#sakura-sample {
+  width: 100%;
+  margin-top: 10px;
+  color: #802443;
+  background: #fff3f4;
+  border-color: #e3b5c2;
 }
 .item {
   padding: 15px 0;

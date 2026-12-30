@@ -1,10 +1,11 @@
+import { card } from "../config.js";
 const names = {
   intro: "Lời mời",
   album: "Album",
   party: "Bánh kem",
   letter: "Lá thư",
   present: "Mở quà",
-  end: "Cực quang",
+  end: card.endTitle ?? "Cực quang",
 };
 const actions = {
   intro: "Xem lại hành trình",
@@ -12,7 +13,7 @@ const actions = {
   party: "Đến bàn tiệc",
   letter: "Mở thư",
   present: "Còn một món quà",
-  end: "Ngắm cực quang",
+  end: card.endAction ?? "Ngắm cực quang",
 };
 export function createChapters(ids, go) {
   const steps = document.querySelector("#steps");

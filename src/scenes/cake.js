@@ -1,4 +1,6 @@
 import * as T from "three";
+import { card } from "../config.js";
+import { lightMode } from "../core/quality.js";
 
 // One clock keeps the wicks, light and smoke in step with the scene.
 export const wish = { started: null, out: [1520, 2020, 2520] };
@@ -18,18 +20,23 @@ export function init() {
     antialias: true,
     alpha: true,
   });
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, innerWidth < 650 ? 1 : 1.25),
-  );
-  renderer.setSize(640, 640, false);
-  renderer.shadowMap.enabled = true;
+  function quality() {
+    const light = lightMode();
+    renderer.setPixelRatio(
+      light ? 1 : Math.min(devicePixelRatio, innerWidth < 650 ? 1 : 1.25),
+    );
+    const size = light ? 416 : 640;
+    renderer.setSize(size, size, false);
+    renderer.shadowMap.enabled = !light;
+  }
+  quality();
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const group = new T.Group();
   scene.add(group);
   const white = 0xfffaf6,
-    blue = 0x438dff,
+    blue = card.petals ? 0xd4537b : 0x438dff,
     pink = 0xff9eb7,
-    dark = 0x162c60,
+    dark = card.petals ? 0x702239 : 0x162c60,
     gold = 0xffbd38;
   const sphere = new T.SphereGeometry(1, 20, 14);
   const materials = new Map();
@@ -66,7 +73,7 @@ export function init() {
     points.push(new T.Vector2(0, h / 2));
     return mesh(new T.LatheGeometry(points, 96), c, 0, y, 0);
   }
-  round(0x345378, -2.02, 2.54, 0.13, 0.06);
+  round(card.petals ? 0x933253 : 0x345378, -2.02, 2.54, 0.13, 0.06);
   round(0xe6edf7, -1.94, 2.5, 0.12, 0.055);
   round(0xfffaf6, -0.77, 1.96, 2.28, 0.1);
   function ring(n, r, f) {
@@ -76,8 +83,9 @@ export function init() {
     }
   }
   ring(88, 1.923, (x, z) => ball(0xfafcff, x, -0.77, z, 0.084, 1.126, 0.084));
-  round(0x183b67, -1.42, 2.015, 0.32, 0.015);
-  for (const y of [-1.57, -1.27]) round(0xa9c7e7, y, 2.02, 0.024, 0.01);
+  round(card.petals ? 0xb84969 : 0x183b67, -1.42, 2.015, 0.32, 0.015);
+  for (const y of [-1.57, -1.27])
+    round(card.petals ? 0xffcc87 : 0xa9c7e7, y, 2.02, 0.024, 0.01);
   round(0xfafcff, 0.32, 1.995, 0.14, 0.069);
   ring(75, 1.88, (x, z) => ball(0xfff9ee, x, 0.4, z, 0.082));
   for (let i = 0; i < 30; i++) {
@@ -92,8 +100,23 @@ export function init() {
       leaf.rotation.y = t + 0.55;
       leaf.rotation.x = -0.48;
     } else {
-      ball(i % 2 ? 0x172e53 : 0x314b77, x, 0.4 + rad, z, rad);
-      ball(0x112543, x, 0.395 + 2 * rad, z, 0.045, 0.014, 0.045);
+      const berry = card.petals
+        ? i % 2
+          ? 0xb52240
+          : 0xe25068
+        : i % 2
+          ? 0x172e53
+          : 0x314b77;
+      ball(berry, x, 0.4 + rad, z, rad);
+      ball(
+        card.petals ? dark : 0x112543,
+        x,
+        0.395 + 2 * rad,
+        z,
+        0.045,
+        0.014,
+        0.045,
+      );
     }
     if (i % 3 === 0)
       ball(0xdbe9ff, x * 0.79, 0.46, z * 0.79, 0.076).material.metalness = 0.48;
@@ -123,7 +146,7 @@ export function init() {
   ]) {
     const shaft = mesh(
       new T.CylinderGeometry(0.042, 0.047, h, 24),
-      0xc0d9f3,
+      card.petals ? 0xffc3a7 : 0xc0d9f3,
       x,
       0.38 + h / 2,
       z,
@@ -160,7 +183,7 @@ export function init() {
 
   const ice = mesh(
     new T.CylinderGeometry(2.55, 2.78, 0.54, 32),
-    0xb4d9f3,
+    card.petals ? 0xf6c9c7 : 0xb4d9f3,
     0,
     -2.39,
     0,
@@ -172,13 +195,22 @@ export function init() {
   ice.material.opacity = 0.8;
   const flake = new T.BufferGeometry(),
     points = [];
-  for (let k = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3,
+  const arms = card.petals ? 5 : 6;
+  for (let k = 0; k < arms; k++) {
+    const a = (k * 2 * Math.PI) / arms,
       v = (x, y) => [
         Math.sin(a) * x + Math.cos(a) * y,
         Math.cos(a) * x - Math.sin(a) * y,
         0,
       ];
+    if (card.petals) {
+      for (const sign of [-1, 1]) {
+        const tip = v(0.112, 0),
+          side = v(0.076, 0.041 * sign);
+        points.push(0, 0, 0, ...side, ...side, ...tip);
+      }
+      continue;
+    }
     points.push(0, 0, 0, ...v(0.115, 0));
     for (const sign of [-1, 1])
       points.push(...v(0.053, 0), ...v(0.09, 0.04 * sign));
@@ -267,6 +299,10 @@ export function init() {
     renderer.render(scene, cam);
   }
   draw(0);
+  document.addEventListener("qualitychange", () => {
+    quality();
+    if (!view.closest("section").hidden) draw(performance.now());
+  });
   document.body.classList.add("ready");
 
   new MutationObserver(() => {
@@ -276,12 +312,16 @@ export function init() {
     attributeFilter: ["data-extinguished"],
   });
   const active = () => {
-    if (reduce) return;
+    if (reduce) {
+      if (!view.closest("section").hidden && !document.hidden)
+        draw(performance.now());
+      return;
+    }
     renderer.setAnimationLoop(
       view.closest("section").hidden || document.hidden
         ? null
         : (t) => {
-            if (t - last >= (innerWidth < 650 ? 31 : 16)) {
+            if (t - last >= (lightMode() || innerWidth < 650 ? 31 : 16)) {
               draw(t);
               last = t;
             }

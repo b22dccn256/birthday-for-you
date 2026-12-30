@@ -99,7 +99,7 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
     await p.waitForTimeout(1200);
     await p.screenshot({ path: dir + "/screen.png" });
     const { assets, ...c } = JSON.parse(await save("#save", "first.json"));
-    assert.deepEqual(c, profile);
+    assert.deepEqual(c, { themeVersion: 1, ...profile });
     const initial = await save("#export", "first.html");
     assert.equal(
       initial === require("../build.cjs").render(profile, seed),
@@ -185,7 +185,7 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
       input.value = "Mai <b>";
       input.dispatchEvent(new Event("input"));
     });
-    await click(".themes button:last-child");
+    await click(".themes button:first-child");
     await click('[data-tab="album"]');
     await p
       .locator("#panel input[type=file]")
@@ -206,16 +206,38 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
     });
     await click("#desktop");
     const edited = JSON.parse(await save("#save", "modified.json"));
+    assert.equal(edited.theme, "winter");
+    assert.equal(edited.themeVersion, 1);
     assert.equal(edited.memories[0].id, profile.memories[1].id);
     assert(!edited.chapters.includes("present"));
     assert.equal(edited.lantern, false);
     assert.equal(edited.puzzle, false);
     assert.equal(edited.surprise, "Xin chào {recipient}");
     await click("#reset");
-    await p.locator("#file").setInputFiles(dir + "/modified.json");
+    // Open an unversioned profile with uploaded media, then reopen its saved draft.
+    const legacy = structuredClone(edited);
+    delete legacy.themeVersion;
+    if (!legacy.voice) {
+      const file = "audio/sample.wav";
+      legacy.voice = { file, transcript: "Lời chúc mẫu" };
+      legacy.assets[file] =
+        "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==";
+      edited.voice = legacy.voice;
+      edited.assets[file] = legacy.assets[file];
+    }
+    await p.locator("#file").setInputFiles({
+      name: "legacy.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(legacy)),
+    });
     await p.waitForFunction(
       () => document.querySelector("#panel input").value === "Mai <b>",
     );
+    await stored();
+    await click("#reset");
+    await click("#drafts");
+    await click("#projects article:first-child button:first-child");
+    await p.waitForSelector("#library", { state: "hidden" });
     assert.deepEqual(JSON.parse(await save("#save", "restored.json")), edited);
     const output = await save("#export", "edited.html");
     assert(!output.includes(edited.gifts[0][0]), "Hidden gift leaked");

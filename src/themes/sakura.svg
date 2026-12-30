@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" aria-hidden="true">
+  <defs>
+    <linearGradient id="porcelain" x2=".25" y2="1">
+      <stop stop-color="#fffaf5"/><stop offset=".29" stop-color="#ffe3e4"/>
+      <stop offset=".7" stop-color="#f8aabe"/><stop offset="1" stop-color="#b53260"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".6" y2="1">
+      <stop stop-color="#aa6429"/><stop offset=".25" stop-color="#ffdd89"/>
+      <stop offset=".48" stop-color="#ae671f"/><stop offset=".8" stop-color="#ffe4a0"/><stop offset="1" stop-color="#894214"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx=".3" cy=".24" r=".8">
+      <stop stop-color="white"/><stop offset=".24" stop-color="#ff91a0"/><stop offset=".69" stop-color="#ad174c"/><stop offset="1" stop-color="#68082c"/>
+    </radialGradient>
+    <g id="enamel">
+      <path d="M0 0C-59-48-34-104-9-88L0-80L9-88C34-104 59-48 0 0Z" fill="url(#porcelain)" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M0-8Q-5-40 0-79C2-57 18-48 15-31Z" fill="#fff" opacity=".4"/>
+      <path d="M-9-21Q-42-71-15-83Q-33-64-9-21" fill="#fff" opacity=".8"/>
+      <path d="M-9-32L0-9L13-44M0-10V-51" stroke="url(#gold)" stroke-width="1.1" fill="none"/>
+      <g fill="url(#gold)"><circle cy="-51" r="2.5"/><circle cx="-9" cy="-32" r="2.2"/><circle cx="13" cy="-44" r="2.5"/></g>
+    </g>
+  </defs>
+  <g fill="none" stroke="url(#gold)">
+    <circle r="78" stroke-width=".8"/><circle r="83" stroke-width="1.6" stroke-dasharray="1 5"/>
+  </g>
+  <g transform="rotate(9)">
+    <use href="#enamel"/><use href="#enamel" transform="rotate(72)"/><use href="#enamel" transform="rotate(144)"/>
+    <use href="#enamel" transform="rotate(216)"/><use href="#enamel" transform="rotate(288)"/>
+  </g>
+  <circle r="19" fill="none" stroke="url(#gold)" stroke-width="6" stroke-dasharray="3 3"/>
+  <circle r="14" fill="url(#ruby)" stroke="url(#gold)" stroke-width="4"/>
+</svg>

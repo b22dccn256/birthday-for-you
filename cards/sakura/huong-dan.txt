@@ -1,0 +1,26 @@
+SAKURA MEMORIES  ·  Birthday For You
+Mẫu v1 dùng thử miễn phí trên nền 2.5.0-rc.1
+
+XEM THIỆP
+
+Giải nén gói và mở Sakura-Memories.html bằng trình duyệt. Bạn có thể ngắt mạng trước khi mở. Chọn Mở thiệp, xem album rồi thổi nến. Khi trời tối, chạm con dấu để đọc thư. Sau khi mở quà, bạn có thể viết điều ước và thả đèn.
+
+Trong album, chạm bông hoa cạnh ngày sinh rồi chạm quả cầu ba lần để đọc lời nhắn ẩn. Chọn Lưu bưu thiếp để tải ảnh PNG.
+
+TỰ LÀM THIỆP
+
+1. Mở Studio.html, chọn Mở JSON và chọn Sakura-Memories.json. Bạn cũng có thể chọn Thiệp → Sakura Memories → Tạo thiệp mẫu Sakura Memories.
+2. Thay tên người nhận và lời chúc. Dùng ảnh mẫu trong lần thử này. Để so sánh các mẫu mà vẫn giữ nội dung đã sửa, chỉ chọn hình thu nhỏ của mẫu khác.
+3. Chọn Lưu JSON để giữ bản có thể chỉnh sửa. Chọn Xuất HTML, kiểm tra nội dung và xác nhận. Mở tệp HTML vừa tải để xem lại.
+4. Khi gửi thiệp, chỉ cần gửi tệp HTML đã xem lại. JSON giữ cả dữ liệu của các chương đã tắt. Người nhận có thể đọc mọi nội dung nhúng trong HTML, kể cả lời nhắn ẩn.
+
+GÓP Ý TỰ NGUYỆN
+
+Bạn có thể gửi lại câu trả lời cho người mời dùng thử. Ứng dụng không tự gửi phản hồi.
+
+• Bạn dùng máy và trình duyệt nào?
+• Bạn chọn mẫu nào trong ba mẫu? Vì sao?
+• Bạn có mở được tệp HTML do mình tạo không? Mất khoảng bao nhiêu phút kể từ lúc mở Studio?
+• Nếu gặp khó khăn, bạn dừng ở bước nào? Bạn muốn thay đổi điều gì nhất?
+
+Vui lòng chỉ chia sẻ mô tả lỗi. Giữ ảnh cá nhân và bản nháp trên máy bạn.

@@ -45,7 +45,7 @@ function paint() {
     : "Chọn hai mảnh để đổi chỗ.";
   if (won) {
     $("#puzzle-clue").textContent = card.surprise
-      ? "Một bí mật nữa… Mở bông tuyết cạnh ngày sinh rồi chạm quả cầu 3 lần nhé."
+      ? "Một bí mật nữa… Chạm vào ngày sinh rồi chạm quả cầu 3 lần nhé."
       : $(".print span").textContent;
     $("#puzzle-next").focus({ preventScroll: true });
   }
@@ -79,7 +79,10 @@ function start() {
 }
 $("#play-puzzle").onclick = () => {
   const source = $(".card img");
-  for (const tile of tiles) tile.firstChild.src = source.src;
+  for (const tile of tiles) {
+    tile.firstChild.src = source.src;
+    tile.firstChild.style.objectPosition = $("#orb img").style.objectPosition;
+  }
   board.setAttribute("aria-label", "Ghép ảnh 3 × 3 · " + source.alt);
   dialog.showModal();
   start();

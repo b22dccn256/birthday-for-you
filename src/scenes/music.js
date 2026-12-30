@@ -80,3 +80,17 @@ voice?.addEventListener("play", () => {
   if (audio?.state === "running") button.onclick();
 });
 button.addEventListener("click", () => voice?.pause());
+
+// Do not restart playback without a new user action after leaving the card.
+function pauseMedia() {
+  voice?.pause();
+  if (audio?.state === "running") {
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = "♫  Bật nhạc";
+    audio.suspend().catch(() => {});
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseMedia();
+});
+window.addEventListener("pagehide", pauseMedia);

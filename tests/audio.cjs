@@ -129,6 +129,20 @@ fs.writeFileSync(dir + "/index.html", render({ ...base, voice }, dir));
     });
     await click("#mic");
     await p.waitForFunction(() => window.stopped === 5);
+    await click("#mic");
+    await p.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        value: true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+      delete document.hidden;
+    });
+    await p.waitForFunction(() => window.stopped === 6);
+    await click("#music");
+    await p.waitForSelector('#music[aria-pressed="true"]');
+    await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await p.waitForSelector('#music[aria-pressed="false"]');
     assert(await p.isVisible("#party"));
     assert.equal(await p.locator("#mic").getAttribute("aria-pressed"), "false");
     assert.deepEqual(errors, []);

@@ -189,7 +189,8 @@ output {
     "Times New Roman",
     serif;
   color: #173658;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 #go {
   margin: 18px 0;

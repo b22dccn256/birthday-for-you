@@ -1,4 +1,5 @@
 import { makePresent } from "./parcel.js";
+import { lightMode } from "../core/quality.js";
 import { animate } from "motion";
 import { gifts } from "../config.js";
 const box = document.querySelector("#box"),
@@ -15,7 +16,7 @@ let lastDraw = -Infinity,
   timer;
 function tick(t) {
   if (box.hidden || box.closest("section").hidden || document.hidden) return;
-  if (!reduce && t - lastDraw < (innerWidth < 650 ? 31 : 16)) {
+  if (!reduce && t - lastDraw < (lightMode() || innerWidth < 650 ? 31 : 16)) {
     frame = requestAnimationFrame(tick);
     return;
   }
@@ -43,6 +44,10 @@ new MutationObserver(sync).observe(box.closest("section"), {
   attributeFilter: ["hidden"],
 });
 document.addEventListener("visibilitychange", sync);
+document.addEventListener("qualitychange", () => {
+  model?.quality();
+  sync();
+});
 addEventListener("pagehide", () => {
   cancelAnimationFrame(frame);
   model?.dispose();

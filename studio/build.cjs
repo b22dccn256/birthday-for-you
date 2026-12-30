@@ -1,5 +1,6 @@
 const fs = require("node:fs"),
-  { template } = require("../build.cjs"),
+  { shell, background, decorations } = require("../build.cjs"),
+  { themes, backgrounds } = require("../src/themes/registry.cjs"),
   { prepare } = require("../tools/card.cjs");
 const demo = process.argv.includes("--demo");
 const root = demo ? "cards/demo" : "private";
@@ -11,12 +12,21 @@ prepare(card, root, assets, { draft: true });
 const sample = JSON.parse(read("cards/demo/card.json"));
 const sampleAssets = {};
 prepare(sample, "cards/demo", sampleAssets);
+const images = {};
+for (const theme of themes) {
+  for (const file of Object.values(backgrounds(theme))) {
+    if (!sampleAssets["shared/" + file]) images[file] ??= background(file);
+  }
+}
 const seed = {
+  decor: decorations(),
+  springSample: JSON.parse(read("cards/sakura/card.json")),
   sample,
   sampleAssets: demo ? null : sampleAssets,
   card,
   assets,
-  templates: { winter: template("winter"), amber: template("amber") },
+  shell: shell(),
+  images,
 };
 const code = require("esbuild").buildSync({
   entryPoints: ["studio/editor.js"],
@@ -26,6 +36,7 @@ const code = require("esbuild").buildSync({
   legalComments: "inline",
 }).outputFiles[0].text;
 const html = read("studio/index.html")
+  .replace("APP_VERSION", require("../package.json").version)
   .replace("/*STYLE*/", () => read("studio/style.css"))
   .replace("/*EDITOR*/", () => code.replace(/<\/script/gi, "<\\/script"))
   .replace("SEED", () => JSON.stringify(seed).replaceAll("<", "\\u003c"));

@@ -1,3 +1,4 @@
+const { resolveTheme, sharedPhotos } = require("../src/themes/registry.cjs");
 function check(ok, field) {
   if (!ok) throw Error("Hồ sơ thiệp không hợp lệ: " + field);
 }
@@ -43,7 +44,9 @@ function readProfile(input) {
     "schemaVersion (Studio hỗ trợ phiên bản 1)",
   );
   // Apply future migrations to the copy only, before validation.
-  return structuredClone(input);
+  const copy = structuredClone(input);
+  copy.themeVersion = resolveTheme(copy.theme, copy.themeVersion).version;
+  return copy;
 }
 function prepare(input, asset, { draft = false } = {}) {
   const c = readProfile(input);
@@ -65,8 +68,7 @@ function prepare(input, asset, { draft = false } = {}) {
       c.gifts.every((g) => Array.isArray(g) && g.length === 2 && g.every(text)),
     "gifts",
   );
-  check(["winter", "amber"].includes(c.theme), "theme");
-  const theme = require("../src/themes/" + c.theme + ".js");
+  const theme = resolveTheme(c.theme, c.themeVersion);
   const chapters = c.chapters;
   check(
     list(chapters) &&
@@ -74,9 +76,7 @@ function prepare(input, asset, { draft = false } = {}) {
       chapters.at(-1) === "end" &&
       chapters.includes("letter") &&
       new Set(chapters).size === chapters.length &&
-      chapters.every((x) =>
-        ["intro", "album", "party", "letter", "present", "end"].includes(x),
-      ),
+      chapters.every((x) => theme.chapters.includes(x)),
     "chapters",
   );
   check(list(c.memories), "memories");
@@ -97,12 +97,7 @@ function prepare(input, asset, { draft = false } = {}) {
         (Number.isFinite(m.focus) && m.focus >= 0 && m.focus <= 100),
       field + ".focus",
     );
-    const shared = [
-      "shared/lake.jpg",
-      "shared/lake-portrait.jpg",
-      "shared/night.jpg",
-      "shared/night-portrait.jpg",
-    ].includes(m.file);
+    const shared = sharedPhotos.has(m.file);
     if (!shared)
       check(
         text(m.file) && /^photos\/[^/\\:]+[.](jpg|webp|png)$/i.test(m.file),
@@ -113,6 +108,8 @@ function prepare(input, asset, { draft = false } = {}) {
       caption: m.caption,
       date: m.date,
       focus: m.focus,
+      position:
+        m.focus === undefined ? theme.photoPositions?.[m.file] : undefined,
       src: includeAlbum ? asset(m.file, field + ".file") : undefined,
     };
   });
@@ -131,11 +128,38 @@ function prepare(input, asset, { draft = false } = {}) {
     })
     .join("");
   return {
-    closing: escape(c.closing ?? defaultClosing).replace(/\r?\n/g, "<br>"),
+    title: escape(theme.title ?? "Lumière d’hiver"),
+    description: escape(
+      theme.description ??
+        "Khám phá sáu cảnh tương tác giữa hồ băng và cực quang. Xoay bánh, thổi nến và lưu bưu thiếp ngay trong trình duyệt.",
+    ),
+    invitation: escape(
+      theme.invitation ??
+        "Giữa mùa đông, tớ để dành cho cậu\nmột ngày đầy nắng.",
+    ).replaceAll("\n", "<br>"),
+    albumtitle: escape(theme.albumTitle ?? "Miền ký ức"),
+    cakemessage: escape(
+      theme.cakeMessage ??
+        "Chúc cậu một năm đủ bận để có chuyện hay kể, đủ rảnh để kể hết cho tớ nghe.",
+    ),
+    globe: theme.petals ? "Quả cầu hoa" : "Quả cầu tuyết",
+    icon: theme.petals ? "flower" : "snowflake",
+    frame: theme.petals
+      ? "Phóng to ảnh kỷ niệm"
+      : "Phóng to ảnh người tuyết đang cầm",
+    endaction: escape(theme.endAction ?? "Ngắm cực quang"),
+    closing: escape(c.closing ?? theme.closing ?? defaultClosing).replace(
+      /\r?\n/g,
+      "<br>",
+    ),
     puzzle: !includeAlbum || c.puzzle === false ? "hidden" : "",
     lantern: c.lantern === false ? "hidden" : "",
     voice: voiceMarkup(c.voice, asset),
     recipient: escape(c.recipient),
+    greeting:
+      c.recipient.length > 18
+        ? "Chúc mừng sinh nhật!"
+        : "Chúc mừng sinh nhật " + escape(c.recipient) + "!",
     sender: escape(c.sender),
     date: [day, month, year].join(" · "),
     short,
@@ -159,8 +183,18 @@ function prepare(input, asset, { draft = false } = {}) {
       chapters,
       memories: includeAlbum
         ? memories
-        : [{ alt: "Hồ băng", src: asset("shared/lake.jpg", "fallback") }],
+        : [
+            {
+              alt: theme.fallbackAlt ?? "Hồ băng",
+              src: asset("shared/" + theme.daylight + ".jpg", "fallback"),
+            },
+          ],
+      petals: theme.petals,
+      endTitle: theme.endTitle,
+      endAction: theme.endAction,
+      postcard: theme.postcard,
       theme: c.theme,
+      themeVersion: theme.version,
       note: theme.note,
       flakes: theme.flakes,
     }).replaceAll("<", "\\u003c"),

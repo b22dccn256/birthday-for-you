@@ -56,6 +56,11 @@ const assert = require("node:assert/strict");
     const optimized = await page.textContent("#review-size");
     console.log(browser.version(), optimized);
     assert(optimized.includes("10 ảnh"));
+    const download = page.waitForEvent("download");
+    await page.click("#confirm-export");
+    await (await download).saveAs("test-results/media/ten.html");
+    await page.click("#export");
+    await page.waitForSelector("#confirm-export:enabled");
     assert.equal(await page.textContent("#review-warning"), "");
     assert(
       await page

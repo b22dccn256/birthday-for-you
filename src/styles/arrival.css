@@ -1,3 +1,12 @@
+#browser-tip {
+  margin-top: 16px;
+  max-width: min(94%, 400px);
+  background: #f8fcffeb;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
 /* The invitation owns the first viewport only. */
 body[data-step="intro"] > :is(header, footer, #sky),
 body:not([data-step="intro"]) #dawn {

@@ -1,12 +1,20 @@
 # Lumière d’hiver
 
-**Thiệp sinh nhật 3D tương tác trên trình duyệt · 2.4.0**
+**Birthday For You · 2.5.0-rc.1 · Bản thử nghiệm trước phát hành**
+
+[Ghi chú 2.5 và hướng dẫn thử trên điện thoại](RELEASE-2.5.md) · [Kết quả kiểm thử](PLAN-2.5.md)
 
 [Kế hoạch 3.0 và điều kiện mở bán](ROADMAP-3.0.md)
 
 [Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
+
+## Sakura Memories · Mẫu thử miễn phí
+
+Mẫu thứ ba kể về một lần đi lạc đến cây cầu đỏ. Mở [thiệp Sakura ngoại tuyến](dist/sakura/index.html) sau khi dựng, hoặc chọn **Thiệp → Sakura Memories** trong [Studio mẫu](dist/studio-demo/index.html). Đổi mẫu giữ nguyên lời chúc, ảnh tải lên và chú thích. Chọn **Tạo thiệp mẫu Sakura Memories** để bắt đầu một dự án riêng với toàn bộ câu chuyện mẫu.
+
+Chạy `npm run build:demo`, `npm run build:sakura`, `npm run studio:demo` rồi `npm run test:sakura`. Bài thử so sánh HTML từ Studio và CLI, đổi mẫu qua lại, kiểm tra ảnh tải lên, sáu cảnh, lời nhắn ẩn và bưu thiếp. Xem [hướng dẫn dùng thử](cards/sakura/huong-dan.txt). Bản này tách riêng khỏi gói 2.5.0-rc.1 đã đóng trước đó.
 
 ## Cách sử dụng
 
@@ -93,8 +101,22 @@ Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài 
 
 - Giữ `schemaVersion` bằng 1. Đặt `id`, tên người nhận `recipient`, chữ ký `sender` (có thể để trống) và ngày `date` dạng YYYY-MM-DD. Mỗi phần tử trong `letter` là một đoạn văn, có thể chèn `{recipient}`. Mỗi phần tử trong `gifts` là cặp tiêu đề và nội dung. `links` tùy chọn chứa các cặp nhãn và URL HTTPS.
 - Mỗi mục `memories` có ID duy nhất, `file` dạng photos/ten-anh.jpg (cũng nhận png và webp), mô tả `alt` và tùy chọn `caption`, `date`, `focus` (vị trí dọc 0–100%). Bốn ảnh nền dùng chung có đường dẫn như bản mẫu. Cần ít nhất một ảnh và một quà.
-- `theme` nhận winter hoặc amber. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh hồ băng cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
+- `theme` nhận winter, amber hoặc sakura. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh nền của mẫu cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
 - Chỉ chia sẻ tệp xuất đã kiểm tra. GitHub Pages chỉ phục vụ index.html mẫu từ nhánh gh-pages. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
+
+## Đồ họa và mẫu thiệp 2.5
+
+Sau khi dựng lại, mở thiệp và chọn **Tự động** trên thanh đầu trang để chuyển sang **Nhẹ**. Bấm lại để trở về tự động. Chuyển chế độ giữ nguyên chương, ảnh và nội dung thiệp. Lựa chọn chỉ áp dụng trong lần mở hiện tại. Khi máy báo tối đa 4 luồng CPU hoặc tối đa 4 GB bộ nhớ, hoặc cảnh mở đầu có nhiều khung hình chậm, chế độ tự động giảm tải tuyết, bánh, hộp quà và cực quang. Tùy chọn giảm chuyển động của hệ điều hành vẫn được giữ.
+
+Với tên dài hơn 18 ký tự, ảnh nhỏ người tuyết cầm chỉ ghi lời chúc chung để tránh tràn chữ. Tên người nhận trong hồ sơ và các chương khác được giữ nguyên.
+
+Studio lưu thêm `themeVersion` trong bản nháp và JSON. Thiệp cũ thiếu trường này dùng phiên bản 1 của mẫu đã chọn. Nếu không tìm thấy phiên bản, Studio báo lỗi và giữ nguyên hồ sơ đang mở. Hãy dùng Studio có phiên bản mẫu tương ứng.
+
+### Thêm mẫu
+
+1. Tạo cấu hình trong `src/themes/` dựa trên Winter. Đăng ký trong `src/themes/registry.cjs` với ID, số phiên bản, tên hiển thị và các chương được hỗ trợ. Giữ nguyên cấu hình phiên bản cũ khi thêm phiên bản mới.
+2. Với mỗi nền ban ngày và ban đêm, cung cấp hai tệp trong `assets/` có đuôi `.jpg` và `-portrait.jpg`. Studio lấy ảnh xem trước từ nền ban ngày và bộ lọc của mẫu. Mẫu hiện dùng chung sáu cảnh, có thể giới hạn các chương tùy chọn.
+3. Dựng lại demo và Studio. Chạy `npm run test:quality` để kiểm tra chế độ nhẹ, màn hình hẹp, nội dung dài và xuất PNG. Chạy `npm run benchmark:demo -- index.html` để so thời gian mở với bản mẫu ở gốc repo nếu có. Trên CI chỉ có bản dựng, dùng `npm run benchmark:demo`.
 
 ## Công nghệ
 
@@ -119,12 +141,16 @@ Chạy `npm run release:local` để dựng cả hai tệp, kiểm tra dữ li�
 
 ## Kiểm thử
 
-Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Với các phụ thuộc đã cài đặt, chạy `npm run build` để cập nhật bản HTML trước khi kiểm thử.
+Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Chạy `npm ci` rồi `node node_modules/playwright-core/cli.js install webkit firefox` để chuẩn bị kiểm thử đa trình duyệt. Dùng `npm run check:demo` cho dữ liệu mẫu. Với bản riêng, chạy `npm run build` để cập nhật HTML trước khi kiểm thử.
 
 | Lệnh | Phạm vi |
 | --- | --- |
 | `npm run test:all` | Kiểm tra cấu hình, cách ly, ngoại tuyến và ba bộ bên dưới cho thiệp chính (30 ảnh, sáu chương). |
 | `npm run test:demo` | Cùng quy trình cho mẫu chuẩn bốn ảnh, không cần private. |
+| `npm run test:browsers` | Sáu chương và hộp kiểm tra HTML trên WebKit, Chrome giả lập ứng dụng nhắn tin và Firefox. |
+| `npm run test:recovery` | Nhập JSON lỗi, phiên bản không hỗ trợ, hủy giao dịch IndexedDB, sao lưu JSON và khôi phục bản tốt. |
+| `npm run test:quality` | Chế độ Nhẹ, cấu hình máy yếu giả lập, tên dài, xoay màn hình và tải PNG. |
+| `npm run test:media` | Xuất thiệp thử có 10 JPEG tổng hợp, so dung lượng và kiểm tra ngưỡng cảnh báo. |
 | `npm test` | Tên và ngày trên thiệp, hành trình qua sáu cảnh, điều khiển nhạc, xuất PNG và chế độ thiếu WebGL. |
 | `npm run test:arrival` | Cảnh mở đầu, vị trí nút chính và thời gian hiển thị trên nhiều kích thước màn hình. |
 | `npm run test:chapters` | Bố cục các cảnh tiếp theo, chọn ảnh, đồng bộ album với quả cầu và nhịp vẽ WebGL. |

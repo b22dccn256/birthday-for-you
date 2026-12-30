@@ -14,6 +14,7 @@ import {
   createIcons,
   ArrowRight,
   Snowflake,
+  Flower,
   Puzzle,
   Wind,
   Flame,
@@ -26,6 +27,7 @@ createIcons({
   icons: {
     ArrowRight,
     Snowflake,
+    Flower,
     Puzzle,
     Wind,
     Flame,
@@ -38,6 +40,13 @@ createIcons({
 const $ = (s) => document.querySelector(s),
   body = document.body;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (/Zalo|FBAN|FBAV|Messenger|; wv\)/i.test(navigator.userAgent)) {
+  const tip = $("#browser-tip");
+  if (location.protocol === "file:")
+    tip.textContent =
+      "Nếu ứng dụng không mở được thiệp, hãy tải tệp HTML và mở bằng trình duyệt trên máy.";
+  tip.hidden = false;
+}
 let current = "intro",
   once = false,
   stop,
@@ -221,15 +230,18 @@ $("#save").onclick = async () => {
   canvas.width = 1080;
   canvas.height = 1350;
   const c = canvas.getContext("2d");
-  c.fillStyle = "#f8fcff";
+  c.fillStyle = card.petals ? "#fff6ee" : "#f8fcff";
   c.fillRect(0, 0, 1080, 1350);
   c.fillStyle = "#dfeefa";
   c.fillRect(54, 54, 972, 972);
   const size = Math.min(pic.naturalWidth, pic.naturalHeight);
+  const [x, y] = (pic.style.objectPosition || "50% 50%")
+    .split(" ")
+    .map((percent) => parseFloat(percent) / 100);
   c.drawImage(
     pic,
-    (pic.naturalWidth - size) / 2,
-    (pic.naturalHeight - size) / 2,
+    (pic.naturalWidth - size) * x,
+    (pic.naturalHeight - size) * y,
     size,
     size,
     54,
@@ -237,13 +249,15 @@ $("#save").onclick = async () => {
     972,
     972,
   );
-  c.fillStyle = "#173658";
+  c.fillStyle = card.petals ? "#752743" : "#173658";
   c.font = 'italic 80px "Times New Roman"';
   c.textAlign = "center";
   c.fillText("Chúc mừng sinh nhật " + card.recipient + "!", 540, 1160, 960);
   c.font = '32px "Be Vietnam Pro"';
   c.fillText(
-    card.short.replace("/", "  •  ") + "     /     Một mùa đông dành cho cậu",
+    card.short.replace("/", "  •  ") +
+      "     /     " +
+      (card.postcard ?? "Một mùa đông dành cho cậu"),
     540,
     1250,
   );
@@ -267,4 +281,4 @@ document.querySelector("#orb").onclick = () => {
       );
 };
 go("intro");
-arrival();
+if (!card.petals) arrival();

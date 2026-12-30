@@ -26,6 +26,7 @@ jobs:
       - run: npm run test:demo
       - run: npm run studio:demo
       - run: npm run test:dashboard
+      - run: npm run test:editor
       - run: node tests/templates/switching.cjs
       - run: npm run test:sakura
       - run: npm run test:studio -- --demo

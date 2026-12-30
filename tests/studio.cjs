@@ -107,6 +107,7 @@ const profile = JSON.parse(fs.readFileSync(seed + "/card.json", "utf8"));
       true,
       "Browser and Node HTML must match",
     );
+    await click("#more summary");
     await click("#new");
     const fresh = JSON.parse(await save("#save", "new.json"));
     assert(fresh.memories.every((m) => m.file.startsWith("shared/")));

@@ -16,6 +16,7 @@ export function createEditorState({ snapshot, status, saved, failed }) {
     current = {
       id: existing?.id ?? crypto.randomUUID(),
       revision: existing?.revision ?? 0,
+      name: existing?.name ?? "",
       edit: 0,
       saved: 0,
     };

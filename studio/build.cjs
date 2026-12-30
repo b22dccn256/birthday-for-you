@@ -40,6 +40,7 @@ const html = read("studio/index.html")
       face("@fontsource/be-vietnam-pro/600.css"),
       read("studio/style.css"),
       read("studio/styles/dashboard.css"),
+      read("studio/styles/editor.css"),
     ].join("\n"),
   )
   .replace("<!--ART-->", () => read("studio/styles/invitation.svg"))

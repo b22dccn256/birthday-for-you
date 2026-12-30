@@ -1,3 +1,5 @@
+import { viewport } from "../core/preview.js";
+import { galleryFilters, featureNames, styles as labels } from "./gallery.js";
 import { listProjects, updateProject } from "../drafts.js";
 import {
   title,
@@ -41,13 +43,6 @@ function button(parent, label, run, cls, icon) {
   };
   return b;
 }
-const labels = {
-  snow: "Mùa đông",
-  gold: "Ấm áp",
-  spring: "Mùa xuân",
-  stars: "Bầu trời sao",
-  night: "Đêm sao",
-};
 const prefKey = "birthday-studio:preferences:" + location.pathname;
 function preferences() {
   try {
@@ -72,6 +67,8 @@ export function mountDashboard({
     search = $("#query");
   const pages = Array.from(document.querySelectorAll("[data-page]"));
   const images = new Map();
+  const filter = galleryFilters($("#filters"), catalog, draw);
+  let detailView;
   let page = "home",
     projects = [],
     sort = preferences().sort === "createdAt" ? "createdAt" : "updatedAt",
@@ -113,23 +110,81 @@ export function mountDashboard({
     el(body, "h2", null, label).id = "popup-title";
     dialog.showModal();
   }
-  dialog.onclose = () => body.replaceChildren();
+  dialog.onclose = () => {
+    detailView?.disconnect();
+    detailView = undefined;
+    body.replaceChildren();
+  };
   function details(t) {
     popup(t.name, "detail");
-    el(body, "p", null, t.description);
-    const holder = el(body, "div", "demo");
+    const headline = body.firstElementChild;
+    const demo = el(body, "div", "detail-stage");
+    const tools = el(demo, "div", "modes");
+    for (const [mode, text, icon] of [
+      ["phone", "Điện thoại", "smartphone"],
+      ["desktop", "Máy tính", "monitor"],
+    ]) {
+      const btn = el(tools, "button");
+      btn.dataset.device = mode;
+      el(btn, "i").dataset.lucide = icon;
+      btn.append(text);
+    }
+    const holder = el(demo, "div", "detail-frame");
     const frame = el(holder, "iframe");
     frame.title = "Xem thử " + t.name;
     frame.setAttribute("sandbox", "allow-scripts");
-    frame.srcdoc = render(t);
+    const html = render(t);
+    frame.srcdoc = html;
+    const info = el(body, "div", "detail-info");
+    info.append(headline);
+    el(info, "p", null, t.description);
+    const palette = el(info, "div", "palette");
+    for (const color of t.palette)
+      el(palette, "span").style.backgroundColor = color;
+    el(info, "h3", null, t.chapters.length + " chương");
+    const features = el(info, "ul");
+    for (const feature of featureNames(t)) el(features, "li", null, feature);
+    const tech = el(info, "details");
+    el(tech, "summary", null, "Thông tin kỹ thuật");
     el(
-      body,
-      "p",
-      "hint",
-      t.chapters.length + " chương · HTML ngoại tuyến · Mẫu v" + t.version,
+      tech,
+      "small",
+      null,
+      "Phiên bản mẫu " +
+        t.version +
+        " · Engine từ " +
+        t.compatibility.minEngineVersion +
+        " · HTML mẫu " +
+        (new Blob([html]).size / 1e6).toFixed(2) +
+        " MB",
     );
-    button(body, "Dùng mẫu này", () => use(t), "primary", "plus");
+    button(info, "Dùng mẫu này", () => use(t), "primary", "plus");
+    const star = button(
+      info,
+      "",
+      () => {
+        toggleStar(t);
+        updateStar();
+      },
+      "detail-star",
+      "heart",
+    );
+    const label = el(star, "span");
+    function updateStar() {
+      const active = favorites.has(key(t));
+      star.setAttribute("aria-pressed", String(active));
+      label.textContent = active ? "Bỏ yêu thích" : "Yêu thích";
+    }
+    updateStar();
+    detailView = viewport(holder, frame, tools);
     icons();
+  }
+  function toggleStar(t) {
+    const id = key(t);
+    if (favorites.has(id)) favorites.delete(id);
+    else favorites.add(id);
+    store({ stars: [...favorites] });
+    draw();
   }
   function use(t) {
     edit({ card: t.sample, assets: {} });
@@ -202,13 +257,9 @@ export function mountDashboard({
     art.setAttribute("aria-label", "Xem thử " + t.name);
     cover(art, t);
     heart(tile, favorites.has(key(t)), t.name, () => {
-      const id = key(t);
-      if (favorites.has(id)) favorites.delete(id);
-      else favorites.add(id);
-      store({ stars: [...favorites] });
-      draw();
+      toggleStar(t);
       Array.from(list.querySelectorAll("[data-template]"))
-        .find((n) => n.dataset.template === id)
+        .find((n) => n.dataset.template === tile.dataset.template)
         ?.querySelector(".favorite")
         ?.focus();
     });
@@ -350,12 +401,15 @@ export function mountDashboard({
       .sort(
         (a, b) => b[home ? "updatedAt" : sort] - a[home ? "updatedAt" : sort],
       );
-    const designs = catalog.filter(
-      (t) =>
-        (page !== "favorites" || favorites.has(key(t))) &&
-        searchable(
-          [t.name, t.description, ...t.tags, labels[t.tags[0]]].join(" "),
-        ).includes(q),
+    const designs = filter(
+      catalog.filter(
+        (t) =>
+          (page !== "favorites" || favorites.has(key(t))) &&
+          searchable(
+            [t.name, t.description, ...t.tags, labels[t.tags[0]]].join(" "),
+          ).includes(q),
+      ),
+      page === "gallery",
     );
     if (page !== "gallery" && cards.length)
       group(
@@ -387,7 +441,7 @@ export function mountDashboard({
         list,
         "h2",
         "empty",
-        q
+        q || page === "gallery"
           ? "Không tìm thấy kết quả"
           : page === "trash"
             ? "Thùng rác đang trống"
@@ -401,7 +455,7 @@ export function mountDashboard({
           draw();
           search.focus();
         });
-      else if (page !== "trash")
+      else if (page !== "trash" && page !== "gallery")
         button(list, "Chọn mẫu thiệp", () => go("gallery"), "primary");
     }
     icons();
@@ -430,7 +484,7 @@ export function mountDashboard({
       body,
       "p",
       null,
-      "Chọn mẫu để tạo một thiệp mới. Chỉnh người nhận, album và lời chúc trong Studio, sau đó chọn Xuất HTML để gửi thiệp.",
+      "Chọn mẫu để tạo một thiệp mới. Chỉnh người nhận, album và lời chúc trong Studio, sau đó chọn Hoàn tất để kiểm tra và tải tệp HTML.",
     );
     el(
       body,

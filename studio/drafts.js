@@ -47,6 +47,17 @@ export async function listProjects() {
 export const listDrafts = async () =>
   (await listProjects()).filter((item) => !item.deletedAt);
 export const openDraft = (id, revision) => read("versions", [id, revision]);
+export async function renameDraft(project, name) {
+  const item = await read("projects", project.id);
+  if (
+    !item ||
+    item.deletedAt ||
+    item.revision !== project.revision ||
+    (item.name ?? "") !== project.name
+  )
+    throw new Error("conflict");
+  await updateProject(metadata(item), { name });
+}
 
 // A rename or favorite changes no content. Reject stale writes, including
 // an editor that is still open in another tab after a move to trash.

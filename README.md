@@ -1,6 +1,6 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.7.0-alpha.1 · Birthday Studio**
+**Birthday For You · 2.7.0-beta.1 · Birthday Studio**
 
 ## Mở trang quản lý từ terminal
 
@@ -16,7 +16,7 @@ Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một c�
 
 **Bản nháp gắn với trình duyệt và địa chỉ mở.** Trước khi chuyển giữa tệp ngoại tuyến và máy chủ, đổi tên tệp hoặc đổi máy, hãy sao lưu JSON rồi chọn **Mở từ máy** ở nơi mới. Bản nháp không tự đồng bộ.
 
-[Tính năng và giới hạn của bản 2.7 alpha](RELEASE-2.7.md)
+[Tính năng và giới hạn của bản 2.7 Beta 1](RELEASE-2.7.md)
 
 [Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
 
@@ -75,11 +75,11 @@ Chạy `npm run test:lantern` sau khi dựng thiệp chính để thử nhập, 
 
 Mở [Studio riêng](dist/studio/index.html) hoặc [Studio mẫu](dist/studio-demo/index.html) trên máy đã dựng. Nếu chưa có tệp, dùng Node.js 22, chạy `npm ci` rồi `npm run studio:demo`. Lệnh `npm run studio` tạo Studio riêng từ private/card.json. Sau khi dựng, trình soạn thảo chạy trong trình duyệt khi mất mạng.
 
-1. Chỉnh thiệp hiện tại hoặc nhấn **Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
-2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Nếu có ghi âm, thêm bản chữ. Chỉnh phiếu quà và thứ tự chương ở hai mục còn lại.
-3. Chọn chương, khung điện thoại hoặc máy tính trên thanh xem trước. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
-4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio, giữ các bản nháp đã lưu và không ghi đè private/card.json.
-5. Chọn **Xuất HTML** để kiểm tra người nhận, số chương, ảnh, phiếu quà, lời thoại, lời nhắn ẩn và tên miền liên kết. Studio kiểm tra định dạng đường dẫn tại máy, không truy cập trang đích. Nếu ảnh trong bản gửi không đọc được, hãy quay lại thay ảnh. Khi kiểm tra xong, chọn **Tải HTML** và chỉ gửi tệp HTML này. Studio riêng và JSON vẫn chứa dữ liệu riêng.
+1. Chỉnh thiệp hiện tại hoặc chọn **… → Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
+2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Thêm lời nhắn thoại và bản chữ ở **Âm thanh**. Chỉnh phiếu quà ở **Quà** và thứ tự chương ở **Chương**.
+3. Chọn chương trên thanh **Hành trình**, chuyển giữa khung điện thoại và máy tính hoặc chọn **Xem thử** để mở rộng. Nhấn Esc để thu nhỏ. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
+4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **… → Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio, giữ các bản nháp đã lưu và không ghi đè private/card.json.
+5. Chọn **Hoàn tất** để kiểm tra người nhận, số chương, ảnh, phiếu quà, lời thoại, lời nhắn ẩn và tên miền liên kết. Studio kiểm tra định dạng đường dẫn tại máy, không truy cập trang đích. Nếu ảnh trong bản gửi không đọc được, hãy quay lại thay ảnh. Khi kiểm tra xong, chọn **Tải HTML** và chỉ gửi tệp HTML này. Studio riêng và JSON vẫn chứa dữ liệu riêng.
 
 **Giảm dung lượng ảnh JPEG lớn** được bật mặc định khi xuất trong Studio. Ảnh JPEG riêng có cạnh dài trên 1.920 px hoặc khoảng 525 KB trở lên được thử mã hóa lại ở chất lượng 86%, giới hạn cạnh dài 1.920 px. Studio chỉ dùng kết quả nhỏ hơn bản gốc. PNG, WebP, ảnh phong cảnh dùng chung, JSON và bản nháp giữ nguyên. Bỏ chọn để xuất ảnh gốc như khi dựng bằng Node. Bản xem trước trong Studio dùng ảnh gốc. Hộp kiểm tra hiển thị dung lượng HTML cuối cùng và cảnh báo khi vượt 15 MB. Đây là ngưỡng gợi ý, không giới hạn tải xuống.
 

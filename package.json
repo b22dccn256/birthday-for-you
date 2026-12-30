@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0-alpha.1",
+  "version": "2.7.0-beta.1",
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
     "@fontsource/cormorant-garamond": "6.0.1",
@@ -13,6 +13,7 @@
     "studio:demo": "node studio/build.cjs --demo",
     "studio:serve": "npm run studio:demo && node studio/serve.cjs",
     "test:dashboard": "node tests/studio/dashboard.cjs",
+    "test:editor": "node tests/studio/beta.cjs",
     "test:studio": "node tests/studio.cjs",
     "release:local": "npm run build && npm run build:demo && node tests/isolation.cjs && npm run test:all && npm run test:demo",
     "build:demo": "node build.cjs --demo",
@@ -49,7 +50,7 @@
     "template:check-all": "node tools/templates/cli.cjs check-all",
     "test:templates": "node tests/templates/registry.cjs && node tests/templates/switching.cjs",
     "check:26": "npm run template:check-all && npm run studio:demo && node tests/templates/switching.cjs && npm run check:demo",
-    "check:27": "npm run check:26 && npm run test:dashboard"
+    "check:27": "npm run check:26 && npm run test:dashboard && npm run test:editor"
   },
   "private": true,
   "name": "birthday-for-you",

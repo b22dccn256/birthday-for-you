@@ -26,6 +26,10 @@ function redirect(from, to) {
 }
 
 async function home(pages, out) {
+  out(
+    "covers/birthday.webp",
+    fs.readFileSync(path.join(__dirname, "birthday.webp")),
+  );
   const covers = new Map();
   const items = [];
   const stamps = {
@@ -56,7 +60,7 @@ async function home(pages, out) {
           </span>
         </div>
         <h3>${title}</h3>
-        <span class="path">/${href}</span>
+        <span class="path">Xem thiệp <i data-lucide="arrow-up-right"></i></span>
       </a>
       <button class="copy" type="button" aria-label="Sao chép liên kết mẫu ${title}" title="Sao chép liên kết">
         <i data-lucide="copy"></i>
@@ -70,15 +74,28 @@ async function home(pages, out) {
     minify: true,
     legalComments: "inline",
   }).outputFiles[0].text;
+  const licenses = ["be-vietnam-pro", "cormorant-garamond"].map((family) =>
+    fs.readFileSync(
+      path.join(
+        path.dirname(require.resolve("@fontsource/" + family + "/400.css")),
+        "LICENSE",
+      ),
+      "utf8",
+    ),
+  );
   const css =
+    "/*\n" +
+    licenses.join("\n") +
+    "\n*/\n" +
     face("@fontsource/be-vietnam-pro/400.css") +
     face("@fontsource/be-vietnam-pro/600.css") +
+    face("@fontsource/cormorant-garamond/700.css") +
     read("style.css");
   out(
     "index.html",
     read("index.html")
       .replace("/*STYLE*/", () => css)
-      .replace("<!--ART-->", () => read("../../studio/styles/invitation.svg"))
+      .replaceAll("SITE_HOME", base)
       .replace("<!--TEMPLATES-->", () => items.join("\n"))
       .replace("/*SCRIPT*/", () => js.replace(/<\/script/gi, "<\\/script")),
   );

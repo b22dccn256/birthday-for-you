@@ -3,23 +3,92 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Birthday For You · Thiệp sinh nhật</title>
-    <meta name="description" content="Mở thiệp bằng mã, xem thử các mẫu thiệp sinh nhật và tạo thiệp trong Birthday Studio.">
+    <title>Birthday For You · Tạo thiệp sinh nhật tương tác</title>
+    <meta name="description" content="Làm thiệp sinh nhật từ những tấm ảnh và lời chúc của bạn. Mở thiệp bằng mã, khám phá các mẫu và tạo thiệp trong Birthday Studio.">
+    <meta name="theme-color" content="#fff8f3">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='8' width='44' height='34' rx='6' fill='%23fa91a0'/%3E%3Cpath d='M3 11L24 29L45 11' fill='%23ffe2c9'/%3E%3Cpath fill='%23b91744' d='M24 36C3 22 18 13 24 21C30 13 45 22 24 36Z'/%3E%3C/svg%3E">
+    <link rel="canonical" href="SITE_HOME">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content="Birthday For You · Gói kỷ niệm vào thiệp sinh nhật">
+    <meta property="og:description" content="Tạo thiệp với album ảnh, lá thư và bánh sinh nhật để người ấy tự tay thổi nến.">
+    <meta property="og:url" content="SITE_HOME">
+    <meta property="og:image" content="SITE_HOMEcovers/birthday.webp">
+    <meta property="og:image:alt" content="Thiệp giấy nổi với bánh sinh nhật dâu tây và hộp quà">
     <style>/*STYLE*/</style>
   </head>
-  <body>
+  <body id="top">
     <header>
       <nav aria-label="Điều hướng chính">
-        <a class="logo" href="./"><span><i data-lucide="gift"></i></span>Birthday For You</a>
-        <a class="jump" href="#templates">Thư viện mẫu</a>
+        <a class="logo" href="#top">
+          <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="rotate(-10 24 24)">
+              <path d="M3 17 22 3Q24 2 26 3L45 17V39H3Z" fill="#b62b47"/>
+              <rect x="8" y="9" width="32" height="26" rx="3" fill="#ffe2c9"/>
+              <path d="M3 17 24 30 45 17V39Q45 43 41 43H7Q3 43 3 39Z" fill="#ec6374"/>
+              <path d="M4 42 21 27Q24 24 27 27L44 42Q43 43 40 43H8Z" fill="#fa91a0"/>
+              <path d="M24 32C8 22 20 15 24 21C29 15 40 22 24 32Z" fill="#b91744"/>
+            </g>
+          </svg>Birthday For You
+        </a>
+        <button id="menu" aria-label="Mở menu" aria-controls="links" aria-expanded="false">
+          <i data-lucide="menu"></i><i data-lucide="x"></i>
+        </button>
+        <div id="links">
+          <a href="#templates">Thư viện mẫu</a>
+          <a href="#guide">Cách tạo thiệp</a>
+          <a href="#cards">Tìm thiệp</a>
+        </div>
         <a class="studio" href="studio/">Mở Studio <i data-lucide="arrow-up-right"></i></a>
       </nav>
     </header>
     <main>
-      <section id="cards" aria-labelledby="heading">
+      <section class="hero" aria-labelledby="heading">
+        <div class="wrap">
+          <div class="copywriting">
+            <h1 id="heading">Gói kỷ niệm vào<br>thiệp sinh nhật</h1>
+            <svg class="flourish" aria-hidden="true" viewBox="0 0 310 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+              <path d="M3 30Q85 5 234 18Q250 19 260 15M281 35C244 10 272 0 281 15C293-3 315 13 281 35Z"/>
+            </svg>
+            <p>Chọn ảnh, viết lời chúc và gửi một tấm thiệp để người ấy tự tay thổi nến, mở quà và đọc lá thư của bạn.</p>
+            <div class="actions">
+              <a class="primary" href="studio/"><i data-lucide="pen-line"></i>Tạo thiệp ngay</a>
+              <a class="play" href="templates/sakura/"><i data-lucide="circle-play"></i>Xem thiệp mẫu</a>
+            </div>
+          </div>
+          <div class="art">
+            <img src="covers/birthday.webp" width="1402" height="1122" alt="Thiệp giấy nổi với bánh kem dâu, bóng bay hình trái tim và quà sinh nhật" fetchpriority="high">
+          </div>
+        </div>
+      </section>
+      <section id="templates" class="wrap" aria-labelledby="library">
+        <div class="row">
+          <h2 id="library">Thư viện mẫu</h2>
+          <label class="filter"><i data-lucide="search"></i>
+            <input type="search" id="query" aria-label="Tìm mẫu thiệp" placeholder="Tìm mẫu thiệp…">
+          </label>
+        </div>
+        <div class="gallery"><!--TEMPLATES--></div>
+        <p id="empty" hidden role="status">Không tìm thấy mẫu phù hợp. <button>Xóa tìm kiếm</button></p>
+      </section>
+      <section class="wrap" id="guide" aria-labelledby="steps">
+        <h2 id="steps">Cách tạo thiệp</h2>
+        <ol>
+          <li><i data-lucide="panels-top-left"></i><h3>Chọn mẫu yêu thích</h3>
+            <p>Vào <a href="studio/">Birthday Studio</a>, chọn <b>Tạo nhanh</b> rồi mở mẫu bạn thích.</p></li>
+          <li><i data-lucide="images"></i><h3>Thêm kỷ niệm</h3>
+            <p>Điền tên người nhận, chọn ảnh từ máy và viết vài dòng chỉ hai bạn mới hiểu.</p></li>
+          <li><i data-lucide="send"></i><h3>Gửi thiệp cho người ấy</h3>
+            <p>Xem thử, tải tệp HTML rồi gửi cho người nhận để mở bằng trình duyệt.</p></li>
+        </ol>
+      </section>
+      <section class="wrap" id="cards" aria-labelledby="find">
+        <div class="intro">
+          <i data-lucide="mail-open"></i>
+          <div><h2 id="find">Tìm thiệp của bạn</h2>
+          <p>Nhập mã hoặc dán liên kết thiệp bạn đã nhận.</p></div>
+        </div>
         <div class="lookup">
-          <h1 id="heading">Tìm thiệp của bạn</h1>
-          <p>Nhập mã hoặc dán liên kết thiệp sinh nhật bạn đã nhận.</p>
           <form role="search" aria-label="Tìm thiệp">
             <label><i data-lucide="link-2"></i>
               <input id="code" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
@@ -34,20 +103,15 @@
             <a id="open">Mở thiệp <i data-lucide="arrow-right"></i></a>
           </div>
         </div>
-        <!--ART-->
-      </section>
-      <section id="templates" aria-labelledby="library">
-        <div class="row">
-          <h2 id="library">Thư viện mẫu</h2>
-          <label class="filter"><i data-lucide="search"></i>
-            <input type="search" id="query" aria-label="Tìm mẫu thiệp" placeholder="Tìm mẫu thiệp…">
-          </label>
-        </div>
-        <div class="gallery"><!--TEMPLATES--></div>
-        <p id="empty" hidden role="status">Không tìm thấy mẫu phù hợp. <button>Xóa tìm kiếm</button></p>
       </section>
       <noscript>Bật JavaScript để tìm thiệp và sao chép liên kết.</noscript>
     </main>
+    <footer class="wrap">
+      <a class="logo" href="#top">Birthday For You</a>
+      <a href="#cards">Tìm thiệp</a>
+      <a href="studio/">Studio</a>
+      <a href="https://birthday-for-you-vn.kh-ng-gian-l-6841.chatgpt.site/" rel="noopener">Dịch vụ làm thiệp <i data-lucide="arrow-up-right"></i></a>
+    </footer>
     <div id="notice" role="status"></div>
     <dialog aria-labelledby="manual">
       <h2 id="manual">Sao chép liên kết</h2>

@@ -55,6 +55,8 @@ textarea:focus {
   overflow: auto;
 }
 .wordmark {
+  text-decoration: none;
+  color: inherit;
   font-weight: 600;
   font-size: 18px;
   letter-spacing: -0.7px;

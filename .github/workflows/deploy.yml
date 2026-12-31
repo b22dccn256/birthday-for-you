@@ -43,27 +43,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build:demo
-      - run: npm run build:sakura
       - run: npm run studio:demo
       - run: npm run template:build
-      - name: Assemble Pages artifact
-        run: |
-          mkdir -p _site
-          cp dist/demo/index.html _site/index.html
-          cp -r dist/demo _site/demo
-          cp -r dist/sakura _site/sakura
-          cp -r dist/studio-demo _site/studio
-          cp -r dist/studio-demo _site/studio-demo
-          cp -r dist/templates _site/templates
       - uses: actions/download-artifact@v4
         with:
           name: tran
-          path: _site/tran
+          path: dist/tran
+      - run: npm run pages:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist/pages
 
   deploy:
     environment:

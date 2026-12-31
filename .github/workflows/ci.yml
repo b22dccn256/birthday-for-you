@@ -25,6 +25,7 @@ jobs:
       - run: npm run build:sakura
       - run: npm run test:demo
       - run: npm run studio:demo
+      - run: npm run test:pages
       - run: npm run test:dashboard
       - run: npm run test:editor
       - run: npm run test:mobile

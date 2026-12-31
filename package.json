@@ -9,6 +9,9 @@
     "three": "^0.180.0"
   },
   "scripts": {
+    "pages:build": "node tools/pages/build.cjs",
+    "pages:links": "node tools/pages/routes.cjs",
+    "test:pages": "node tests/pages.cjs",
     "studio": "node studio/build.cjs",
     "studio:demo": "node studio/build.cjs --demo",
     "studio:serve": "npm run studio:demo && node studio/serve.cjs",

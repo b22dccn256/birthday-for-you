@@ -2,6 +2,25 @@
 
 **Birthday For You · 2.7.0 · Birthday Studio**
 
+## Đường dẫn trên GitHub Pages
+
+Các đường dẫn dưới đây tính từ [trang chủ Birthday For You](https://b22dccn256.github.io/birthday-for-you/). Giữ dấu `/` cuối đường dẫn. Dùng chữ thường, số và dấu gạch nối cho mã thiệp, ví dụ `sinh-nhat-2027`.
+
+| Mục đích | Đường dẫn | Cách dùng |
+| --- | --- | --- |
+| Tra cứu | `/` | Nhập mã hoặc dán liên kết rồi chọn **Tìm thiệp**. |
+| Gửi cho người nhận | `/cards/<mã-thiệp>/` | Chọn **Mở thiệp** hoặc sao chép liên kết trong kết quả. |
+| Xem mẫu | `/templates/<id>/` | [Hồ băng](https://b22dccn256.github.io/birthday-for-you/templates/winter/), [Nắng ấm](https://b22dccn256.github.io/birthday-for-you/templates/amber/), [Sakura Memories](https://b22dccn256.github.io/birthday-for-you/templates/sakura/), [A Thousand Stars](https://b22dccn256.github.io/birthday-for-you/templates/stars/). |
+| Quản lý dự án | `/studio/` | [Mở Studio](https://b22dccn256.github.io/birthday-for-you/studio/) hoặc [vào trình chỉnh sửa](https://b22dccn256.github.io/birthday-for-you/studio/#editor). |
+
+**Thiệp đã xuất bản là công khai.** Trang chủ không liệt kê người nhận. Ai biết hoặc đoán được mã đều có thể mở thiệp. Bản nháp trong Studio chỉ nằm trên trình duyệt. Tạo hoặc sửa bản nháp không tự xuất bản.
+
+**Quản lý liên kết** — Chạy `npm run pages:links` để xem địa chỉ chuẩn và đường dẫn cũ. Khai báo mã thiệp và bí danh trong [routes.cjs](tools/pages/routes.cjs). Mẫu mới lấy từ danh mục, ưu tiên phiên bản cao nhất đang hoạt động. Các link đã gửi vẫn mở được, gồm `/demo/`, `/sakura/` và các URL có phiên bản. [Studio cũ](https://b22dccn256.github.io/birthday-for-you/studio-demo/) vẫn mở riêng để truy cập bản nháp đã lưu ở địa chỉ đó.
+
+**Triển khai** — [Workflow Pages](.github/workflows/deploy.yml) chạy khi đẩy lên `main`. Với mỗi thiệp, cung cấp tệp HTML đã duyệt tại `dist/<mã-thiệp>/index.html` trước bước `pages:build`. Khi thay bản thiệp đang dùng, cập nhật cả ID tệp trong GitHub Release và SHA-256 của tệp trong workflow. Không xóa bản nháp Release đang được sử dụng. Chỉ thư mục `dist/pages/` được triển khai.
+
+**Kiểm tra** — Sau `npm ci`, chạy `npm run template:build`, `npm run studio:demo` rồi `npm run test:pages` với Chrome. Bài kiểm tra dùng thiệp giả lập. Để dựng đầy đủ tại máy, chuẩn bị các bản HTML cá nhân đã duyệt rồi chạy `npm run pages:build`.
+
 ## Mở trang quản lý từ terminal
 
 Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một cách truy cập và dùng lại cách đó cho những lần sau.
@@ -30,7 +49,7 @@ Chạy `npm ci`, `npm run template:build` và `npm run studio:demo`. Mở `dist/
 
 Chọn một mẫu khác để xem thử. Chọn **Hủy** để giữ thiệp hiện tại hoặc **Áp dụng** để đổi mẫu. Dùng **Hoàn tác đổi mẫu** ngay sau khi áp dụng nếu muốn quay lại. **Tạo thiệp mẫu** bắt đầu một dự án mới. Dùng **Lưu JSON** trước khi đổi tên hoặc di chuyển Studio.
 
-[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Thêm mẫu](#thêm-mẫu) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
+[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/templates/amber/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Thêm mẫu](#thêm-mẫu) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
 
@@ -126,7 +145,7 @@ Dùng Node.js 22 và chạy `npm ci` khi thiết lập máy mới. Sau khi cài 
 - Giữ `schemaVersion` bằng 1. Đặt `id`, tên người nhận `recipient`, chữ ký `sender` (có thể để trống) và ngày `date` dạng YYYY-MM-DD. Mỗi phần tử trong `letter` là một đoạn văn, có thể chèn `{recipient}`. Mỗi phần tử trong `gifts` là cặp tiêu đề và nội dung. `links` tùy chọn chứa các cặp nhãn và URL HTTPS.
 - Mỗi mục `memories` có ID duy nhất, `file` dạng photos/ten-anh.jpg (cũng nhận png và webp), mô tả `alt` và tùy chọn `caption`, `date`, `focus` (vị trí dọc 0–100%). Bốn ảnh nền dùng chung có đường dẫn như bản mẫu. Cần ít nhất một ảnh và một quà.
 - `theme` nhận ID có trong danh mục, chẳng hạn winter, amber, sakura hoặc stars. Mảng `chapters` bắt đầu bằng intro, kết thúc bằng end, có letter và có thể thêm album, party, present theo thứ tự mong muốn. Khi dựng lại bằng mã mới, bỏ album sẽ loại ảnh và mô tả album khỏi HTML, dùng ảnh nền của mẫu cho quả cầu và PNG. Bỏ present sẽ loại phiếu quà. Lời nhắn quả cầu, liên kết và lời thoại vẫn được gửi nếu có. Đặt `surprise` thành chuỗi rỗng để tắt lời nhắn.
-- Chỉ chia sẻ tệp xuất đã kiểm tra. GitHub Pages chỉ phục vụ index.html mẫu từ nhánh gh-pages. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
+- Chỉ chia sẻ tệp xuất đã kiểm tra. Kho mã nguồn công khai còn có ảnh trong assets/photos và các phiên bản trước trong lịch sử Git. Không sao chép hoặc tái sử dụng dữ liệu cá nhân.
 
 ## Đồ họa và mẫu thiệp 2.5
 

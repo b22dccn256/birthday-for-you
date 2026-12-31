@@ -7,6 +7,10 @@ test-results/
 
 /private/
 /dist/
+.env
+.env.*
+!.env.example
+/payment-data/
 
 # Seller-only fulfillment tool. Keep it out of the public Pages repository.
 /shop/merchant.html

@@ -37,6 +37,20 @@ async function run() {
   const site = dist + "/pages/";
   const read = (route) => fs.readFileSync(site + route + "index.html", "utf8");
   assert(!fs.existsSync(site + "unpublished.html"));
+  assert(!fs.existsSync(site + "shop") && !fs.existsSync(site + "order.js"));
+  const sitemap = fs.readFileSync(site + "sitemap.xml", "utf8");
+  assert(!sitemap.includes("/cards/") && !sitemap.includes("/studio/"));
+  for (const [path, page] of pages) {
+    if (page.type !== "product") continue;
+    assert(sitemap.includes(base + path));
+    assert(
+      read(path).includes(
+        'property="og:image" content="' + base + "covers/" + page.theme.id,
+      ),
+    );
+    assert(read(path).includes('"price":0'));
+    assert(!read(path).includes("custom-order"));
+  }
   assert(!read("").includes("cards/tran"));
   assert.equal(read("cards/tran/"), "card-fixture");
   assert(read("studio/").includes('class="wordmark" href="../"'));
@@ -60,6 +74,8 @@ async function run() {
         return handler.abort();
       }
       const route = url.pathname.slice(new URL(base).pathname.length);
+      if (["site.css", "site.js"].includes(route))
+        return handler.fulfill({ path: site + route });
       if (
         route.startsWith("covers/") &&
         /^covers\/[a-z0-9-]+\.webp$/.test(route)
@@ -92,7 +108,11 @@ async function run() {
       return violations.map(({ id, nodes }) => [id, nodes[0].failureSummary]);
     });
     assert.deepEqual(issues, []);
-    assert.equal(await p.getAttribute(".actions .primary", "href"), "studio/");
+    assert.equal(
+      await p.getAttribute(".actions .primary", "href"),
+      "#templates",
+    );
+    assert.equal(await p.getAttribute(".tools .studio", "href"), "studio/");
     assert(pages.has(await p.getAttribute(".actions .play", "href")));
     assert.equal(await p.getAttribute('link[rel="canonical"]', "href"), base);
     await p.setViewportSize({ width: 390, height: 844 });
@@ -141,11 +161,10 @@ async function run() {
         ),
       );
     }
-    assert(
-      await p.evaluate(() =>
-        [...document.images].every((img) => img.naturalWidth > 0),
-      ),
-    );
+    await p.click("#search-link");
+    await p.evaluate(async () => {
+      await Promise.all([...document.images].map((img) => img.decode()));
+    });
     await p.fill("#query", "nang am");
     assert.equal(await p.locator("article:visible").count(), 1);
     await p.click("article:visible .copy");

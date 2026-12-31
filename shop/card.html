@@ -75,18 +75,22 @@ $("wish").onclick=()=>{
     $("front").hidden=true;
     $("front").style.display="none";
     $("letter").hidden=false;
+    /*ALBUM_START*/
     for(const src of card.photos){
       const img=document.createElement("img");
       img.alt="Ảnh kỷ niệm "+($("memories").childElementCount+1);
       img.src=src;
       $("memories").append(img);
     }
+    /*ALBUM_END*/
+    /*VOICE_START*/
     if(card.voice){
       const audio=document.createElement("audio");
       audio.setAttribute("aria-label","Lời nhắn thoại");
       audio.controls=true;audio.src=card.voice;
       $("memories").prepend(audio);
     }
+    /*VOICE_END*/
     document.querySelector("h2").focus();
     scrollTo(0,0);
   },350);

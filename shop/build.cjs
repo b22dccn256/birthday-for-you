@@ -22,6 +22,42 @@ function check(config) {
   return problems;
 }
 
+function cardForPlan(plan) {
+  let html = read("card.html").replace("/*FONT*/", () => cardFonts());
+  if (!plan?.voice)
+    html = html.replace(/\/\*VOICE_START\*\/[\s\S]*?\/\*VOICE_END\*\//, "");
+  if (!plan?.photos)
+    html = html.replace(/\/\*ALBUM_START\*\/[\s\S]*?\/\*ALBUM_END\*\//, "");
+  else
+    html = html.replace(
+      "of card.photos)",
+      "of card.photos.slice(0," + plan.photos + "))",
+    );
+  if (!plan)
+    html = html.replace(
+      "<main>",
+      '<main><small style="position:fixed;right:20px;bottom:18px;z-index:3;background:var(--paper);padding:4px 8px">Bản xem thử</small>',
+    );
+  return html;
+}
+function storefrontScript(config) {
+  const problems = check(config);
+  if (problems.length) throw Error(problems.join(" · "));
+  const card = cardForPlan();
+  return {
+    dialog: read("review.html"),
+    script: scriptFor("order", { ...config, live: true }, card),
+  };
+}
+function scriptFor(name, data, card) {
+  return [
+    "const catalog = " + js(data) + ";",
+    "const cardShell = " + js(card) + ";",
+    read("shared.js"),
+    name === "store" ? read("order.js") : "",
+    read(name + ".js"),
+  ].join("\n");
+}
 function build(config, root, release = false) {
   const problems = check(config);
   if (release && problems.length) throw Error(problems.join(" · "));
@@ -31,38 +67,14 @@ function build(config, root, release = false) {
     live: release,
     contact: release ? config.contact : {},
   };
-  const license = ["be-vietnam-pro", "cormorant-garamond"]
-    .map((name) =>
-      fs.readFileSync(
-        path.join(
-          path.dirname(require.resolve("@fontsource/" + name + "/400.css")),
-          "LICENSE",
-        ),
-        "utf8",
-      ),
-    )
-    .join("\n");
-  const fonts =
-    "/*\n" +
-    license +
-    "\n*/\n" +
-    face("@fontsource/be-vietnam-pro/400.css") +
-    face("@fontsource/be-vietnam-pro/600.css") +
-    face("@fontsource/cormorant-garamond/500-italic.css");
+  const fonts = cardFonts();
   const card = read("card.html").replace("/*FONT*/", () => fonts);
   const withMerchant = fs.existsSync(path.join(__dirname, "merchant.html"));
   for (const name of withMerchant ? ["store", "merchant"] : ["store"]) {
     const folder = path.join(root, name === "store" ? "shop" : "merchant");
-    const script =
-      "const catalog = " +
-      js(data) +
-      ";\nconst cardShell = " +
-      js(card) +
-      ";\n" +
-      read("shared.js") +
-      "\n" +
-      read(name + ".js");
+    const script = scriptFor(name, data, card);
     const html = read(name + ".html")
+      .replace("<!--REVIEW-->", () => read("review.html"))
       .replace("/*CSS*/", () => fonts + read("style.css"))
       .replace("/*JS*/", () => script.replace(/<\/script/gi, "<\\/script"));
     fs.mkdirSync(folder, { recursive: true });
@@ -75,6 +87,27 @@ function build(config, root, release = false) {
   if (withMerchant)
     console.log("Công cụ nội bộ", path.join(root, "merchant/index.html"));
   if (problems.length) console.log(problems.join(" · "));
+}
+function cardFonts() {
+  const license = ["be-vietnam-pro", "cormorant-garamond"]
+    .map((name) =>
+      fs.readFileSync(
+        path.join(
+          path.dirname(require.resolve("@fontsource/" + name + "/400.css")),
+          "LICENSE",
+        ),
+        "utf8",
+      ),
+    )
+    .join("\n");
+  return (
+    "/*\n" +
+    license +
+    "\n*/\n" +
+    face("@fontsource/be-vietnam-pro/400.css") +
+    face("@fontsource/be-vietnam-pro/600.css") +
+    face("@fontsource/cormorant-garamond/500-italic.css")
+  );
 }
 if (require.main === module) {
   try {
@@ -95,4 +128,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { check, build };
+module.exports = { check, build, storefrontScript, cardForPlan };

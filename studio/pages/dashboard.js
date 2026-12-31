@@ -587,8 +587,16 @@ export function mountDashboard({
         " · Dữ liệu lưu trên máy này.",
     );
   };
-  return () => {
+  return (template) => {
     $("#workspace").hidden = false;
+    const selected =
+      template &&
+      catalog.find((t) => t.access === "free" && key(t) === template);
+    if (selected) {
+      const ready = go("gallery", true);
+      createCard(selected);
+      return ready;
+    }
     return go("home");
   };
 }

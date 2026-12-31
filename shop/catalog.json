@@ -6,9 +6,9 @@
     "email": "duyhacsd@gmail.com"
   },
   "packages": [
-    { "id": "THU", "name": "Lá thư", "price": 39000, "photos": 0, "voice": false },
-    { "id": "ANH", "name": "Kỷ niệm", "price": 79000, "photos": 6, "voice": false },
-    { "id": "GIONG", "name": "Lời thương", "price": 129000, "photos": 12, "voice": true }
+    { "id": "THU", "name": "Lá thư", "price": 39000, "selfPrice": 29000, "photos": 0, "voice": false },
+    { "id": "ANH", "name": "Kỷ niệm", "price": 79000, "selfPrice": 49000, "photos": 6, "voice": false },
+    { "id": "GIONG", "name": "Lời thương", "price": 129000, "selfPrice": 79000, "photos": 12, "voice": true }
   ],
   "colors": [
     { "id": "berry", "name": "Dâu hồng", "ink": "#902746", "accent": "#d83a59", "soft": "#ffb4bf", "paper": "#fff2eb" },

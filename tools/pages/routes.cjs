@@ -8,8 +8,19 @@ const base = `https://${owner.toLowerCase()}.github.io/${repo}/`;
 // Only these finished HTML exports may be published. Never scan dist/ for cards.
 const cards = [{ slug: "tran", aliases: ["tran/"] }];
 const legacyTemplates = { "demo/": "amber", "sakura/": "sakura" };
+const slugs = new Map([
+  ["sakura", "sakura-memories"],
+  ["stars", "a-thousand-stars"],
+  ["amber", "nang-am"],
+  ["winter", "ho-bang"],
+]);
 
-function routes(catalog = themes, published = cards) {
+function routes(
+  catalog = themes,
+  published = cards,
+  storefront = false,
+  payments = false,
+) {
   const pages = new Map();
   function add(path, page) {
     if (pages.has(path)) throw Error("Trùng đường dẫn /" + path);
@@ -18,8 +29,18 @@ function routes(catalog = themes, published = cards) {
     pages.set(path, page);
   }
   add("", { type: "home" });
+  add("collections/", { type: "collections" });
+  if (storefront) {
+    add("shop/", { type: "shop" });
+    add("custom-order/", { type: "order" });
+    if (payments) {
+      add("checkout/", { type: "checkout" });
+      add("payment/", { type: "payment" });
+      add("my-templates/", { type: "owned" });
+    }
+  }
   add("cards/", { to: "#cards" });
-  for (const { slug, aliases } of published) {
+  for (const { slug, aliases } of storefront ? [] : published) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
       throw Error("Mã thiệp không hợp lệ");
     const path = "cards/" + slug + "/";
@@ -42,6 +63,11 @@ function routes(catalog = themes, published = cards) {
     const source = version + "index.html";
     if (current.get(theme.id) === theme) {
       add(path, { type: "template", source, theme });
+      add("products/" + (slugs.get(theme.id) || theme.id) + "/", {
+        type: "product",
+        theme,
+        demo: path,
+      });
       add(version, { to: path });
     } else add(version, { type: "version", source });
   }

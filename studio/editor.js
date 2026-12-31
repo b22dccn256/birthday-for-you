@@ -1310,5 +1310,5 @@ if (location.hash === "#editor" || document.body.dataset.start === "editor")
   load(seed.card, seed.assets);
 else {
   frame.remove();
-  dashboard();
+  dashboard(new URLSearchParams(location.search).get("template"));
 }

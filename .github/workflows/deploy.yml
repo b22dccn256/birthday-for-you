@@ -50,6 +50,8 @@ jobs:
           name: tran
           path: dist/tran
       - run: npm run pages:build
+        env:
+          STOREFRONT_URL: ${{ vars.STOREFRONT_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

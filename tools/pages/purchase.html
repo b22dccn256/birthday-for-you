@@ -1,0 +1,69 @@
+<div class="wrap purchase" data-page="{{type}}">
+  <div class="crumbs"><a href="../">Trang chủ</a> / <a href="../shop/">Cửa hàng</a> / {{title}}</div>
+  <div id="test-mode" hidden></div>
+  <section id="confirmation" hidden>
+    <i data-lucide="gift"></i>
+    <h1>Xác nhận thanh toán</h1>
+    <p id="invoice"></p>
+    <p id="progress" role="status">Đang kiểm tra giao dịch với SePay…</p>
+    <div class="actions">
+      <button id="retry" class="primary" hidden>Kiểm tra lại</button>
+      <a class="play" href="../my-templates/">Mẫu của tôi</a>
+      <a href="../shop/">Về cửa hàng</a>
+    </div>
+  </section>
+  <div id="pending" hidden></div>
+  <section id="empty-account" hidden>
+    <h1>Mẫu của tôi</h1>
+    <p>Trình duyệt này chưa có mẫu được mở khóa. Nếu bạn đã mua, hãy nhập mã khôi phục bên dưới.</p>
+    <a class="primary" href="../shop/">Xem các gói thiệp</a>
+  </section>
+  <section id="editor-area" class="order-grid" hidden>
+    <div class="order-head">
+      <div class="kicker"><i data-lucide="sparkles"></i><span id="kind"></span></div>
+      <h1>{{title}}</h1>
+      <div id="receipt" hidden><span id="receipt-number"></span> <a id="save-access" class="service-link" href="#backup-help">Lưu mã khôi phục</a></div>
+      <p id="explain"></p>
+      <a class="back-order" href="#personalize">Chỉnh nội dung <i data-lucide="pen-line"></i></a>
+    </div>
+    <div class="sample">
+      <div class="sample-frame">
+        <iframe sandbox="allow-scripts" title="Xem trước thiệp cá nhân hóa" id="sample"></iframe>
+      </div>
+      <p>Nhấn thổi nến để xem lá thư. Nội dung trống sẽ dùng ví dụ khi xem thử.</p>
+    </div>
+    <form id="personalize">
+      <label id="pick" class="wide">Gói tự làm<select id="tier"></select></label>
+      <p id="benefit" class="wide"></p>
+      <fieldset class="wide"><legend>Màu thiệp</legend><div id="swatches"></div></fieldset>
+      <label>Người nhận<input id="recipient" maxlength="80" placeholder="An"></label>
+      <label>Chữ ký<input id="signature" maxlength="80" placeholder="Thương, Hạ"></label>
+      <label class="wide">Lời chúc<textarea rows="3" id="words" maxlength="1600" placeholder="Chúc cậu tuổi mới thật nhiều niềm vui!"></textarea></label>
+      <label class="wide" id="photo-field" hidden><span id="photo-label"></span><input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+      <label class="wide" id="voice-field" hidden>Lời nhắn thoại (MP3 hoặc WAV)<input id="voice" type="file" accept="audio/mpeg,audio/wav,audio/x-wav"></label>
+      <div class="wide" id="balance"></div>
+      <div class="actions wide">
+        <button class="play" type="button" id="show-preview"><i data-lucide="eye"></i>Xem trước</button>
+        <button class="primary" id="purchase-action" disabled>Đang tải…</button>
+      </div>
+      <p class="wide" id="feedback" role="status"></p>
+      <p class="wide fine" id="terms"></p>
+      <a class="wide service-link" id="upgrade" href="../shop/#self" hidden>Xem gói nâng cấp</a>
+    </form>
+  </section>
+  <div id="error" role="alert"></div>
+  <section class="account-help" id="account-help" hidden>
+    <details id="backup-help">
+      <summary>Lưu mã khôi phục để dùng trên máy khác</summary>
+      <p>Mã chỉ dùng một lần và chuyển quyền sang trình duyệt mới. Giữ riêng mã này. Tạo mã mới sẽ vô hiệu hóa mã cũ.</p>
+      <button class="play" id="backup">Tạo mã khôi phục</button>
+      <input readonly hidden id="recovery-key" aria-label="Mã khôi phục mới">
+    </details>
+    <details id="restore-help">
+      <summary>Đã mua trên máy khác? Khôi phục quyền sử dụng</summary>
+      <p>Dùng mã khôi phục đã lưu. Mã đơn BFY chỉ dùng để đối chiếu khi cần hỗ trợ.</p>
+      <form id="restore"><input name="code" required autocomplete="off" aria-label="Mã khôi phục" placeholder="Nhập mã khôi phục"><button class="primary">Khôi phục</button></form>
+    </details>
+    <p id="help-status" role="status"></p>
+  </section>
+</div>

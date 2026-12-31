@@ -1,0 +1,38 @@
+<div class="wrap">
+  <div class="crumbs"><a href="../">Trang chủ</a> / <a href="../shop/">Cửa hàng</a> / Đặt thiệp</div>
+  <section class="order-grid">
+    <div class="order-head">
+      <h1>Đặt thiệp theo yêu cầu</h1>
+      <a class="back-order" href="#request"><span id="current-plan"></span> <i data-lucide="pen-line"></i></a>
+      <p>Chọn gói và màu, rồi thử viết lời chúc. Bạn có thể để trống phần nội dung và gửi sau.</p>
+    </div>
+    <div class="sample">
+      <div class="sample-frame">
+        <span id="sample-wait">Đang mở thiệp…</span>
+        <iframe sandbox="allow-scripts" title="Xem trước thiệp bánh và thư" id="sample"></iframe>
+      </div>
+      <p>Thử thổi nến để mở lá thư. Phần để trống sẽ hiện nội dung mẫu khi xem trước.</p>
+      <a class="back-order" href="#request">Chỉnh nội dung đơn <i data-lucide="pen-line"></i></a>
+    </div>
+      <form id="request">
+        <label>Gói thiệp<select id="plan"></select></label>
+        <label>Ngày muốn nhận<input type="date" id="deadline" required></label>
+        <div id="includes" class="wide"></div>
+        <fieldset class="wide"><legend>Màu thiệp</legend>
+          <select hidden id="color" aria-label="Màu thiệp"></select>
+          <div id="swatches"></div>
+        </fieldset>
+        <label>Người nhận<input id="recipient" placeholder="An" maxlength="80"></label>
+        <label>Chữ ký<input id="signature" placeholder="Thương, Hạ" maxlength="80"></label>
+        <label class="wide">Lời chúc<textarea id="words" rows="3" maxlength="600" placeholder="Viết vài dòng gửi người ấy…"></textarea></label>
+        <label class="wide">Ghi chú cho người làm thiệp<textarea id="note" rows="2" maxlength="400" placeholder="Ví dụ, mình cần nhận thiệp trước 9 giờ sáng."></textarea></label>
+        <div class="wide" id="summary" role="status"></div>
+        <div class="actions wide">
+          <button class="play" id="preview-order" type="button"><i data-lucide="eye"></i>Xem thiệp</button>
+          <button class="primary">Xem lại đơn <i data-lucide="arrow-right"></i></button>
+        </div>
+        <small class="wide">Bạn sẽ tự gửi nội dung qua Zalo, Messenger hoặc email sau khi xem lại. Chỉ gửi ảnh hoặc ghi âm nếu gói đã chọn có hỗ trợ và hai bên đã xác nhận lịch giao. Dịch vụ làm hộ chưa thu tiền trên website.</small>
+      </form>
+  </section>
+</div>
+{{review}}

@@ -26,6 +26,9 @@ jobs:
       - run: npm run test:demo
       - run: npm run studio:demo
       - run: npm run test:pages
+      - run: npm run test:storefront
+      - run: npm run test:payments
+      - run: npm run test:shop
       - run: npm run test:dashboard
       - run: npm run test:editor
       - run: npm run test:mobile

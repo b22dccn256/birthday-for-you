@@ -96,6 +96,23 @@ async function run() {
     assert(pages.has(await p.getAttribute(".actions .play", "href")));
     assert.equal(await p.getAttribute('link[rel="canonical"]', "href"), base);
     await p.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await p.locator("footer .contact a[href]").count(), 3);
+    assert.equal(
+      await p.getAttribute('footer a[href*="#editor"]', "href"),
+      "studio/#editor",
+    );
+    for (const href of await p
+      .locator('footer a[href^="#"]')
+      .evaluateAll((links) => links.map((a) => a.hash))) {
+      assert.equal(await p.locator(href).count(), 1);
+    }
+    await p.click("#privacy");
+    assert(await p.isVisible("#sharing[open]"));
+    await p.keyboard.press("Escape");
+    assert(await p.evaluate(() => document.activeElement.id === "privacy"));
+    await p.click("footer .back-top");
+    await p.waitForURL(base + "#top");
+    assert.equal(await p.evaluate(() => window.scrollY), 0);
     await p.click("#menu");
     assert.equal(await p.getAttribute("#menu", "aria-expanded"), "true");
     await p.keyboard.press("Escape");

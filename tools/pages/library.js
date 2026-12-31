@@ -1,4 +1,8 @@
 import {
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  ArrowUp,
   createIcons,
   Gift,
   PenLine,
@@ -21,6 +25,10 @@ import {
 } from "lucide";
 createIcons({
   icons: {
+    Mail,
+    MessageCircle,
+    MessagesSquare,
+    ArrowUp,
     Gift,
     PenLine,
     MailOpen,
@@ -43,6 +51,8 @@ createIcons({
 });
 
 const $ = (s) => document.querySelector(s);
+$("#year").textContent = new Date().getFullYear();
+$("#privacy").onclick = () => $("#sharing").showModal();
 const root = new URL("./", location.href);
 const code = $("#code");
 const message = $("#message");
@@ -147,9 +157,9 @@ for (const button of document.querySelectorAll(".copy")) {
       $("#notice").textContent = "Đã sao chép liên kết";
       timer = setTimeout(() => ($("#notice").textContent = ""), 2200);
     } catch {
-      const input = $("dialog input");
+      const input = $("#clipboard input");
       input.value = href;
-      $("dialog").showModal();
+      $("#clipboard").showModal();
       input.select();
     }
   };

@@ -92,6 +92,25 @@ async function run() {
       return violations.map(({ id, nodes }) => [id, nodes[0].failureSummary]);
     });
     assert.deepEqual(issues, []);
+    assert.equal(await p.getAttribute(".actions .primary", "href"), "studio/");
+    assert(pages.has(await p.getAttribute(".actions .play", "href")));
+    assert.equal(await p.getAttribute('link[rel="canonical"]', "href"), base);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.click("#menu");
+    assert.equal(await p.getAttribute("#menu", "aria-expanded"), "true");
+    await p.keyboard.press("Escape");
+    assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
+    for (const section of ["templates", "guide", "cards"]) {
+      await p.click("#menu");
+      await p.click('#links a[href="#' + section + '"]');
+      await p.waitForURL(base + "#" + section);
+      assert(!(await p.isVisible("#links")));
+      assert(
+        await p
+          .locator("#" + section)
+          .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+      );
+    }
     await p.evaluate(() => {
       navigator.clipboard.writeText = async (text) => {
         window.copied = text;

@@ -1,6 +1,14 @@
 import {
   createIcons,
   Gift,
+  PenLine,
+  MailOpen,
+  CirclePlay,
+  Menu,
+  X,
+  Images,
+  PanelsTopLeft,
+  Send,
   Copy,
   Search,
   Link2,
@@ -14,6 +22,14 @@ import {
 createIcons({
   icons: {
     Gift,
+    PenLine,
+    MailOpen,
+    CirclePlay,
+    Menu,
+    X,
+    Images,
+    PanelsTopLeft,
+    Send,
     Copy,
     Search,
     Link2,
@@ -32,6 +48,26 @@ const code = $("#code");
 const message = $("#message");
 const result = $("#result");
 let pending;
+
+const menu = $("#menu");
+function toggleMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  menu.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+  $("#links").classList.toggle("expanded", open);
+}
+menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target)) toggleMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+for (const link of document.querySelectorAll('a[href="#cards"]')) {
+  link.onclick = () => code.focus({ preventScroll: true });
+}
 
 // Accept a slug, a current path or a legacy single-segment link.
 // Construct the request locally. Never fetch or navigate to an input URL.
@@ -124,9 +160,11 @@ const normalize = (s) =>
 const query = $("#query");
 query.oninput = () => {
   for (const item of document.querySelectorAll("article")) {
-    item.hidden = !normalize(item.textContent).includes(
-      normalize(query.value.trim()),
-    );
+    item.hidden = !normalize(
+      item.querySelector("h3").textContent +
+        " " +
+        item.querySelector("a").getAttribute("href"),
+    ).includes(normalize(query.value.trim()));
   }
   $("#empty").hidden = !!$("article:not([hidden])");
 };

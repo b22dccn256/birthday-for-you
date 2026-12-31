@@ -8,6 +8,10 @@ test-results/
 /private/
 /dist/
 
+# Seller-only fulfillment tool. Keep it out of the public Pages repository.
+/shop/merchant.html
+/shop/merchant.js
+
 # Keep Markdown notes local. Only publish the root README.
 *.[mM][dD]
 !/README.md

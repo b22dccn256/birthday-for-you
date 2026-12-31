@@ -1,0 +1,18 @@
+{
+  "confirmed": true,
+  "contact": {
+    "zalo": "https://zalo.me/0911046801",
+    "messenger": "https://m.me/61590377565294",
+    "email": "duyhacsd@gmail.com"
+  },
+  "packages": [
+    { "id": "THU", "name": "Lá thư", "price": 39000, "photos": 0, "voice": false },
+    { "id": "ANH", "name": "Kỷ niệm", "price": 79000, "photos": 6, "voice": false },
+    { "id": "GIONG", "name": "Lời thương", "price": 129000, "photos": 12, "voice": true }
+  ],
+  "colors": [
+    { "id": "berry", "name": "Dâu hồng", "ink": "#902746", "accent": "#d83a59", "soft": "#ffb4bf", "paper": "#fff2eb" },
+    { "id": "iris", "name": "Tím iris", "ink": "#4a347a", "accent": "#7756ba", "soft": "#c9b8ff", "paper": "#f4efff" },
+    { "id": "sage", "name": "Xanh ngọc", "ink": "#205855", "accent": "#267d77", "soft": "#9adacf", "paper": "#e7f7f1" }
+  ]
+}

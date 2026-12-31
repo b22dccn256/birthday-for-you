@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Birthday For You · Đặt thiệp sinh nhật</title>
+  <style>/*CSS*/</style>
+</head>
+<body>
+<div id="trial" role="status">Bản thử · Chưa nhận đơn hoặc thanh toán</div>
+<header>
+  <a class="brand" href="#top"><span aria-hidden="true">♥</span> Birthday For You</a>
+  <a href="#packages">Bảng giá</a>
+  <a href="#faq">Cách nhận thiệp</a>
+  <a class="btn" href="#order">Đặt thiệp</a>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="intro">
+      <h1>Thổi nến,<br>mở lời thương.</h1>
+      <p>Gửi một chiếc bánh sinh nhật nhỏ qua màn hình. Sau khi thổi nến, người nhận sẽ thấy lá thư bạn viết, những tấm ảnh hay lời chúc bằng chính giọng bạn.</p>
+      <a class="btn" id="choose" href="#packages">Chọn gói thiệp</a>
+      <div id="swatches" role="group" aria-label="Đổi màu thiệp"></div>
+    </div>
+    <div class="stage">
+      <div class="paper"><iframe sandbox="allow-scripts" title="Thiệp mẫu tương tác" id="sample"></iframe></div>
+    </div>
+  </section>
+  <section id="packages">
+    <h2>Chọn gói thiệp</h2>
+    <p>Mỗi gói gồm một thiệp HTML cá nhân hóa, mở trong trình duyệt và xem lại ngoại tuyến.</p>
+    <div class="plans"></div>
+  </section>
+  <section id="order">
+    <div>
+      <h2>Soạn đơn thiệp</h2>
+      <p>Chọn gói và ngày mong muốn. Bạn có thể xem lại nội dung trước khi gửi.</p>
+      <div id="summary"></div>
+    </div>
+    <form id="request">
+      <label>Gói thiệp<select id="plan"></select></label>
+      <label>Màu thiệp<select id="color"></select></label>
+      <label class="wide">Ngày muốn nhận<input type="date" id="deadline" required></label>
+      <label class="wide">Ghi chú (nếu có)<textarea maxlength="400" rows="3" id="note" placeholder="Ví dụ, mình muốn thiệp theo phong cách nhẹ nhàng."></textarea></label>
+      <small class="wide">Chỉ gửi ảnh và lời nhắn thoại qua kênh đã chọn sau khi hai bên xác nhận lịch giao. Hãy dùng nội dung bạn được phép chia sẻ.</small>
+      <button class="btn wide">Xem lại đơn</button>
+    </form>
+  </section>
+  <section id="faq">
+    <h2>Từ lúc đặt đến khi mở thiệp</h2>
+    <details open><summary>Mình đặt và thanh toán thế nào?</summary>
+      <p>Soạn đơn, sao chép và gửi qua Zalo, Messenger hoặc email. Chờ người làm thiệp xác nhận ngày giao, nội dung, cách thanh toán và điều kiện sửa hoặc hủy trước khi chuyển tiền. Website không thu tiền.</p></details>
+    <details><summary>Người nhận mở thiệp thế nào?</summary>
+      <p>Bạn nhận một tệp HTML để lưu và chuyển cho người thân. Hãy tải tệp xuống rồi mở bằng trình duyệt. Nếu ứng dụng nhắn tin chặn tệp HTML, hãy gửi tệp qua dịch vụ chia sẻ tệp mà bạn tin dùng.</p></details>
+    <details><summary>Ai xem được ảnh và lời chúc?</summary>
+      <p>Tệp thiệp chứa cả nội dung bạn cung cấp. Ai có bản sao đều có thể xem và lưu nội dung. Chỉ chia sẻ tệp với người bạn muốn tặng. Đơn soạn trên trang chỉ ở trong trình duyệt đến khi bạn chia sẻ qua kênh liên hệ.</p></details>
+  </section>
+</main>
+<footer>Birthday For You · Thiệp sinh nhật cá nhân hóa
+  <div id="contacts" class="channels" hidden></div>
+</footer>
+<dialog aria-labelledby="review">
+  <h2 id="review">Xem lại đơn</h2>
+  <textarea readonly rows="9" id="brief" aria-label="Nội dung đơn"></textarea>
+  <button id="copy" class="btn">Sao chép đơn</button>
+  <button id="save" class="secondary">Tải đơn .txt</button>
+  <p role="status" id="status"></p>
+  <p id="how"></p>
+  <div class="channels">
+    <a id="zalo">Zalo</a><a id="messenger">Messenger</a><a id="email">Email</a>
+  </div>
+  <form method="dialog"><button class="secondary">Quay lại chỉnh sửa</button></form>
+</dialog>
+<script>/*JS*/</script>
+</body></html>

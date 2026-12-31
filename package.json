@@ -9,6 +9,9 @@
     "three": "^0.180.0"
   },
   "scripts": {
+    "shop:build": "node shop/build.cjs",
+    "shop:release": "node shop/build.cjs --live",
+    "test:shop": "node tests/shop.cjs",
     "pages:build": "node tools/pages/build.cjs",
     "pages:links": "node tools/pages/routes.cjs",
     "test:pages": "node tests/pages.cjs",

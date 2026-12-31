@@ -2,6 +2,16 @@
 
 **Birthday For You · 2.7.0 · Birthday Studio**
 
+## Cửa hàng độc lập
+
+Phần bán hàng dùng mẫu bánh và thư riêng trong `shop/`. Bốn mẫu có `commercialRights: pending` chỉ dùng để xem thử. Không đưa cửa hàng hoặc thiệp khách hàng vào bản GitHub Pages.
+
+- `npm run shop:build` dựng bản thử với các kênh liên hệ bị tắt.
+- `npm run test:shop` kiểm tra giao diện, gói, nội dung soạn đơn và đường dẫn liên hệ trong Chrome ngoại tuyến. Nếu có bộ công cụ nội bộ, bài kiểm tra còn kiểm tra sổ đơn và tệp thiệp giao khách.
+- `npm run shop:release` dựng bản nhận đơn theo `shop/catalog.json` và chỉ ghi ra đĩa. Chỉ triển khai `dist/shop/index.html` lên Sites. Mỗi lần sửa giá hoặc liên hệ cần dựng và xuất bản lại.
+
+Hai tệp `shop/merchant.html` và `shop/merchant.js` thuộc bộ công cụ nội bộ, lưu ngoài Git. Khi có hai tệp này, lệnh dựng còn tạo `dist/merchant/index.html` cho người bán. Giữ riêng bản sao hai tệp nguồn và sao lưu sổ đơn trên trình duyệt.
+
 ## Đường dẫn trên GitHub Pages
 
 Các đường dẫn dưới đây tính từ [trang chủ Birthday For You](https://b22dccn256.github.io/birthday-for-you/). Giữ dấu `/` cuối đường dẫn. Dùng chữ thường, số và dấu gạch nối cho mã thiệp, ví dụ `sinh-nhat-2027`.

@@ -7,8 +7,9 @@ function gateway(env, request = fetch) {
     SEPAY_MERCHANT_ID: merchant,
     SEPAY_SECRET_KEY: secret,
     SEPAY_IPN_SECRET: ipn,
-    STOREFRONT_URL: origin,
+    STOREFRONT_URL: host,
   } = env;
+  const origin = host?.replace(/\/?$/, "/");
   if (
     !["production", "sandbox"].includes(mode) ||
     !/^https:\/\/[a-zA-Z0-9.-]+\/$/.test(origin || "") ||

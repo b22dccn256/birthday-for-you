@@ -40,6 +40,19 @@ function cardForPlan(plan) {
     );
   return html;
 }
+// The free hosted card has its own artwork and interaction. Keep legacy
+// exports and the custom-order preview independent from the hosted design.
+function freeCard(preview = false) {
+  const cake = fs.readFileSync(
+    path.join(__dirname, "candlelight.webp"),
+    "base64",
+  );
+  return read("candlelight.html")
+    .replace("/*STYLES*/", () => cardFonts() + read("candlelight.css"))
+    .replace("<!--CAKE-->", () => "data:image/webp;base64," + cake)
+    .replace("/*PREVIEW*/", () => String(preview))
+    .replace("/*SCENE*/", () => read("candlelight.js"));
+}
 function storefrontScript(config) {
   const problems = check(config);
   if (problems.length) throw Error(problems.join(" · "));
@@ -128,4 +141,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { check, build, storefrontScript, cardForPlan };
+module.exports = { check, build, storefrontScript, cardForPlan, freeCard };

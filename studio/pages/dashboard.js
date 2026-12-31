@@ -327,6 +327,8 @@ export function mountDashboard({
       el(swatches, "i").style.backgroundColor = color;
     const actions = el(caption, "div", "actions");
     button(actions, "Xem thử", () => details(t), "", "play");
+    if (window.BFYPublish && t.id === "winter")
+      button(actions, "Nắng ấm", () => use(byKey.get("amber@1")));
     button(actions, "Dùng mẫu", () => use(t), "use");
   }
   async function refresh() {
@@ -466,6 +468,10 @@ export function mountDashboard({
     const designs = filter(
       catalog.filter(
         (t) =>
+          (!window.BFYPublish ||
+            t.id !== "amber" ||
+            page === "favorites" ||
+            q) &&
           (page !== "favorites" || favorites.has(key(t))) &&
           searchable(
             [t.name, t.description, ...t.tags, labels[t.tags[0]]].join(" "),
@@ -550,7 +556,7 @@ export function mountDashboard({
       body,
       "p",
       null,
-      "Chọn mẫu để tạo một thiệp mới. Chỉnh người nhận, album và lời chúc trong Studio, sau đó chọn Hoàn tất để kiểm tra và tải tệp HTML.",
+      "Chọn mẫu để tạo một thiệp mới. Chỉnh người nhận, album và lời chúc trong Studio, sau đó chọn Hoàn tất để kiểm tra và gửi thiệp.",
     );
     el(
       body,
@@ -562,7 +568,7 @@ export function mountDashboard({
       body,
       "p",
       null,
-      "Chỉ gửi tệp HTML đã xem lại. JSON là bản sao riêng có cả nội dung bị ẩn.",
+      "Hãy xem lại thiệp trước khi gửi. JSON là bản sao riêng có cả nội dung bị ẩn.",
     );
   };
   $("#settings").onclick = () => {

@@ -15,7 +15,8 @@ const types = {
 function createServer(root = site, api) {
   return http.createServer((req, res) => {
     const route = req.url.split("?")[0];
-    if (api && route.startsWith("/api/")) return api(req, res, route);
+    if (api && (route.startsWith("/api/") || route.startsWith("/g/")))
+      return api(req, res, route);
     if (
       !["GET", "HEAD"].includes(req.method) ||
       (route.endsWith(".json") &&
@@ -33,7 +34,9 @@ function createServer(root = site, api) {
       res.writeHead(200, {
         "Content-Type": types[path.extname(target)],
         "Content-Length": fs.statSync(target).size,
-        "Cache-Control": "no-store",
+        "Cache-Control": route.startsWith("/art/")
+          ? "public, max-age=86400"
+          : "no-store",
         "X-Content-Type-Options": "nosniff",
       });
       if (req.method === "HEAD") res.end();

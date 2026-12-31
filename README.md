@@ -8,23 +8,24 @@
 
 | Bản dựng | Lệnh | Phạm vi |
 | --- | --- | --- |
-| Cửa hàng SePay mô phỏng | `npm run payments:build` rồi `npm run payments:demo` | [Thử mua và mở mẫu](http://127.0.0.1:4177/shop/). Mô phỏng trên máy, mất đơn khi khởi động lại. |
+| Cửa hàng SePay mô phỏng | `npm run payments:build` rồi `npm run payments:demo` | [Thử phát hành thiệp](http://127.0.0.1:4177/shop/). Mô phỏng trên máy, mất đơn khi khởi động lại. |
 | Máy chủ Cổng thanh toán SePay | `npm run payments:build` rồi `npm run payments:serve` | Cần Node.js 22.14+, biến môi trường, HTTPS, IPN và lưu trữ bền vững. Bản dựng `dist/checkout/` cần máy chủ `payments/server.cjs`. Chạy `npm run test:payments` để thử ngoại tuyến. |
 | Cửa hàng tĩnh nhận yêu cầu | `npm run storefront:serve` | Dựng và mở máy chủ tại [127.0.0.1:4174](http://127.0.0.1:4174/). Chỉ phục vụ `dist/storefront/`. |
 | Cửa hàng để đưa lên hosting riêng | `npm run storefront:build` | Dựng lại mẫu, Studio và cửa hàng. Chỉ tải lên nội dung `dist/storefront/`. Không có thiệp cá nhân hay công cụ người bán trong đó. |
 | Thư viện GitHub Pages | `npm run pages:build` | Chỉ triển khai `dist/pages/` theo quy trình bên dưới. Có tra cứu thiệp công khai, không nhận đơn. |
 
-Chạy `npm ci` khi cài lần đầu. Sau khi có địa chỉ chính thức, đặt biến môi trường `STOREFRONT_URL` bằng địa chỉ HTTPS có dấu `/` cuối, rồi dựng lại cửa hàng để tạo canonical, sitemap, Open Graph và dữ liệu có cấu trúc. Nếu thiếu địa chỉ, các trang giao diện cửa hàng dùng `noindex`. Trên GitHub, biến cùng tên của Actions chỉ đổi liên kết dịch vụ ở chân trang Pages. Mặc định vẫn dẫn tới trang dịch vụ cũ. Không đổi workflow triển khai sang thư mục cửa hàng. Xem [giới hạn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Chạy `npm ci` khi cài lần đầu. Sau khi có địa chỉ chính thức, đặt biến môi trường `STOREFRONT_URL` bằng địa chỉ HTTPS có dấu `/` cuối, rồi dựng lại cửa hàng để tạo canonical, sitemap, Open Graph và dữ liệu có cấu trúc. Nếu thiếu địa chỉ, các trang giao diện cửa hàng dùng `noindex`. Bản SePay chỉ tạo sitemap khi dựng với `SEPAY_ENV=production`. Trên GitHub, biến cùng tên của Actions chỉ đổi liên kết dịch vụ ở chân trang Pages. Mặc định vẫn dẫn tới trang dịch vụ cũ. Không đổi workflow triển khai sang thư mục cửa hàng. Xem [giới hạn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 - `/collections/` lọc theo người nhận, tìm không dấu và hiển thị mục yêu thích. Mục yêu thích dùng chung với Studio trên cùng trình duyệt, tên miền và đường dẫn gốc.
 - `/products/sakura-memories/`, `/products/a-thousand-stars/`, `/products/ho-bang/` và `/products/nang-am/` mở thông tin của từng mẫu miễn phí. Đường dẫn sang Studio chứa mã và phiên bản mẫu. Chạy `npm run pages:covers` sau khi dựng và thay đổi các mẫu để cập nhật ảnh WebP từ Chrome.
 - `/shop/` và `/custom-order/?plan=ANH` chỉ có trong bản cửa hàng. Giá, quyền lợi và liên hệ lấy từ `shop/catalog.json`. Dịch vụ làm hộ dùng `price`. Khách xem trước và tự gửi bản soạn cho cửa hàng, bản soạn chưa phải đơn đã nhận hay đã thanh toán.
-- Riêng bản SePay có `/checkout/?plan=ANH`, `/payment/` và `/my-templates/`. Gói tự làm dùng `selfPrice`. Sau khi xác nhận thanh toán trên máy chủ, khách có thể tự tạo và tải nhiều thiệp. Lưu mã khôi phục để chuyển quyền sang trình duyệt khác.
+- Bản SePay gộp Hồ Băng và Nắng Ấm thành hai màu của một mẫu, giữ cả hai đường dẫn. Khách được soạn và xem trước miễn phí. Bảng giá `services` trong `shop/catalog.json` cấp link và QR cho từng thiệp đã chốt. Bánh và thư miễn phí 7 ngày. Thiệp 3D có giá 29.000 ₫ cho 30 ngày hoặc 49.000 ₫ cho 1 năm. Bộ 119.000 ₫ gồm ba lượt Trọn vẹn, sử dụng trong 12 tháng.
+- Sau khi máy chủ xác nhận thanh toán, `/payment/` chuyển tới `/my-templates/` để sao chép link, tải QR và quản lý từng thiệp. Hãy lưu mã khôi phục hoặc xác minh email nếu đã bật SMTP. Khách có quyền cũ vẫn dùng được mẫu đã mua. Chạy `npm run payments:report` trên máy chủ để xem số liệu tổng hợp.
 - Sau `npm run storefront:build`, chạy `npm run test:storefront`, `npm run test:pages` và `npm run test:shop` với Chrome. Các bài thử dùng dữ liệu mẫu và không gửi đơn.
 
 ## Cửa hàng độc lập
 
-Phần bán hàng dùng mẫu bánh và thư riêng trong `shop/`. Bốn mẫu 3D có `commercialRights: pending` chỉ dành cho trải nghiệm cá nhân miễn phí. Không gắn gói bán vào các mẫu này. Không đưa cửa hàng hoặc thiệp khách hàng vào bản GitHub Pages.
+Bản nhận làm hộ dùng bánh và thư trong `shop/`. Cả bốn mẫu 3D đang ở trạng thái `commercialRights: pending`. Bản mô phỏng và SePay Sandbox cho phép thử đủ gói. Máy chủ Production chặn đơn 3D với từng mẫu chưa duyệt, khóa Bộ 3 cho đến khi toàn bộ mẫu đủ điều kiện. Giữ nguyên thư viện công khai và `/tran/` trên GitHub Pages. Không đưa cửa hàng, dữ liệu thanh toán hoặc nội dung khách hàng lên Pages.
 
 - `npm run shop:build` dựng bản thử với các kênh liên hệ bị tắt.
 - `npm run test:shop` kiểm tra giao diện, gói, nội dung soạn đơn và đường dẫn liên hệ trong Chrome ngoại tuyến. Nếu có bộ công cụ nội bộ, bài kiểm tra còn kiểm tra sổ đơn và tệp thiệp giao khách.

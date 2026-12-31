@@ -20,6 +20,13 @@ const escape = (s) =>
     .replaceAll(">", "&gt;");
 const icon = (name) => (name ? `<i data-lucide="${name}"></i>` : "");
 const money = (price) => price.toLocaleString("vi-VN") + " ₫";
+const firstPrice = money(
+  Math.min(
+    ...require("../../shop/catalog.json")
+      .services.filter((s) => s.price > 0)
+      .map((s) => s.price),
+  ),
+);
 const favorite = (
   p,
 ) => `<button class="favorite icon" data-favorite="${p.key}" aria-pressed="false"
@@ -50,7 +57,8 @@ function productsFor(pages) {
   return products.sort((a, b) => a.rank - b.rank);
 }
 
-function gallery(products, root, full) {
+function gallery(products, root, full, publish = false) {
+  if (publish) products = products.filter((p) => p.theme.id !== "amber");
   const filters = recipients
     .map(
       ([key, title, glyph]) =>
@@ -61,12 +69,12 @@ function gallery(products, root, full) {
     .map((p) => {
       const name = escape(p.theme.name);
       const tag = full ? "h2" : "h3";
-      return `<article data-recipients="${p.recipients}" data-style="${p.style}" data-id="${p.theme.id}">
+      return `<article data-recipients="${publish && p.theme.id === "winter" ? "love friends family" : p.recipients}" data-style="${publish && p.theme.id === "winter" ? "Mùa đông Nắng ấm" : p.style}" data-id="${p.theme.id}">
       <a class="card-main" href="${root + p.route}">
         <div class="cover"><img src="${root + p.cover}" width="720" height="560" alt="" loading="lazy"></div>
         <${tag} class="card-name">${name}</${tag}>
-        <span class="caption">${p.style} · Thiệp 3D</span>
-        <span class="price">Miễn phí</span>
+        <span class="caption">${publish && p.theme.id === "winter" ? "Hai màu · Băng xanh và Nắng ấm" : p.style + " · Thiệp 3D"}</span>
+        <span class="price">${publish ? "Tạo nháp miễn phí" : "Miễn phí"}</span>
       </a>
       ${favorite(p)}
       <div class="card-actions">
@@ -94,7 +102,7 @@ function gallery(products, root, full) {
   </section>`;
 }
 
-function detail(p, root) {
+function detail(p, root, publish = false) {
   const name = escape(p.theme.name);
   const { capabilities, chapters } = p.theme;
   const points = [
@@ -127,7 +135,8 @@ function detail(p, root) {
       <div class="detail-text">
         <div class="kicker">${icon("sparkles")} Thiệp 3D · ${p.style}</div>
         <div class="row"><h1>${name}</h1>${favorite(p)}</div>
-        <p class="price">Miễn phí cho mục đích cá nhân</p>
+        <p class="price" data-template="${p.key}">${publish ? "Xem thử miễn phí · Gửi link từ " + firstPrice : "Miễn phí cho mục đích cá nhân"}</p>
+        ${publish && ["amber", "winter"].includes(p.theme.id) ? `<div class="tones">Màu hồ băng <a aria-current="${p.theme.id === "winter"}" href="../ho-bang/">Băng xanh</a><a aria-current="${p.theme.id === "amber"}" href="../nang-am/">Nắng ấm</a></div>` : ""}
         <p>${escape(p.caption)}. Thay tên người nhận, ngày sinh, lời chúc và ảnh bằng kỷ niệm của bạn.</p>
         <ul>${points
           .filter(([, text]) => text)
@@ -137,46 +146,63 @@ function detail(p, root) {
           <a class="primary" href="${root}studio/?template=${encodeURIComponent(p.key)}">${icon("pen-line")}Cá nhân hóa</a>
           <a class="play" href="${root + p.demo}" data-demo="${p.key}" data-title="${name}">${icon("circle-play")}Xem demo</a>
         </div>
-        <p class="fine">Tải tệp HTML ngay sau khi xem trước trong Studio. Bạn giữ tệp trên máy, không có thời hạn sử dụng hay liên kết riêng tự động.</p>
+        <p class="fine">${publish ? "Chỉnh sửa và xem trước trong Studio. Chọn gói khi phát hành, nhận liên kết và mã QR để gửi ngay." : "Tải tệp HTML ngay sau khi xem trước trong Studio. Bạn giữ tệp trên máy, không có thời hạn sử dụng hay liên kết riêng tự động."}</p>
       </div>
     </section>
   </div>`;
 }
 
 function plans(catalog, root, full, self = false) {
-  const heading = full ? "h1" : "h2";
-  const tag = full ? "h2" : "h3";
-  const list = catalog.packages
+  const heading = full ? "h1" : "h2",
+    tag = full ? "h2" : "h3";
+  const list = (self ? catalog.services.slice(1) : catalog.packages)
     .map((plan) => {
-      const features = [
-        "Tên, lời chúc và chữ ký",
-        "Thổi nến và mở thư",
-        plan.photos && "Album tối đa " + plan.photos + " ảnh",
-        plan.voice && "Một lời nhắn thoại",
-      ];
-      const featured = self && plan.id === "ANH";
+      const features = self
+        ? [
+            plan.uses > 1
+              ? "3 lượt Trọn vẹn trong 12 tháng"
+              : "Chọn bất kỳ mẫu 3D nào",
+            "Tối đa " +
+              plan.photos +
+              " ảnh" +
+              (plan.voice ? " và lời nhắn thoại" : ""),
+            plan.days === 365
+              ? "Link và QR 1 năm mỗi thiệp"
+              : "Link và QR 30 ngày",
+            plan.download && "Hẹn giờ mở, tải HTML, không logo",
+          ]
+        : [
+            "Tên, lời chúc và chữ ký",
+            "Thổi nến và mở thư",
+            plan.photos && "Album tối đa " + plan.photos + " ảnh",
+            plan.voice && "Một lời nhắn thoại",
+          ];
+      const featured = self && plan.id === "FULL",
+        label = self ? "Chọn mẫu 3D" : "Chọn gói";
       return `<div class="plan${featured ? " featured" : ""}">
-      ${featured ? '<span class="recommend">Gợi ý cho bạn</span>' : ""}
-      ${icon(plan.voice ? "mic" : plan.photos ? "images" : "mail")}
-      <${tag} class="plan-name">${escape(plan.name)}</${tag}><strong>${money(self ? plan.selfPrice : plan.price)}</strong>
-      <ul>${features
-        .filter(Boolean)
-        .map((text) => `<li>${icon("check")}${text}</li>`)
-        .join("")}</ul>
-      <a class="${featured ? "primary" : "play"}" href="${root}${self ? "checkout" : "custom-order"}/?plan=${encodeURIComponent(plan.id)}" aria-label="${self ? "Xem thử và mua" : "Chọn gói"} ${escape(plan.name)}">${self ? "Xem thử và mua" : "Chọn gói"} ${icon("arrow-right")}</a>
-    </div>`;
+ ${featured ? '<span class="recommend">Gợi ý cho bạn</span>' : ""}
+ ${icon(self ? (plan.uses > 1 ? "gift" : plan.voice ? "mic" : "mail") : plan.voice ? "mic" : plan.photos ? "images" : "mail")}
+ <${tag} class="plan-name">${escape(plan.name)}</${tag}><strong>${money(plan.price)}</strong>
+ <ul>${features
+   .filter(Boolean)
+   .map((text) => `<li>${icon("check")}${text}</li>`)
+   .join("")}</ul>
+ <a class="${featured ? "primary" : "play"}" href="${root}${self ? "collections" : "custom-order"}/?plan=${plan.id}" aria-label="${label} · ${escape(plan.name)}">${label} ${icon("arrow-right")}</a>
+ </div>`;
     })
     .join("");
   if (self)
-    return `<section class="service section" id="self">
-    <div class="wrap">
-      <${heading}>Tự làm thiệp bánh và thư</${heading}>
-      <p>Thanh toán một lần qua SePay để tự chỉnh sửa và tải thiệp HTML. Bạn có thể dùng lại mẫu cho sinh nhật khác và chỉ trả phần chênh lệch khi nâng gói.</p>
-      <div class="plans">${list}</div>
-      <a class="service-link" href="${root}my-templates/">Mở mẫu đã mua</a>
-      · <a class="service-link" href="${root}shop/#packages">Xem dịch vụ làm hộ</a>
-    </div>
-  </section>`;
+    return `<section class="service section" id="self"><div class="wrap">
+ <${heading}>Gửi thiệp 3D bằng link và QR</${heading}>
+ <p>Chọn mẫu, viết lời chúc và xem thử miễn phí. Chỉ thanh toán khi phát hành. Người nhận mở thiệp trên điện thoại mà không cần cài ứng dụng.</p>
+ <div class="plans">${list}</div>
+ <div class="free-choice">
+   <img src="${root}covers/candlelight.webp" width="76" height="76" loading="lazy" alt="">
+   <div><b>Bánh và thư · Miễn phí</b><br>Thổi nến để mở thư. Link và QR 7 ngày, có logo Birthday For You.</div>
+   <a class="play" href="${root}checkout/">Tạo thiệp miễn phí</a>
+ </div>
+ <a class="service-link" href="${root}my-templates/">Thiệp của tôi</a> · <a class="service-link" href="${root}shop/#packages">Nhờ làm hộ từ ${money(catalog.packages[0].price)}</a>
+ </div></section>`;
   return `<section class="service section" id="packages">
     <div class="wrap">
       <${heading}>Thiệp theo yêu cầu</${heading}>
@@ -186,4 +212,13 @@ function plans(catalog, root, full, self = false) {
     </div>
   </section>`;
 }
-module.exports = { productsFor, gallery, detail, plans, icon, escape, money };
+module.exports = {
+  productsFor,
+  gallery,
+  detail,
+  plans,
+  icon,
+  escape,
+  money,
+  firstPrice,
+};

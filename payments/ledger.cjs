@@ -1,33 +1,11 @@
 const { DatabaseSync } = require("node:sqlite");
-const { randomBytes, createHash } = require("node:crypto");
-const catalog = require("../shop/catalog.json");
 
-const random = () => randomBytes(32).toString("base64url");
-const hash = (value) => createHash("sha256").update(value).digest("hex");
-const failure = (status, message) =>
-  Object.assign(new Error(message), { status });
+const { publications, family: publishing } = require("./publications.cjs");
+const { failure, hash, random } = require("./common.cjs");
+// Preserve previously purchased cake plans from immutable receipts.
 const family = "cake-letter-v1";
-const tiers = catalog.packages.map(
-  ({ id, name, selfPrice, photos, voice }) => ({
-    id,
-    name,
-    price: selfPrice,
-    photos,
-    voice,
-  }),
-);
-if (
-  !catalog.confirmed ||
-  tiers.some(
-    (t, i) =>
-      !Number.isSafeInteger(t.price) ||
-      t.price < 1 ||
-      (i && t.price <= tiers[i - 1].price),
-  )
-)
-  throw Error("Cần xác nhận giá tự làm thiệp.");
-
-function ledger(file, provider) {
+const legacy = ["THU", "ANH", "GIONG"];
+function ledger(file, provider, send) {
   const db = new DatabaseSync(file);
   db.exec(`
     PRAGMA foreign_keys=ON;
@@ -80,7 +58,9 @@ function ledger(file, provider) {
   // Recompute the entire paid chain. A voided base payment also invalidates
   // upgrades bought at a discount, without deleting the underlying receipts.
   function valid(row) {
-    if (!row || row.family !== family || row.state !== "paid") return false;
+    if (!row || row.state !== "paid") return false;
+    if (row.family === publishing) return true;
+    if (row.family !== family) return false;
     if (!row.previous) return true;
     const parent = find(row.previous);
     return parent?.owner === row.owner && valid(parent);
@@ -94,82 +74,16 @@ function ledger(file, provider) {
       .all(owner, family);
     let best = null;
     for (const row of paid) {
-      const level = tiers.findIndex((t) => t.id === row.tier);
+      const level = legacy.indexOf(row.tier);
       if (level > (best?.level ?? -1) && valid(row))
         best = { level, invoice: row.invoice, plan: JSON.parse(row.snapshot) };
     }
     return best;
   }
+  const pub = publications(db, { provider, atomic, ensure, find, account });
   function offers(owner) {
-    const current = best(owner);
-    const plans = tiers.map((t, index) => {
-      const included = index <= (current?.level ?? -1);
-      const due = included ? 0 : t.price - (current?.plan.price || 0);
-      return { ...t, included, due };
-    });
-    const latest =
-      owner &&
-      db
-        .prepare(
-          "SELECT invoice,tier,amount FROM orders WHERE owner=? AND family=? AND state='pending' ORDER BY created DESC LIMIT 1",
-        )
-        .get(owner, family);
-    return { plans, current, latest };
-  }
-  function create(token, { tier, expected, request }) {
-    if (
-      typeof request !== "string" ||
-      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
-        request,
-      )
-    )
-      throw failure(400, "Phiên đặt hàng không hợp lệ.");
-    return atomic(() => {
-      const owner = ensure(token);
-      const { plans, current } = offers(owner);
-      const offer = plans.find((p) => p.id === tier);
-      if (!offer) throw failure(400, "Gói thiệp không hợp lệ.");
-      if (offer.included || offer.due <= 0 || offer.due !== expected)
-        throw failure(
-          409,
-          "Quyền sử dụng hoặc giá đã thay đổi. Hãy tải lại trang.",
-        );
-      const old = db
-        .prepare("SELECT * FROM orders WHERE owner=? AND request=?")
-        .get(owner, request);
-      if (old) {
-        if (
-          old.state !== "pending" ||
-          old.tier !== tier ||
-          old.amount !== expected ||
-          old.previous !== (current?.invoice ?? null)
-        )
-          throw failure(409, "Đơn đã thay đổi. Hãy kiểm tra lại.");
-        return old;
-      }
-      const count = db
-        .prepare("SELECT COUNT(*) AS n FROM orders WHERE owner=? AND created>?")
-        .get(owner, Date.now() - 60000).n;
-      if (count >= 5)
-        throw failure(429, "Bạn vừa tạo nhiều đơn. Vui lòng đợi một phút.");
-      const invoice = "BFY" + randomBytes(10).toString("hex").toUpperCase();
-      const snapshot = JSON.stringify(tiers.find((p) => p.id === tier));
-      db.prepare(
-        `INSERT INTO orders(invoice,owner,family,tier,snapshot,amount,previous,created,state,request)
-        VALUES (?,?,?,?,?,?,?,?,'pending',?)`,
-      ).run(
-        invoice,
-        owner,
-        family,
-        tier,
-        snapshot,
-        offer.due,
-        current?.invoice ?? null,
-        Date.now(),
-        request,
-      );
-      return find(invoice);
-    });
+    const listings = pub.list(owner);
+    return { ...listings, current: best(owner), latest: listings.pending[0] };
   }
   function paid(invoice, remote, tx) {
     return atomic(() => {
@@ -189,15 +103,19 @@ function ledger(file, provider) {
       db.prepare(
         "UPDATE orders SET state='paid',remote=?,tx=?,paid_at=? WHERE invoice=?",
       ).run(remote, tx, Date.now(), invoice);
+      pub.settle(row);
     });
   }
   function revoke(invoice, remote) {
-    const result = db
-      .prepare(
-        "UPDATE orders SET state='void',remote=?, revoked_at=COALESCE(revoked_at,?) WHERE invoice=? AND (remote IS NULL OR remote=?)",
-      )
-      .run(remote, Date.now(), invoice, remote);
-    if (!result.changes) throw failure(409, "Đơn bị hủy không khớp.");
+    return atomic(() => {
+      const result = db
+        .prepare(
+          "UPDATE orders SET state='void',remote=?, revoked_at=COALESCE(revoked_at,?) WHERE invoice=? AND (remote IS NULL OR remote=?)",
+        )
+        .run(remote, Date.now(), invoice, remote);
+      if (!result.changes) throw failure(409, "Đơn bị hủy không khớp.");
+      pub.invalidate(invoice);
+    });
   }
   function backup(token) {
     const id = ensure(token);
@@ -209,7 +127,7 @@ function ledger(file, provider) {
     if (typeof code !== "string" || !/^[a-zA-Z0-9_-]{43}$/.test(code))
       throw failure(400, "Mã khôi phục không hợp lệ.");
     const next = random();
-    if (best(account(token)))
+    if (best(account(token)) || pub.hasData(account(token)))
       throw failure(
         409,
         "Trình duyệt này đã có mẫu. Dùng hồ sơ trình duyệt khác để khôi phục.",
@@ -222,7 +140,14 @@ function ledger(file, provider) {
     return next;
   }
   return {
-    create,
+    email: require("./recovery.cjs").recovery(db, {
+      send,
+      ensure,
+      account,
+      atomic,
+      blocked: (id) => best(id) || pub.hasData(id),
+    }),
+    pub,
     account,
     offers,
     find,
@@ -241,13 +166,19 @@ function ledger(file, provider) {
         .run(now, invoice, now - 10000).changes;
     },
     cancel(invoice) {
-      db.prepare(
-        "UPDATE orders SET state='cancelled' WHERE invoice=? AND state='pending'",
-      ).run(invoice);
+      if (
+        db
+          .prepare(
+            "UPDATE orders SET state='cancelled' WHERE invoice=? AND state='pending'",
+          )
+          .run(invoice).changes
+      )
+        pub.invalidate(invoice);
     },
     close() {
+      pub.stop();
       db.close();
     },
   };
 }
-module.exports = { ledger, failure, random, tiers };
+module.exports = { ledger, failure, random };

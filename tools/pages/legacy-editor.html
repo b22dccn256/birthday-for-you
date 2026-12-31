@@ -1,0 +1,32 @@
+  <section id="editor-area" class="order-grid" hidden>
+    <div class="order-head">
+      <div class="kicker"><i data-lucide="sparkles"></i><span id="kind"></span></div>
+      <h1>Bánh và thư</h1>
+      <div id="receipt" hidden><span id="receipt-number"></span> <a id="save-access" class="service-link" href="#backup-help">Lưu mã khôi phục</a></div>
+      <p id="explain"></p>
+      <a class="back-order" href="#personalize">Chỉnh nội dung <i data-lucide="pen-line"></i></a>
+    </div>
+    <div class="sample">
+      <div class="sample-frame">
+        <iframe sandbox="allow-scripts" title="Xem trước thiệp cá nhân hóa" id="sample"></iframe>
+      </div>
+      <p>Nhấn thổi nến để xem lá thư. Nội dung trống sẽ dùng ví dụ khi xem thử.</p>
+    </div>
+    <form id="personalize">
+
+      <p id="benefit" class="wide"></p>
+      <fieldset class="wide"><legend>Màu thiệp</legend><div id="swatches"></div></fieldset>
+      <label>Người nhận<input id="recipient" maxlength="80" placeholder="An"></label>
+      <label>Chữ ký<input id="signature" maxlength="80" placeholder="Thương, Hạ"></label>
+      <label class="wide">Lời chúc<textarea rows="3" id="words" maxlength="1600" placeholder="Chúc cậu tuổi mới thật nhiều niềm vui!"></textarea></label>
+      <label class="wide" id="photo-field" hidden><span id="photo-label"></span><input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+      <label class="wide" id="voice-field" hidden>Lời nhắn thoại (MP3 hoặc WAV)<input id="voice" type="file" accept="audio/mpeg,audio/wav,audio/x-wav"></label>
+      <div class="wide" id="balance"></div>
+      <div class="actions wide">
+        <button class="play" type="button" id="show-preview"><i data-lucide="eye"></i>Xem trước</button>
+        <button class="primary" id="purchase-action" disabled>Đang tải…</button>
+      </div>
+      <p class="wide" id="feedback" role="status"></p>
+      <p class="wide fine" id="terms"></p>
+    </form>
+  </section>

@@ -1,74 +1,32 @@
 BIRTHDAY FOR YOU
-Đánh giá và hướng phát triển cửa hàng quà tặng số
+Kinh doanh dịch vụ phát hành thiệp
 
-1. Quyết định sản phẩm
+1. Thử giá tại Việt Nam
 
-Đề xuất phân biệt hai nhu cầu. Khách muốn tự làm mua một lần để sử dụng lại mẫu bánh và thư. Khách cần hỗ trợ chọn dịch vụ làm hộ cho từng thiệp và thống nhất lịch giao trước. Chưa cần giỏ hàng hoặc bắt tạo tài khoản. Xem docs/sepay.txt để chạy thử, cấu hình cổng và kiểm tra trước khi mở bán.
+Mỗi lượt dùng cho một thiệp đã chốt nội dung. Mọi người được soạn và xem thử 3D miễn phí. Các gói thu tiền áp dụng cùng giá cho mọi mẫu được duyệt. Bản Studio cá nhân, tệp JSON và các công cụ ngoại tuyến vẫn hoạt động. Giá trị trả phí là có địa chỉ để gửi, QR để in, thời gian lưu và quyền quản lý liên kết.
 
-Thử mốc 29.000 ₫ cho lá thư, 49.000 ₫ cho sáu ảnh và 79.000 ₫ cho mười hai ảnh kèm lời nhắn thoại. Gợi ý gói giữa vì ảnh riêng tạo khác biệt dễ thấy với khoản tăng 20.000 ₫. Người đã mua gói thấp được trừ số tiền tương ứng khi nâng cấp. Khách có lý do quay lại vào dịp khác nhờ lưu quyền, dùng lại mẫu và không phải trả phí định kỳ. Đây là giả thuyết giá, chưa có dữ liệu về mức sẵn sàng chi trả.
+• Bánh và thư 0 ₫, có logo, 7 ngày. Dùng để người nhận trải nghiệm nhanh rồi tự tạo một thiệp khác.
+• Một thiệp 29.000 ₫, tối đa 6 ảnh, link và QR trong 30 ngày.
+• Trọn vẹn 49.000 ₫, tối đa 12 ảnh và lời thoại, link và QR 1 năm, hẹn giờ mở, tải HTML, không logo. Đề xuất gói này ở bước xác nhận, luôn hiển thị giá trước khi thanh toán.
+• Bộ 3 thiệp 119.000 ₫. Phát hành thiệp đầu ngay khi thanh toán và dùng hai lượt còn lại trong 12 tháng. Tiết kiệm 28.000 ₫ nếu dùng cả ba thay vì mua riêng. Mỗi link có hạn riêng tính từ thời điểm phát hành.
+• Làm hộ 99.000, 149.000 hoặc 199.000 ₫ tùy nội dung và mức hỗ trợ, chốt lịch, tệp bàn giao và sửa đổi qua kênh liên hệ. Kiểm tra lại chi phí theo số phút thực hiện.
 
-Giữ Studio để khách tự làm thiệp miễn phí. Cho phép xem demo ngay trong bộ sưu tập, chọn mẫu một lần, rồi vào tạo nhanh hoặc chỉnh sửa nâng cao. Duy trì khả năng xuất HTML ngoại tuyến và sao lưu JSON. Khi đổi tên miền, người dùng cần xuất JSON từ địa chỉ cũ và nhập ở địa chỉ mới. Cần giữ Studio cũ để người dùng lấy lại bản nháp.
+Đây là giá thử. 100 đơn với giá thực thu trung bình 40.000 ₫ tương ứng 4 triệu đồng doanh thu trước chi phí. 300 đơn tương ứng 12 triệu. Tính riêng phí thanh toán theo hợp đồng, hoàn tiền, thời gian hỗ trợ, dung lượng lưu và lưu lượng tải ảnh. Phân bổ chi phí theo cả thời gian link còn hoạt động. Không cộng thêm doanh thu khi dùng lượt đã mua.
 
-Điểm 4,7/10 trong đề xuất là đánh giá định tính. Chưa có dữ liệu đơn hàng để tính mức tăng chuyển đổi. Thước đo chính nên là số thiệp đã thu tiền và giao đúng hẹn với lãi đóng góp dương.
+2. Điều kiện ra mắt
 
-2. Hiện trạng sau nâng cấp
+• Giữ nguyên 30 ảnh trong assets/photos và thiệp /tran/ theo xác nhận của chủ dự án về sự đồng ý công khai. Không đưa vào bộ dựng bán hàng hoặc dùng làm quảng cáo. Nguồn tài sản 3D được kiểm kê ở docs/nguon-anh-cua-hang.txt. Không đổi cờ thương mại khi chưa có hồ sơ.
+• Xem docs/sepay.txt để thử toàn bộ hành trình. Dùng một tên miền HTTPS ổn định, ổ đĩa bền vững, sao lưu và diễn tập khôi phục. Không hứa link 1 năm trên địa chỉ tạm thời. Không dùng GitHub Pages để vận hành dịch vụ nhận tiền.
+• Kiểm tra trải nghiệm điện thoại thật trên iOS, Android và trình duyệt trong Zalo, Messenger. Thử chuyển sang ứng dụng ngân hàng rồi quay lại, đóng tab trước IPN, khôi phục email và in QR. Đảm bảo chuyển khoản đúng đơn, không dùng QR tĩnh của tài khoản ngân hàng thay mã thanh toán SePay.
+• Trước khi thu tiền thật, xác minh nghĩa vụ đăng ký, thông báo thương mại điện tử, thuế và bảo vệ dữ liệu với cơ quan có thẩm quyền hoặc chuyên gia tại thời điểm mở bán. Công bố thông tin đơn vị bán, thời gian giải quyết khiếu nại, cách xóa dữ liệu và quy trình hoàn tiền đã duyệt. Nội dung FAQ đang là bản dự thảo vận hành.
+• Không trộn thư mục làm việc riêng hoặc khóa vào Git. Mẫu mới có tài sản độc quyền nên quản lý trong nguồn riêng sau khi xác nhận quyền phân phối. Mã chuyển đến trình duyệt có thể được sao chép. Nếu thêm nhạc cần lưu bằng chứng quyền phân phối kèm thiệp.
 
-Đã có
-• Trang chủ, tìm kiếm không dấu, lọc theo người nhận, yêu thích, trang chi tiết riêng và ảnh thật của bốn mẫu. Khối 3D tải khi mở demo.
-• Liên kết tới đúng phiên bản mẫu trong Studio. Không đưa tên, ảnh hoặc lời chúc vào URL trang web.
-• Cửa hàng dùng chung bảng giá với công cụ người bán. Gói Lá thư 39.000 ₫, Kỷ niệm 79.000 ₫ tối đa 6 ảnh, Lời thương 129.000 ₫ tối đa 12 ảnh kèm ghi âm. Nguồn giá là shop/catalog.json. Không dùng các mức giá minh họa trong đề xuất để thu tiền.
-• Với dịch vụ làm hộ, khách thử màu, tên, lời chúc và chữ ký, kiểm tra bản soạn rồi tự liên hệ qua Zalo, Messenger hoặc email. Ảnh và giọng nói được trao đổi riêng sau khi chốt lịch. Người bán tự đối soát, xác nhận lịch và giao tệp.
-• Với bản máy chủ SePay, người mua gói tự làm có thể tự viết thư trước khi trả tiền, tự thêm ảnh hoặc giọng nói theo gói đã mở. Máy chủ lưu đơn và quyền dưới SQLite. Cổng đang ở bước kiểm thử cục bộ. Còn cần thử tài khoản Sandbox và IPN trên tên miền HTTPS trước khi mở bán thật.
-• Tệp HTML bàn giao được giữ trên thiết bị của người nhận. Tệp đã gửi có thể được người nhận lưu hoặc chuyển tiếp.
-• Trang chi tiết có ảnh chia sẻ và dữ liệu Product với giá 0 cho trải nghiệm cá nhân. Cửa hàng dùng Service và Offer theo giá dịch vụ. Sitemap loại trừ thiệp cá nhân, Studio, bản lưu theo phiên bản và liên kết chuyển hướng.
+3. Theo dõi
 
-Chưa có
-• Mã BFY chỉ để đối chiếu. Cần xác nhận riêng với khách nếu mất cả phiên và mã khôi phục. Chưa có tài khoản email, trang quản trị đơn tập trung, tự giao qua link riêng hoặc QR, cổng yêu cầu xóa dữ liệu hay đánh giá từ giao dịch đã xác minh.
-• Bốn mẫu 3D ghi commercialRights là pending trong templates/*/v1/credits.json. Rà soát ảnh, nhạc, font, mã và quyền phân phối cả bản demo trên miền thương mại trước khi công bố. Chỉ đưa vào gói bán phiên bản có hồ sơ quyền rõ ràng. Trước mắt bán mẫu bánh và thư tách riêng.
-• GitHub Pages tiếp tục làm thư viện và mở các đường dẫn cũ. Trang thương mại có bản dựng riêng. Chọn nơi lưu trữ cho phép thương mại, tên miền HTTPS, xác nhận người nhận liên hệ và chính sách vận hành trước khi đưa lên mạng. Giới hạn nền tảng được mô tả tại https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+Chạy npm run payments:report trên máy chủ. Báo cáo đọc SQLite tại chỗ, theo ngày giờ Việt Nam, chỉ hiện số tổng hợp trong môi trường đã chọn. Các trường gồm start (bắt đầu chỉnh sửa từ Studio), preview (mở kiểm tra trước phát hành), paid (lần đầu xác nhận giao dịch), issued (phát hành gồm cả miễn phí và dùng lượt), opened (lần đầu tải nội dung qua link), referred (lần đầu chọn tạo thiệp từ link) và from_card (bắt đầu tạo sau khi theo link trong một giờ, nhận diện bằng cookie tạm). Bảng gross_vnd chỉ cộng đơn phát hành ở trạng thái paid hiện tại. Các bộ đếm sự kiện không dùng để đối soát tài chính. Lượt mở có thể do chính người gửi hoặc trình duyệt xem trước. Không suy ra người nhận duy nhất hay tỷ lệ chuyển đổi theo cá nhân.
 
-3. Kế hoạch tám tuần đề xuất
+Theo dõi theo tuần. Nếu nhiều người bắt đầu nhưng ít mở xem trước, rút ngắn bước nhập ảnh. Nếu bỏ ở thanh toán, kiểm tra thời gian tải và nút chuyển về website. Nếu ít người mở thiệp, kiểm tra QR và trình duyệt nhúng. Nếu khách chọn bộ 3 nhưng ít dùng hết, cải thiện khả năng tìm lại thiệp và số dư lượt trước khi tung thêm khuyến mại.
 
-Tuần 1–2 • Chạy thử có người xác nhận
-- Chốt thời gian phản hồi, khung giờ nhận đơn, số lần chỉnh, hủy và hoàn tiền, thời gian giữ ảnh/ghi âm, kênh yêu cầu xóa. Nêu rõ điều kiện cho khách trước khi khách chuyển tiền.
-- Thử với nhóm nhỏ trên điện thoại thật. Đi hết luồng từ chọn gói, nhận đơn, giao HTML đến mở lại ngoại tuyến. Kiểm tra trường hợp ứng dụng nhắn tin chặn tệp. Ghi lại số phút làm và số lần khách yêu cầu sửa theo gói.
-- Có thể dùng 20 đơn đầu làm mốc rà soát vận hành. Đây là mốc thử đề xuất, chưa đủ để kết luận về thị trường. Nếu gói nhiều ảnh có lãi thấp, thử điều chỉnh giới hạn ảnh hoặc công việc chỉnh sửa trước khi chi tiền quảng cáo.
+4. Thử bán và mở rộng
 
-Tuần 3–4 • Tập trung hóa đơn hàng khi thao tác thủ công bắt đầu gây chậm hoặc sót đơn
-- Dùng tiếp máy chủ Node.js một phiên bản với SQLite trên ổ bền vững. Xem xét chuyển sang PostgreSQL khi cần nhiều máy chủ hoặc có tranh chấp ghi. Không đưa dữ liệu khách vào mã nguồn, thư mục tĩnh hoặc nhật ký phân tích.
-- Máy chủ cấp mã đơn, lưu giá và quyền lợi tại thời điểm đặt. Trạng thái nghiệp vụ gồm chờ xác nhận, đã nhận, đang làm, đã giao, đã hủy. Trạng thái thanh toán có vòng đời riêng. Mã tham chiếu do trình duyệt tạo không cấp quyền đọc đơn.
-- Xây trang quản trị có phân quyền, sao lưu và thử phục hồi. Cho khách tra cứu qua liên kết xác thực có hạn. Nghiệm thu bằng tình huống hai người cùng sửa đơn, khách xem đơn người khác, sửa giá sau khi đặt và gửi lại cùng một yêu cầu.
-
-Tuần 5–6 • Đánh giá SePay trước khi tăng lượng khách
-- Chạy trọn luồng Sandbox trên tên miền thử ngay khi có thông tin tích hợp. Xác nhận phí, lịch đối soát, chính sách hoàn tiền và cách giải quyết mất quyền. Chỉ chạy thật sau khi đã nghiệm thu và được phép mở bán.
-- Máy chủ tính lại giá, khởi tạo giao dịch, xác thực thông báo từ cổng và đối chiếu số tiền, tiền tệ, mã đơn trước khi ghi nhận. Mỗi giao dịch chỉ kích hoạt giao hàng một lần. Trang khách quay về chỉ hiển thị kết quả đã xác minh.
-- Kiểm thử thanh toán hủy, chậm, sai tiền, thông báo lặp, mất kết nối và hoàn tiền. Đối soát thủ công trước khi mở cho khách thật. Tham khảo hướng dẫn OWASP tại https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Payment_Gateway_Integration_Cheat_Sheet.html
-
-Tuần 7–8 • Giao thiệp qua liên kết riêng
-- Thiết lập kho tệp riêng và quyền đọc theo từng đơn. Tạo liên kết ngẫu nhiên có hạn và có thể thu hồi, tùy chọn xác thực người nhận. QR chỉ trỏ tới liên kết đó. Giữ phương án tải HTML cho người muốn xem lại ngoại tuyến.
-- Thống nhất thời hạn lưu với khách, xóa tệp hết hạn và kiểm tra quy trình theo yêu cầu. Thử truy cập sau khi thu hồi, khôi phục bản sao lưu và gửi lại khi email lỗi. Không coi mã thiệp công khai, robots.txt hay noindex là cơ chế bảo vệ ảnh.
-- Không thu hồi được bản HTML đã tải về. Giải thích điều này trước khi khách chọn cách nhận.
-
-Sau tám tuần
-Ưu tiên mẫu dành cho dịp mới theo nhu cầu hỏi mua thực tế. Chỉ thêm tài khoản khi khách cần chỉnh lại hoặc đặt lần hai trên nhiều thiết bị. Xem xét giỏ hàng khi đã có nhu cầu mua nhiều thiệp trong một lần. Hoãn điểm thưởng, mã giảm giá và chương trình thành viên cho đến khi biết biên lợi nhuận và tỷ lệ quay lại.
-
-4. Đo lường và tiêu chí quyết định
-
-Mã giao diện phát sự kiện nội bộ birthday:store trên window với hai trường action và item. Chưa gắn dịch vụ bên thứ ba, không lưu lịch sử phân tích. Chỉ nối bộ thu sau khi đã chốt phạm vi dữ liệu và cách xin phép. Không thu thập nội dung thiệp, mã BFY, URL email, ảnh hoặc ghi âm. Không ghi lại màn hình Studio và biểu mẫu đặt hàng.
-
-• view_template, demo_open, favorite_added, open_studio dùng mã mẫu kèm phiên bản.
-• review_order dùng mã gói. contact_click dùng mã kênh liên hệ. Hai sự kiện này chỉ phản ánh thao tác giao diện.
-• Đối chiếu riêng số bản soạn khách thực sự gửi, đơn được nhận, tiền đã thu và số đơn đã giao theo gói. Không dùng lượt bấm để tính doanh thu.
-
-Mỗi tuần so sánh
-• Với gói tự làm, theo dõi số đơn đã thanh toán theo gói, tỷ lệ từ tạo đơn đến trả tiền, số phiên mua lại để nâng cấp và yêu cầu hỗ trợ. Tách đơn mới và nâng cấp. Chỉ ghi nhận đúng phần tiền nâng cấp. Nếu nhu cầu gói giữa yếu, trước hết kiểm tra mức dễ hiểu của demo ảnh và lý do dừng ở thanh toán. Theo dõi số khách quay lại tạo thiệp ở mốc 30 và 90 ngày nếu đã có cách đo phù hợp và được đồng ý.
-• Tỷ lệ chốt = đơn đã trả tiền chia cho yêu cầu hợp lệ thực nhận.
-• Tỷ lệ đúng hẹn = đơn đã giao đúng hạn chia cho tất cả đơn đến hạn, bao gồm đơn trễ chưa giao.
-• Lãi đóng góp mỗi đơn = tiền thực thu trừ hoàn tiền, phí thanh toán, chi phí lưu trữ trực tiếp và thời gian làm nhân với chi phí một giờ.
-• Tách riêng từng gói và nhìn cả số đơn tuyệt đối. Nếu ít người chọn gói, cải thiện mô tả và mẫu thật. Nếu nhiều người soạn nhưng ít yêu cầu được gửi, xem lại bước chuyển sang ứng dụng liên hệ. Nếu đơn tăng nhưng trễ hẹn, ưu tiên quản lý đơn và năng lực giao.
-
-5. Kiểm chứng trước khi xuất bản
-
-Chạy các lệnh trong README. Kiểm tra cả trang chủ, bộ sưu tập, bốn trang chi tiết, Studio và ba gói dịch vụ. Bộ thử cửa hàng kiểm tra độ rộng 320, 375, 390, 768, 1024 và 1440 px trong Chrome, có kiểm tra tự động khả năng tiếp cận cho từng loại trang. Bài thử không gửi tin nhắn hay thực hiện giao dịch.
-
-Trên bản dựng kiểm thử dùng tên miền giả, Lighthouse di động cho trang chủ đạt Accessibility 100, Best Practices 100 và SEO 100, CLS khoảng 0,05 trong lần chạy cục bộ. Bản xem trước không có STOREFRONT_URL chủ động đặt noindex, điểm SEO đo được là 63. Chưa đo điểm Performance hay xác nhận trải nghiệm trên mạng di động thực tế. Khi triển khai, đo lại trên tên miền chính thức và theo dõi LCP, INP và CLS trên thiết bị thật. Mục tiêu đề xuất là LCP ≤ 2,5 giây, INP ≤ 200 ms và CLS ≤ 0,1.
+Sau khi nghiệm thu, thử chiến dịch theo dịp 14/2 và 8/3 với một nhóm nhỏ. Chỉ đăng phản ứng của người nhận đã đồng ý. Thử đối tác tiệm hoa bằng QR in kèm quà và theo dõi chi phí hỗ trợ. Mốc xem xét mở rộng là khoảng 100 đơn mỗi tháng trong ba tháng liên tiếp với lãi đóng góp dương. Bắt đầu với người Việt ở nước ngoài rồi mới dịch sang tiếng Anh. Xác minh lại điều kiện mở tài khoản, chi trả, thuế và phí theo quốc gia trước khi chọn cổng quốc tế.

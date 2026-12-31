@@ -6,7 +6,13 @@ const { gateway, matchOrder, approved } = require("./sepay.cjs");
 const { ledger, failure, random } = require("./ledger.cjs");
 const root = path.resolve(__dirname, "../dist/checkout");
 
-async function jsonBody(req) {
+const { deliver, attachment } = require("./delivery.cjs");
+async function jsonBody(req, limit = 32768) {
+  if (Number(req.headers["content-length"]) > limit)
+    throw failure(
+      413,
+      "Thiệp quá lớn. Hãy giảm dung lượng ảnh hoặc lời thoại.",
+    );
   if (
     req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -16,7 +22,7 @@ async function jsonBody(req) {
   let bytes = 0;
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 32768) throw failure(413, "Dữ liệu quá lớn.");
+    if (bytes > limit) throw failure(413, "Dữ liệu quá lớn.");
     chunks.push(chunk);
   }
   try {
@@ -26,11 +32,12 @@ async function jsonBody(req) {
   throw failure(400, "Dữ liệu không hợp lệ.");
 }
 
-function application({ provider, file, site = root, preview }) {
+function application({ provider, file, site = root, preview, send }) {
   if (!fs.existsSync(path.join(site, "payment/index.html")))
     throw Error("Hãy chạy npm run payments:build trước.");
-  const storage = ledger(file, provider);
+  const storage = ledger(file, provider, send);
   const shells = new Map();
+  let activeUploads = 0;
   const secure = provider.origin.startsWith("https://");
   const cookie = secure ? "__Host-bfy" : "bfy_demo";
   const expectedOrigin = new URL(provider.origin).origin;
@@ -108,17 +115,67 @@ function application({ provider, file, site = root, preview }) {
     const owner = storage.account(session);
     if (!post && route === "/api/offers") {
       if (!session) setSession(res, random());
-      return { ...storage.offers(owner), mode: provider.mode };
+      return {
+        ...storage.offers(owner),
+        mode: provider.mode,
+        emailEnabled: !!storage.email,
+      };
     }
     if (!session)
       throw failure(
         401,
         "Mở bằng trình duyệt đã thanh toán hoặc khôi phục quyền sử dụng.",
       );
-    const body = post && (await jsonBody(req));
+    if (post && route === "/api/event") {
+      const { action } = await jsonBody(req);
+      if (["start", "preview"].includes(action)) storage.pub.track(action);
+      if (
+        action === "start" &&
+        (req.headers.cookie || "").split(/;\s*/).includes("bfy_ref=1")
+      ) {
+        storage.pub.track("from_card");
+        res.setHeader(
+          "Set-Cookie",
+          "bfy_ref=; HttpOnly; SameSite=Lax; Path=/api/event; Max-Age=0",
+        );
+      }
+      return { success: true };
+    }
     if (post && route === "/api/checkout") {
-      const row = storage.create(session, body);
-      return { invoice: row.invoice, ...provider.checkout(row) };
+      if (activeUploads >= 3)
+        throw failure(
+          429,
+          "Nhiều thiệp đang xử lý. Vui lòng thử lại sau vài giây.",
+        );
+      activeUploads++;
+      try {
+        const body = await jsonBody(req, 22000000);
+        const { order: row, id } = await storage.pub.create(session, body);
+        if (id) return { id };
+        return { invoice: row.invoice, ...provider.checkout(row) };
+      } finally {
+        activeUploads--;
+      }
+    }
+    const body = post && (await jsonBody(req));
+    if (post && route === "/api/email" && storage.email) {
+      const next = await storage.email(session, body);
+      if (next) setSession(res, next);
+      return { verified: !!next };
+    }
+    const item = route.match(/^\/api\/cards\/([\w-]{43})\/(qr|html|remove)$/);
+    if (item) {
+      if (post && item[2] === "remove")
+        return storage.pub.remove(owner, item[1]);
+      if (!post && item[2] !== "remove")
+        return attachment(
+          storage.pub,
+          item[1],
+          owner,
+          item[2],
+          provider.origin,
+          res,
+        );
     }
     if (post && route === "/api/backup")
       return { code: storage.backup(session) };
@@ -133,6 +190,8 @@ function application({ provider, file, site = root, preview }) {
       if (!shells.has(key)) shells.set(key, cardForPlan(access.plan));
       return { ...access, shell: shells.get(key) };
     }
+    const discard = route.match(/^\/api\/orders\/(BFY[A-F0-9]{20})\/discard$/);
+    if (post && discard) return storage.pub.discard(owner, discard[1]);
     const match = route.match(/^\/api\/orders\/(BFY[A-F0-9]{20})$/);
     if (match) {
       let row = storage.find(match[1]);
@@ -153,19 +212,19 @@ function application({ provider, file, site = root, preview }) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     try {
+      if (route.startsWith("/g/") && ["GET", "HEAD"].includes(req.method))
+        return deliver(storage.pub, route, res);
       if (preview && route.startsWith("/api/demo/"))
         return await preview(req, res, route);
       const data = await handle(req, res, route);
-      res.end(JSON.stringify(data));
+      if (!res.writableEnded) res.end(JSON.stringify(data));
     } catch (e) {
       if (!e.status) console.error("Payment error", e.code || "internal");
-      res
-        .writeHead(e.status || 500)
-        .end(
-          JSON.stringify({
-            error: e.status ? e.message : "Hệ thống đang bận. Hãy thử lại sau.",
-          }),
-        );
+      res.writeHead(e.status || 500).end(
+        JSON.stringify({
+          error: e.status ? e.message : "Hệ thống đang bận. Hãy thử lại sau.",
+        }),
+      );
     }
   }
   const server = createServer(site, api);
@@ -181,12 +240,12 @@ if (require.main === module) {
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   const file = path.join(folder, provider.mode + ".sqlite");
   const port = Number(process.env.PORT || 4176);
-  application({ provider, file }).listen(
-    port,
-    process.env.HOST || "127.0.0.1",
-    () => {
-      console.log("Birthday For You · SePay", provider.mode, "·", port);
-    },
-  );
+  application({
+    provider,
+    file,
+    send: require("./recovery.cjs").mailer(process.env),
+  }).listen(port, process.env.HOST || "127.0.0.1", () => {
+    console.log("Birthday For You · SePay", provider.mode, "·", port);
+  });
 }
 module.exports = { application, root };

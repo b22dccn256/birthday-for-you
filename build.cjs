@@ -25,7 +25,7 @@ const {
   applyTheme,
 } = require("./src/themes/registry.cjs");
 const { imageData } = require("./src/template-engine/asset-resolver.cjs");
-function decorations() {
+function decorations(encode = data) {
   const vector = (file, style) => {
     const svg = read(file);
     return {
@@ -38,12 +38,12 @@ function decorations() {
     fallbacks: Object.fromEntries(
       ["FALLBACK", "UNLIT", "parcel"].map((file) => [
         file.toLowerCase(),
-        'src="' + data("assets/" + file + ".png", "image/png") + '"',
+        'src="' + encode("assets/" + file + ".png", "image/png") + '"',
       ]),
     ),
     crystal: {
       ornament: '<canvas id="jewel"></canvas>',
-      stamp: "url(" + data("assets/jewel.png", "image/png") + ")",
+      stamp: "url(" + encode("assets/jewel.png", "image/png") + ")",
       design: "",
     },
     blossom: vector("src/themes/sakura.svg", "src/themes/sakura.css"),
@@ -54,11 +54,11 @@ function decorations() {
     snowman: {
       mascot:
         '<img class="man" src="' +
-        data("assets/snow.png", "image/png") +
+        encode("assets/snow.png", "image/png") +
         '" alt="Người tuyết đội mũ len xanh">',
       mittens:
         '<img class="mittens" src="' +
-        data("assets/mittens.png", "image/png") +
+        encode("assets/mittens.png", "image/png") +
         '" alt="">',
       design: "",
     },

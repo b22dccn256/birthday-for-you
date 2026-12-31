@@ -1,59 +1,56 @@
 BIRTHDAY FOR YOU
-Thanh toán SePay và cấp quyền sử dụng mẫu bánh và thư
-
-PHẠM VI
-
-Bản máy chủ phục vụ cả trang web và API trên cùng tên miền. Các gói tự làm dùng selfPrice trong shop/catalog.json. Khách trả một lần, tạo lại nhiều thiệp cùng mẫu, có thể nâng cấp bằng phần chênh lệch. Bốn mẫu 3D trong Studio vẫn miễn phí. Gói price là dịch vụ làm hộ, tiếp tục chốt từng đơn qua liên hệ.
-
-Lá thư      29.000 ₫    Bánh, thư, chữ ký và ba màu
-Kỷ niệm     49.000 ₫    Thêm tối đa 6 ảnh
-Lời thương  79.000 ₫    Tối đa 12 ảnh và một lời nhắn thoại
-
-Ví dụ, sau khi mua Kỷ niệm, khách quay lại bằng cùng trình duyệt hoặc khôi phục quyền, rồi trả thêm 30.000 ₫ để mở Lời thương. Máy chủ giữ giá và quyền lợi tại lúc tạo đơn. Đừng đổi mã hoặc thứ tự các gói đã bán. Khi thay giá cần xét quyền nâng cấp của người mua trước đây, dựng lại giao diện và khởi động lại máy chủ cùng phiên bản.
+Phát hành thiệp bằng link và QR qua SePay
 
 1. THỬ TRÊN MÁY
 
-Chạy lần lượt trong thư mục dự án với Node.js 22.14 trở lên và Chrome. Với PowerShell có thể dùng npm.cmd.
+Dùng Node.js 22.14 trở lên và Chrome. Trong PowerShell, chạy lần lượt từ thư mục dự án.
 
-    npm ci
-    npm run payments:build
-    npm run test:payments
-    npm run payments:demo
+    npm.cmd ci
+    npm.cmd run payments:build
+    npm.cmd run test:payments
+    npm.cmd run payments:demo
 
-Mở http://127.0.0.1:4177/shop/ rồi thử thanh toán hoặc hủy. Bản mô phỏng chỉ nghe trên máy cục bộ, tự phát IPN giả qua HTTP, sử dụng bộ nhớ và mất đơn khi dừng. Không cần tài khoản và không kết nối SePay. Không công khai cổng này. Bản chạy trên cổng 4174 chỉ nhận bản soạn làm hộ.
+Mở http://127.0.0.1:4177/shop/ trên cùng máy. Bản này giả lập cả trang thanh toán và IPN, không kết nối SePay, không gửi email. Dữ liệu mất khi dừng máy chủ. Không công khai cổng 4177. QR chứa địa chỉ cục bộ nên hãy thử quét trên điện thoại ở bước 2.
 
-2. KẾT NỐI CỔNG THANH TOÁN SEPAY SANDBOX
+• Thử Bánh và thư. Điền tên và lời chúc, xem trước và xác nhận chia sẻ. Nhận ngay link và QR 7 ngày có logo.
+• Chọn mẫu 3D, cá nhân hóa trong Studio, kiểm tra bản xem trước có dấu nhận diện. Chọn gói, lưu mã khôi phục, xác nhận quyền chia sẻ và thử thanh toán. Một thiệp 29.000 ₫ giới hạn 6 ảnh, 30 ngày. Trọn vẹn 49.000 ₫ cho 12 ảnh, lời thoại, 1 năm, hẹn giờ, tải HTML và không logo.
+• Thử Bộ 3 giá 119.000 ₫. Sau khi thanh toán, thiệp đầu được phát hành, còn hai lượt Trọn vẹn trong 12 tháng tính từ khi trả tiền. Ở lần kế tiếp, chọn dùng lượt có sẵn. Kiểm tra không mở SePay và không phát sinh thêm tiền. Hạn mỗi link tính từ lúc phát hành, kể cả khi hẹn giờ.
+• Trong Thiệp của tôi, sao chép link, tải QR và thử mở link trong trình duyệt khác. Thử xóa một thiệp. Link ngừng hoạt động ngay, không hoàn lượt. Thay đổi bản nháp sau khi phát hành không sửa bản đã gửi.
+• Gói làm hộ từ 99.000 đến 199.000 ₫ vẫn nhận qua liên hệ. Bản tĩnh cổng 4174 chỉ nhận yêu cầu làm hộ. GitHub Pages giữ thư viện, ảnh và /tran/.
 
-Dùng máy chủ chạy Node với HTTPS qua reverse proxy và ổ đĩa bền vững. Cần giữ mã máy chủ, thư mục shop và các phụ thuộc khi chạy. Không công khai thư mục dự án, thư mục dữ liệu, .env hoặc toàn bộ dist. Máy chủ chỉ phục vụ giao diện từ dist/checkout và các API cần thiết. GitHub Pages chỉ giữ bản thư viện miễn phí.
+2. KẾT NỐI SEPAY SANDBOX
 
-• Lấy MERCHANT ID và SECRET KEY của Sandbox trên Cổng thanh toán SePay. Lưu bí mật trong trình quản lý biến môi trường của máy chủ hoặc tệp .env riêng, theo mẫu .env.example. Không gửi khóa trong trò chuyện, đưa vào Git hoặc trình duyệt.
-• STOREFRONT_URL là URL HTTPS ở gốc tên miền, có dấu gạch chéo cuối, ví dụ https://shop.example.com/. Thay tên miền ví dụ bằng tên miền đúng. Dùng cùng URL khi dựng và chạy máy chủ.
-• Đặt SEPAY_ENV=sandbox. Dùng SEPAY_MERCHANT_ID và SEPAY_SECRET_KEY để ký yêu cầu thanh toán và gọi API tra cứu đơn.
-• Trong mục cấu hình IPN của Cổng thanh toán, bật xác thực SECRET_KEY. Đặt SEPAY_IPN_SECRET theo khóa riêng của IPN. Đăng ký POST https://shop.example.com/api/sepay/ipn trên đúng tên miền của bạn. Giữ nguyên header X-Secret-Key và JSON tại proxy. Chọn sự kiện ORDER_PAID và TRANSACTION_VOID nếu có lựa chọn. Webhook biến động số dư tài khoản ngân hàng là một giao thức khác.
-• PAYMENT_DATA_DIR trỏ tới thư mục riêng trên ổ dữ liệu bền vững ngoài dist. Mặc định là ./payment-data. Tách máy chủ thử và thật, mỗi môi trường có tệp SQLite riêng. Dùng một phiên bản máy chủ cho mỗi cơ sở dữ liệu. Node 22 có thể báo node:sqlite đang thử nghiệm.
-• Chạy npm run payments:build rồi npm run payments:serve. Mặc định tiến trình nghe tại 127.0.0.1 cổng 4176. Chuyển tiếp cả trang và /api/ từ tên miền HTTPS đến tiến trình này. Giữ nguyên Origin, Cookie và Set-Cookie. Không cache API hay bật ghi log nội dung yêu cầu. Đặt giới hạn tần suất tại proxy cho API công khai và giám sát lỗi IPN. Dùng tên miền riêng cho thử nghiệm và giới hạn truy cập của khách thử, đồng thời bảo đảm SePay truy cập được IPN.
+Dùng máy chủ Node với HTTPS ở gốc tên miền, có ổ đĩa bền vững. Giữ mã máy chủ, tài sản của các mẫu và phụ thuộc để dựng thiệp theo yêu cầu. Chỉ công khai qua tiến trình payments/server.cjs. Không phục vụ thẳng thư mục dự án, .env, SQLite hay toàn bộ dist.
 
-3. KIỂM TRA TRƯỚC KHI MỞ BÁN
+• Đặt biến môi trường riêng trên máy chủ theo .env.example. SEPAY_ENV=sandbox. Lấy SEPAY_MERCHANT_ID và SEPAY_SECRET_KEY của Sandbox từ Cổng thanh toán SePay. Không gửi khóa qua chat, không lưu vào Git hoặc mã phía trình duyệt.
+• STOREFRONT_URL chỉ là địa chỉ gốc, ví dụ https://shop.example.com/. Không thêm /api/sepay/ipn vào biến này. Dùng cùng tên miền khi dựng và chạy. Nếu dùng tunnel tạm, trỏ đến http://127.0.0.1:4176 và cập nhật cả địa chỉ gốc lẫn IPN khi tên miền đổi. Link và QR đã gửi theo địa chỉ cũ sẽ mất hiệu lực nếu tắt tunnel.
+• Mở Cổng thanh toán → Cấu hình → IPN của đúng môi trường. Đăng ký POST https://shop.example.com/api/sepay/ipn trên tên miền của bạn. Chọn xác thực SECRET_KEY, đặt SEPAY_IPN_SECRET trùng khóa IPN, khác khóa ký đơn. Giữ nguyên X-Secret-Key và JSON qua proxy. Chọn ORDER_PAID và TRANSACTION_VOID nếu được chọn. IPN này thuộc Cổng thanh toán, khác webhook biến động số dư.
+• PAYMENT_DATA_DIR đặt ngoài dist, mặc định ./payment-data. Mỗi môi trường và đơn vị SePay cần sổ riêng. Sao lưu SQLite nhất quán, bao gồm dữ liệu chưa ghi từ WAL, trước khi nâng cấp. Giữ cùng tên miền và thư mục dữ liệu để nhận diện khách cũ. Bản mới thêm bảng khi khởi động, giữ quyền bánh và thư đã mua hợp lệ trong Thiệp của tôi. Không còn bán quyền cũ.
+• Nếu muốn khôi phục bằng email, đặt SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS và SMTP_FROM. Cổng 465 dùng TLS ngay khi kết nối. Kiểm tra người gửi trước khi bật. Khi bỏ trống SMTP_HOST, giao diện chỉ dùng mã khôi phục.
+• Chạy npm.cmd run payments:build rồi npm.cmd run payments:serve. Mặc định nghe trên 127.0.0.1 cổng 4176. Chuyển tiếp toàn bộ trang gồm /api/, /g/ và /art/ qua proxy HTTPS. Giữ Origin, Cookie và Set-Cookie. Cho phép yêu cầu tạo đơn tối đa 22.000.000 byte. Không cache /api/ hoặc /g/. Tránh ghi nhật ký nội dung, cookie, khóa và URL có mã thiệp. Giới hạn lưu lượng và tần suất tạo đơn, thử khôi phục và gửi OTP tại proxy. Đặt Sandbox trên tên miền thử hạn chế khách truy cập, bảo đảm SePay gửi được IPN.
+• Dùng một tiến trình cho mỗi sổ. Node có thể cảnh báo node:sqlite đang thử nghiệm. Theo dõi dung lượng, lỗi ứng dụng và nhật ký IPN. Chạy npm.cmd run payments:report trong môi trường máy chủ để xem thống kê tổng hợp. Số liệu mô phỏng trong bộ nhớ không ghi vào sổ.
 
-□ Từ /shop/ thử cả ba gói và hai bước nâng cấp. Kiểm tra số tiền ở SePay khớp với bảng giá. Đối chiếu mã đơn, mã giao dịch và trạng thái trên trang quản lý SePay. Thử hủy và quay lại bằng nút Back.
-□ Kiểm tra IPN trả HTTP 200 khi đúng. Sau khi xác nhận, /payment/ chuyển đến /my-templates/. Nếu về trước IPN, trang kiểm tra lại trong khoảng hơn một phút. Có thể kiểm tra thủ công hoặc vào Mẫu của tôi để xem đơn đang chờ. Đừng thanh toán lại khi chưa rõ trạng thái.
-□ Kiểm tra thanh toán khi đóng tab sớm, IPN lặp hoặc đến muộn, IPN sai khóa, chậm tra cứu, hủy sau khi trả tiền và mở URL trên trình duyệt khác. Không lấy tham số result=success, mã BFY hoặc ảnh chụp làm bằng chứng cấp quyền.
-□ Tạo mã khôi phục, thử chuyển quyền sang trình duyệt khác, sau đó tạo mã mới. Thử mở thiệp HTML khi ngoại tuyến, với ảnh và âm thanh của chính người thử. Xác nhận phiên cũ mất quyền tải mẫu mới sau chuyển quyền.
-□ Nghiệm thu sao lưu và khôi phục SQLite nhất quán, kể cả khi dùng WAL. Thử khởi động lại. Chuẩn bị phương án xử lý đơn trùng, tranh chấp, hoàn tiền và mất quyền. Công bố điều kiện dùng lại mẫu, chính sách hoàn tiền, thời gian lưu dữ liệu và kênh hỗ trợ. Rà soát quyền thương mại của tài sản trước khi công bố trên miền bán hàng.
-□ Sau khi hoàn tất Sandbox và sẵn sàng nhận tiền, cấu hình môi trường production riêng, thay thông tin đơn vị, khóa IPN, địa chỉ thật và đăng ký lại IPN trên SePay. Dựng và chạy lại. Giữ cơ sở dữ liệu production độc lập. Chỉ mở bán sau khi xác nhận cấu hình.
+3. KIỂM TRA TỪ ĐẦU ĐẾN CUỐI
 
-4. CẤP QUYỀN VÀ VẬN HÀNH
+□ Tạo đơn ngay từ /shop/ trên địa chỉ HTTPS. Kiểm tra mã BFY, giá và trạng thái ở SePay. Trên trang do SePay quản lý, thử lưu QR thanh toán hoặc dùng ảnh chụp màn hình nếu ứng dụng ngân hàng hỗ trợ đọc từ ảnh. QR tải trong Thiệp của tôi chỉ dùng để mở thiệp.
+□ Kiểm tra IPN của chính đơn này trả HTTP 200. Nếu 401, kiểm tra môi trường, X-Secret-Key, SEPAY_IPN_SECRET và khởi động lại tiến trình. IPN mẫu không gắn với mã đơn trên máy chủ chưa đủ chứng minh đã phát hành thiệp.
+□ Khi thanh toán thành công, /payment/ dẫn về /my-templates/. Nếu khách quay lại trước IPN, trang thử kiểm tra lại. Nếu quá lâu hãy kiểm tra đơn đang chờ, không chuyển tiền lần nữa. Máy chủ xác thực IPN và tra cứu đơn, đối chiếu số tiền VND, mã đơn, PAYMENT đã APPROVED và trạng thái CAPTURED. Đường dẫn quay về, ảnh chụp hay thông báo trên điện thoại không cấp quyền.
+□ Thử hủy, đóng tab sớm, nhận IPN trùng, IPN chậm, IPN sai khóa, hẹn giờ và gửi link qua Zalo hoặc Messenger trên iPhone và Android. Kiểm tra HTML tải về ở chế độ ngoại tuyến. TRANSACTION_VOID hợp lệ thu hồi link và lượt của đơn. Hoàn tiền cần người bán xử lý với SePay. Chưa có đối soát nền hoặc trang quản trị.
+□ Xác minh email trước khi đổi máy hoặc tạo mã khôi phục và cất riêng. Cookie HttpOnly nhận diện phiên trong một năm. Khôi phục sang hồ sơ trình duyệt trống sẽ vô hiệu hóa phiên cũ. Mã khôi phục dùng một lần, tạo mã mới hủy mã cũ. OTP email hết hạn sau 10 phút, tối đa 5 lần thử. Sổ chỉ giữ giá trị băm của email, mã khôi phục và phiên. Liên hệ hỗ trợ nếu mất mọi cách khôi phục.
 
-Máy chủ ký đơn theo giá đã tra trong danh mục. Máy chủ xác thực IPN rồi đối chiếu mã, tiền VND, giao dịch PAYMENT đã APPROVED và đơn CAPTURED với API chi tiết của SePay. Khi thiếu IPN, người mua có thể yêu cầu tra cứu lại đơn của mình. Nếu tra cứu hoặc thông báo thất bại và người mua đã rời trang, cần theo dõi và đối soát đơn chờ. Chưa có tác vụ đối soát nền hay trang quản trị.
+4. DỮ LIỆU VÀ ĐIỀU KIỆN MỞ BÁN
 
-Khi nhận TRANSACTION_VOID hợp lệ, máy chủ vô hiệu hóa quyền từ đơn đó và các nâng cấp phụ thuộc vào đơn đó. Quy trình hoàn tiền do người bán xử lý riêng với SePay. Tệp HTML đã tải xuống vẫn sử dụng được và có thể được sao chép.
+Bản gửi gồm lời chúc và tệp cần dùng được tải lên khi khách đồng ý tạo đơn hoặc phát hành. Máy chủ dựng từ mẫu nội bộ. Ảnh được thu nhỏ tối đa 1.600 px mỗi chiều, lời thoại tối đa 5 MB, dữ liệu sau xử lý tối đa 16 MB. Bất kỳ ai có link đều có thể xem trong thời gian mở. Tệp tải về hoặc bản sao do người nhận giữ không thể thu hồi.
 
-Cookie HttpOnly của trình duyệt nhận diện người mua, có thời hạn một năm. Mã khôi phục dùng một lần chuyển quyền sang trình duyệt khác. Tạo mã mới làm mất hiệu lực mã cũ. Cơ sở dữ liệu chỉ giữ giá trị băm của mã và phiên. Khách nên lưu mã trước khi rời trang và tạo lại sau lần khôi phục. Nếu mất cả cookie và mã, cần hỗ trợ và xác minh riêng. Chưa có khôi phục tự động qua email.
+Trong Thiệp của tôi, khách có thể xóa nội dung đơn chờ. Việc xóa nội dung không hủy giao dịch SePay. Máy chủ chặn link hết hạn ngay, dọn nội dung đã hết hạn và đơn chưa phát hành quá 24 giờ khi khởi động và mỗi giờ. Nếu xác nhận tiền đến sau khi nội dung bị dọn, khách có lượt để tạo lại. Giữ sổ giao dịch và thống kê riêng với nội dung. Áp dụng thời hạn lưu cho cả bản sao lưu. Tổ chức đối soát đơn chờ và hỗ trợ hoàn tiền định kỳ.
 
-Lời chúc, tên, chữ ký và màu được giữ tạm trong sessionStorage của tab lúc sang thanh toán. Trình chỉnh sửa đọc và xóa bản tạm khi khách đã được cấp quyền. Không lưu ảnh và âm thanh lên máy chủ. Tệp ảnh JPG, PNG hoặc WebP và tệp thoại MP3 hoặc WAV được nhúng vào HTML trên thiết bị, tổng tối đa 15 MB. Người nhận tệp có thể đọc toàn bộ nội dung.
+Bốn mẫu 3D hiện có commercialRights ở trạng thái pending. Cho phép thử toàn bộ trong mô phỏng và Sandbox. Production chỉ cho phép mẫu có approved trong hồ sơ mẫu tại đúng phiên bản. Bộ 3 chỉ được bán khi toàn bộ mẫu được duyệt. Không đổi trạng thái trước khi lưu và kiểm tra bằng chứng cho phép phân phối thương mại. Khi thay đổi mẫu hoặc giá, giữ bản cũ để các thiệp đã gửi còn mở được, dựng lại và khởi động lại cùng phiên bản.
+
+Trước khi mở bán, rà soát nghĩa vụ pháp lý, nội dung điều khoản, thông tin người bán, hỗ trợ, hoàn tiền và bảo mật. Nghiệm thu khôi phục dữ liệu và tiến trình HTTPS hoạt động liên tục. Chỉ sau khi sẵn sàng mới cấu hình Production riêng với tên miền ổn định, khóa và IPN riêng. Không chuyển cơ sở dữ liệu Sandbox sang Production.
 
 TÀI LIỆU GỐC
 
+Luồng thanh toán https://developer.sepay.vn/vi/cong-thanh-toan/luong-thanh-toan
 Môi trường thử https://developer.sepay.vn/vi/cong-thanh-toan/sandbox
 Ký đơn https://developer.sepay.vn/vi/cong-thanh-toan/API/don-hang/form-thanh-toan
 Thông báo https://developer.sepay.vn/vi/cong-thanh-toan/IPN

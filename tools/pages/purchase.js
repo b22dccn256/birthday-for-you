@@ -32,37 +32,46 @@
       );
     return data;
   }
-  async function prices() {
-    const { plans, current } = await get("api/offers");
-    if (!current) return;
-    for (const link of document.querySelectorAll("#self .plan a")) {
-      const tier = new URL(link.href).searchParams.get("plan");
-      const plan = plans.find((p) => p.id === tier);
-      if (!plan) continue;
-      const card = link.closest(".plan");
-      const active = current.plan.id === tier;
-      card.classList.toggle("featured", active);
-      card.querySelector(".recommend")?.remove();
-      card.querySelector("strong").textContent = active
-        ? "Đã mua"
-        : plan.included
-          ? "Đã bao gồm"
-          : "Thêm " + money(plan.due);
-      if (plan.included) link.href = owned;
-      link.className = active ? "primary" : "play";
-      link.textContent = plan.included ? "Mở mẫu đã mua" : "Nâng gói";
-      link.setAttribute(
-        "aria-label",
-        link.textContent +
-          " " +
-          (plan.included ? current.plan.name : plan.name),
-      );
-    }
-  }
-  function account({ current, latest }) {
+  function account({ current, latest, cards, credits, emailEnabled, pending }) {
+    const hasAccess = current || cards.length || credits.length || latest;
     el("account-help").hidden = false;
-    el("restore-help").hidden = !!current;
-    el("backup-help").hidden = !current && !latest && page !== "checkout";
+    el("restore-help").hidden = !!hasAccess;
+    el("backup-help").hidden = !hasAccess && page !== "checkout";
+    el("email-help").hidden = !emailEnabled;
+    if (emailEnabled && location.hash === "#email-help") {
+      el("email-help").open = true;
+      requestAnimationFrame(() => el("email-help").scrollIntoView());
+    }
+    el("verify-email").onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const { email, code } = form.elements;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const result = await get("api/email", {
+          email: email.value.trim(),
+          code: code.hidden ? undefined : code.value.trim(),
+        });
+        if (result.verified) {
+          location.replace(owned + "?verified=1");
+          return;
+        }
+        email.readOnly = true;
+        code.hidden = false;
+        code.required = true;
+        code.focus();
+        button.textContent = "Xác nhận";
+        el("help-status").textContent =
+          "Kiểm tra hộp thư. Không chia sẻ mã này.";
+      } catch (e) {
+        el("help-status").textContent = e.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+    if (emailEnabled && query.get("verified") === "1")
+      el("help-status").textContent = "Đã xác nhận email trên trình duyệt này.";
     el("backup").onclick = async () => {
       el("backup").disabled = true;
       el("recovery-key").hidden = true;
@@ -93,18 +102,41 @@
         btn.disabled = false;
       }
     };
-    if (latest && page !== "payment") {
-      const link = document.createElement("a");
-      link.href = "../payment/?invoice=" + latest.invoice;
-      link.textContent = "Kiểm tra đơn " + latest.invoice;
-      el("pending").append(
-        "Bạn còn đơn " +
-          money(latest.amount) +
-          " đang chờ. Nếu đã chuyển tiền, đừng thanh toán lại. ",
-        link,
-      );
-      el("pending").hidden = false;
-    }
+    if (page !== "payment")
+      for (const latest of pending) {
+        const link = document.createElement("a");
+        link.href = "../payment/?invoice=" + latest.invoice;
+        link.textContent = "Kiểm tra đơn " + latest.invoice;
+        const discard = document.createElement("button");
+        discard.className = "service-link";
+        discard.textContent = "Xóa nội dung đơn chờ";
+        discard.onclick = async () => {
+          if (
+            !confirm(
+              "Xóa bản gửi trên máy chủ? Thao tác này không hủy giao dịch SePay. Nếu tiền đến sau, bạn sẽ có lượt tạo lại thiệp.",
+            )
+          )
+            return;
+          discard.disabled = true;
+          try {
+            await get("api/orders/" + latest.invoice + "/discard", {});
+            location.reload();
+          } catch (e) {
+            el("help-status").textContent = e.message;
+            discard.disabled = false;
+          }
+        };
+        el("pending").append(
+          "Bạn còn đơn " +
+            money(latest.amount) +
+            " đang chờ. Nếu đã chuyển tiền, đừng thanh toán lại. ",
+          link,
+          " · ",
+          discard,
+          document.createElement("br"),
+        );
+        el("pending").hidden = false;
+      }
   }
   function confirmation() {
     el("confirmation").hidden = false;
@@ -112,7 +144,7 @@
     const progress = el("progress");
     if (!/^BFY[A-F0-9]{20}$/.test(invoice || "")) {
       progress.textContent =
-        "Mã đơn không hợp lệ. Hãy mở Mẫu của tôi để kiểm tra.";
+        "Mã đơn không hợp lệ. Hãy mở Thiệp của tôi để kiểm tra.";
       return;
     }
     el("invoice").textContent = "Đơn " + invoice;
@@ -130,15 +162,15 @@
         el("invoice").textContent =
           "Đơn " + invoice + " · " + money(order.amount);
         if (order.state === "paid" && order.granted) {
-          progress.textContent = "Đã nhận thanh toán. Đang mở mẫu của bạn…";
+          progress.textContent = "Đã nhận thanh toán. Đang mở thiệp của bạn…";
           location.replace(owned);
           return;
         }
         if (order.state !== "pending") {
           progress.textContent =
             order.state === "paid"
-              ? "Gói gốc không còn hiệu lực. Hãy liên hệ cửa hàng kèm mã đơn."
-              : "Giao dịch đã hủy. Đơn này không cấp quyền sử dụng.";
+              ? "Không thể phát hành thiệp. Hãy liên hệ cửa hàng kèm mã đơn."
+              : "Giao dịch đã hủy. Đơn này không phát hành thiệp.";
           return;
         }
         progress.textContent = interrupted
@@ -155,19 +187,93 @@
     el("retry").onclick = () => check();
     check();
   }
-  function checkout({ action, fields }) {
-    const form = document.createElement("form");
-    form.action = action;
-    form.method = "POST";
-    for (const [name, value] of Object.entries(fields)) {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = name;
-      input.value = value;
-      form.append(input);
+  function dashboard({ cards, credits, current, plans }) {
+    el("sent").hidden = false;
+    el("count-info").textContent = cards.length
+      ? "Chia sẻ link hoặc tải mã QR để in kèm quà. Hãy lưu mã khôi phục trước khi đổi máy."
+      : "Chưa có thiệp đang hoạt động. Nếu đã gửi thiệp trên máy khác, hãy khôi phục quyền bên dưới.";
+    el("save-code").hidden = el("backup-help").hidden;
+    el("save-code").onclick = () => {
+      el("backup-help").open = true;
+    };
+    const when = (t) =>
+      new Date(t).toLocaleString("vi-VN", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+    el("legacy").hidden = !current;
+    for (const credit of credits) {
+      const link = document.createElement("a");
+      link.className = "service-link";
+      link.href = "../collections/";
+      link.textContent =
+        "Dùng lượt " +
+        credit.plan.name +
+        " · Còn " +
+        credit.remaining +
+        " lượt đến " +
+        when(credit.expires);
+      el("credits").append(link);
     }
-    document.body.append(form);
-    form.submit();
+    for (const card of cards) {
+      const item = document.createElement("article");
+      const path = "/api/cards/" + card.id + "/";
+      item.innerHTML = `<img alt="Mã QR mở thiệp" loading="lazy" width="156" height="156">
+        <div><h2></h2><p></p>
+        <input readonly aria-label="Liên kết gửi người nhận">
+        <div class="actions"><button class="primary">Sao chép link</button>
+        <a class="play" download="Thiep-QR.png">Tải QR</a>
+        <a class="service-link" target="_blank" rel="noreferrer">Mở thiệp</a>
+        <a class="service-link" download>Tải HTML</a>
+        <button class="service-link">Xóa thiệp</button></div>
+        <small role="status"></small></div>`;
+      const [qr, open, html] = item.querySelectorAll("a");
+      const [copy, remove] = item.querySelectorAll("button");
+      const field = item.querySelector("input");
+      const status = item.querySelector("small");
+      const plan = plans.find((p) => p.id === card.tier);
+      item.querySelector("img").src = qr.href = path + "qr";
+      item.querySelector("h2").textContent = "Gửi " + card.recipient;
+      item.querySelector("p").textContent =
+        plan.name +
+        " · " +
+        (card.scheduled > Date.now()
+          ? "Mở từ " + when(card.scheduled)
+          : card.opened
+            ? "Link đã được mở"
+            : "Sẵn sàng gửi") +
+        " · Hết hạn " +
+        when(card.expires) +
+        (card.invoice ? " · " + card.invoice : "");
+      open.href = field.value = card.url;
+      html.hidden = !card.download;
+      if (card.download) html.href = path + "html";
+      field.onclick = () => field.select();
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(card.url);
+          status.textContent = "Đã sao chép liên kết.";
+        } catch {
+          field.select();
+          status.textContent = "Đã chọn liên kết. Hãy sao chép thủ công.";
+        }
+      };
+      remove.onclick = async () => {
+        if (
+          !confirm(
+            "Xóa vĩnh viễn nội dung thiệp trên máy chủ và ngừng chia sẻ? Bạn sẽ không được hoàn lượt. Bản đã tải vẫn xem được.",
+          )
+        )
+          return;
+        try {
+          await get("api/cards/" + card.id + "/remove", {});
+          location.replace(owned);
+        } catch (e) {
+          status.textContent = e.message;
+        }
+      };
+      el("card-list").append(item);
+    }
   }
   async function readFile(file, photo) {
     const formats = photo
@@ -207,20 +313,18 @@
     for (const photo of photos) result.push(await readFile(photo, true));
     return { photos: result, voice: voice ? await readFile(voice, false) : "" };
   }
-  async function editor({ current, plans, mode }) {
-    const paid = page === "owned";
+  async function legacyEditor() {
     const [{ shell, plan, invoice }, colors] = await Promise.all([
-      get(paid ? "api/template" : "preview.json"),
+      get("api/template"),
       get("colors.json"),
     ]);
     const btn = el("purchase-action"),
-      tier = el("tier"),
       feedback = el("feedback");
     const inputs = ["recipient", "signature", "words"];
     let draft;
     try {
       draft = JSON.parse(sessionStorage.getItem(draftKey));
-      if (paid) sessionStorage.removeItem(draftKey);
+      sessionStorage.removeItem(draftKey);
     } catch {}
     for (const id of inputs)
       if (typeof draft?.[id] === "string") el(id).value = draft[id];
@@ -267,111 +371,39 @@
     el("show-preview").onclick = async () => {
       try {
         feedback.textContent = "";
-        if (paid) attachments = await media(plan);
+        attachments = await media(plan);
         show();
         el("sample").scrollIntoView({ block: "center" });
       } catch (e) {
         feedback.textContent = e.message;
       }
     };
-    const selected = () => plans.find((p) => p.id === tier.value);
-    let request;
-    function update() {
-      const p = paid ? plan : selected();
-      if (!paid) request = crypto.randomUUID();
-      el("benefit").textContent = [
-        "Thổi nến và mở thư",
-        p.photos && "Tối đa " + p.photos + " ảnh",
-        p.voice && "Một lời nhắn thoại",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      el("balance").textContent = paid
-        ? "Đã mở khóa · " + p.name
-        : p.included
-          ? "Bạn đã có mẫu này"
-          : current
-            ? "Nâng gói " +
-              money(p.price) +
-              " − " +
-              money(current.plan.price) +
-              " = " +
-              money(p.due)
-            : "Thanh toán một lần · " + money(p.due);
-      btn.textContent = paid
-        ? "Tải thiệp HTML"
-        : p.included
-          ? "Mở mẫu đã mua"
-          : mode === "demo"
-            ? "Thử thanh toán"
-            : "Thanh toán qua SePay";
-      btn.disabled = false;
-    }
-    el("pick").hidden = paid;
-    el("kind").textContent = paid
-      ? "Bánh và thư · " + plan.name
-      : "Bánh và thư · Tự làm";
-    el("explain").textContent = paid
-      ? "Chỉnh thiệp và tải về để gửi tặng. Bạn có thể quay lại tạo thêm thiệp với gói này."
-      : "Thử viết lời chúc trước khi mua. Sau khi thanh toán, bạn có thể dùng lại mẫu cho nhiều dịp sinh nhật.";
-    el("terms").textContent = paid
-      ? "Nội dung nằm trên thiết bị này. Tổng dung lượng tệp tối đa 15 MB. Hãy lưu mã khôi phục bên dưới trước khi xóa cookie hoặc đổi máy."
-      : "Bản thử chỉ hiển thị bánh và thư. Gói có ảnh hoặc lời nhắn thoại sẽ mở các mục này sau thanh toán. Lời chúc được giữ tạm trong tab này. Hãy lưu mã khôi phục bên dưới để dùng trên máy khác.";
-    if (paid) {
-      el("receipt").hidden = false;
-      el("receipt-number").textContent = "Đã thanh toán · " + invoice;
-      el("save-access").onclick = () => {
-        el("backup-help").open = true;
-      };
-      el("photo-field").hidden = !plan.photos;
-      el("photo-label").textContent =
-        "Album tối đa " + plan.photos + " ảnh (JPG, PNG, WebP)";
-      el("voice-field").hidden = !plan.voice;
-      el("upgrade").hidden = plans.every((p) => p.included);
-    } else {
-      for (const p of plans)
-        tier.add(
-          new Option(
-            p.name +
-              " · " +
-              (p.included
-                ? "Đã mua"
-                : money(p.due) + (current ? " nâng cấp" : "")),
-            p.id,
-          ),
-        );
-      tier.value = plans.find((p) => p.id === query.get("plan"))?.id || "ANH";
-      tier.onchange = update;
-    }
+    el("kind").textContent = "Quyền đã mua · " + plan.name;
+    el("explain").textContent =
+      "Bạn vẫn có thể tạo và tải thiệp theo quyền mua trước đây.";
+    el("benefit").textContent = plan.name;
+    el("terms").textContent = "Tệp được tạo trên thiết bị, tổng tối đa 15 MB.";
+    el("balance").textContent = "Đã mở khóa · " + plan.name;
+    btn.textContent = "Tải thiệp HTML";
+    btn.disabled = false;
+    el("receipt").hidden = false;
+    el("receipt-number").textContent = "Đã thanh toán · " + invoice;
+    el("save-access").onclick = () => {
+      el("backup-help").open = true;
+    };
+    el("photo-field").hidden = !plan.photos;
+    el("photo-label").textContent =
+      "Album tối đa " + plan.photos + " ảnh (JPG, PNG, WebP)";
+    el("voice-field").hidden = !plan.voice;
     el("personalize").onsubmit = async (event) => {
       event.preventDefault();
       if (btn.disabled) return;
       btn.disabled = true;
-      tier.disabled = true;
       feedback.textContent = "";
       try {
-        if (!paid) {
-          const p = selected();
-          if (p.included) {
-            location.assign(owned);
-            return;
-          }
-          try {
-            const data = { color: color.id };
-            for (const id of inputs) data[id] = el(id).value;
-            sessionStorage.setItem(draftKey, JSON.stringify(data));
-          } catch {}
-          const order = await get("api/checkout", {
-            tier: p.id,
-            expected: p.due,
-            request,
-          });
-          checkout(order);
-          return;
-        }
         const card = content(false);
         if (!card.name || !card.words)
-          throw Error("Hãy nhập người nhận và lời chúc để tải thiệp.");
+          throw Error("Hãy nhập người nhận và lời chúc.");
         const access = await get("api/template");
         if (access.plan.id !== plan.id)
           throw Error("Gói đã thay đổi. Hãy tải lại trang.");
@@ -392,10 +424,8 @@
         feedback.textContent = e.message;
       }
       btn.disabled = false;
-      tier.disabled = false;
     };
     el("editor-area").hidden = false;
-    update();
     show();
   }
   async function init() {
@@ -409,18 +439,61 @@
     }
     account(offers);
     if (page === "payment") return confirmation();
-    if (page === "owned" && !offers.current) {
-      el("empty-account").hidden = false;
-      return;
-    }
-    await editor(offers);
+    if (page === "owned" && (!offers.current || query.get("legacy") !== "1"))
+      return dashboard(offers);
+    if (page === "checkout") return window.BFYCake(get, offers.mode);
+    await legacyEditor();
   }
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) location.reload();
   });
   if (!page) {
-    // The static list still works while the account service is unavailable.
-    prices().catch(() => {});
+    const plan = query.get("plan");
+    try {
+      if (["ONE", "FULL", "PACK"].includes(plan))
+        sessionStorage.setItem("bfy-service", plan);
+    } catch {}
+    const section = el("self");
+    const price = document.querySelector(".detail [data-template]");
+    if (price)
+      get("api/offers")
+        .then(({ allowed }) => {
+          if (allowed && !allowed.includes(price.dataset.template)) {
+            price.textContent = "Đang chờ duyệt · Chỉ tạo nháp và xem thử";
+            document.querySelector(".detail .fine").textContent =
+              "Bạn có thể lưu nháp trong Studio. Mẫu này chưa nhận thanh toán.";
+          }
+        })
+        .catch(() => {});
+    if (section)
+      get("api/offers")
+        .then(({ mode, credits, allowed, packAvailable }) => {
+          if (!packAvailable) {
+            const pack = section.querySelector('a[href$="?plan=PACK"]');
+            if (pack) {
+              pack.textContent = "Chưa mở bán";
+              pack.removeAttribute("href");
+              pack.removeAttribute("aria-label");
+            }
+          }
+          const note = document.createElement("p");
+          if (credits.length) {
+            const a = document.createElement("a");
+            a.href = owned;
+            a.className = "service-link";
+            a.textContent = "Bạn còn lượt phát hành · Dùng ngay";
+            note.append(a);
+          } else if (mode !== "production")
+            note.textContent =
+              mode === "demo"
+                ? "Mô phỏng cục bộ · Chỉ dùng dữ liệu mẫu"
+                : "SePay Sandbox · Không chuyển tiền thật";
+          else if (!allowed.length)
+            note.textContent =
+              "Các mẫu 3D hiện chỉ cho xem thử. Bạn có thể gửi bánh và thư miễn phí.";
+          if (note.textContent) section.querySelector(".plans").before(note);
+        })
+        .catch(() => {});
     return;
   }
   init().catch((e) => {

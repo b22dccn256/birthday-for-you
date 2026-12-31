@@ -12,6 +12,7 @@ const {
   escape,
   icon,
   money,
+  firstPrice,
 } = require("./catalog.cjs");
 const catalog = require("../../shop/catalog.json");
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
@@ -86,7 +87,7 @@ async function assets(products, out) {
   );
 }
 
-function metadata(origin, route, product, isShop) {
+function metadata(origin, route, product, isShop, payments) {
   if (!origin) return '<meta name="robots" content="noindex">';
   const url = origin + route;
   const image =
@@ -102,37 +103,54 @@ function metadata(origin, route, product, isShop) {
       "@type": "Product",
       name: product.theme.name,
       url,
-      description: product.caption + ". Mẫu miễn phí cho mục đích cá nhân.",
+      description:
+        product.caption +
+        (payments
+          ? ". Miễn phí xem thử."
+          : ". Mẫu miễn phí cho mục đích cá nhân."),
       image,
-      offers: { "@type": "Offer", url, price: 0, priceCurrency: "VND" },
+      offers: payments
+        ? undefined
+        : { "@type": "Offer", url, price: 0, priceCurrency: "VND" },
     });
   if (isShop)
     markup += structured({
       "@context": "https://schema.org",
       "@type": "Service",
-      name: "Thiệp sinh nhật theo yêu cầu",
+      name: payments
+        ? "Phát hành thiệp sinh nhật và làm thiệp theo yêu cầu"
+        : "Thiệp sinh nhật theo yêu cầu",
       url,
-      offers: catalog.packages.map((plan) => ({
-        "@type": "Offer",
-        name: plan.name,
-        price: plan.price,
-        priceCurrency: "VND",
-        url: origin + "custom-order/?plan=" + encodeURIComponent(plan.id),
-      })),
+      offers: [...(payments ? catalog.services : []), ...catalog.packages].map(
+        (plan) => ({
+          "@type": "Offer",
+          name: plan.name,
+          price: plan.price,
+          priceCurrency: "VND",
+          url:
+            origin +
+            (plan.id === "FREE"
+              ? "checkout/"
+              : (plan.uses ? "collections/" : "custom-order/") +
+                "?plan=" +
+                encodeURIComponent(plan.id)),
+        }),
+      ),
     });
   return markup;
 }
 
 function faq(storefront, payments) {
+  if (payments)
+    return `<section class="faq wrap section" id="policies"><h2>Gửi thiệp và quyền riêng tư</h2><div>
+ <details><summary>Khi nào tôi cần trả tiền?</summary><p>Soạn nháp và xem thử miễn phí. Một lượt tạo một thiệp cố định, gửi lại cùng link nhiều lần. Bánh và thư miễn phí trong 7 ngày. Các gói 3D có hạn 30 ngày hoặc 1 năm từ lúc phát hành, kể cả khi hẹn giờ. Khi đã phát hành, sửa bản nháp không làm đổi link cũ.</p></details>
+ <details><summary>Tôi nhận lại thiệp bằng cách nào?</summary><p>Sau khi xác nhận SePay, mở Thiệp của tôi trên trình duyệt đã mua. Lưu mã khôi phục trước khi đổi máy hoặc xóa cookie. Khi dùng trình duyệt trong Zalo hay Facebook, hãy mở lại cùng trình duyệt trước khi thanh toán thêm.</p></details>
+ <details><summary>Ai có thể xem và xóa nội dung?</summary><p>Bất kỳ ai có link hoặc mã QR đều có thể xem khi đến giờ mở. Hãy xin phép người trong ảnh hoặc bản ghi. Chọn Xóa thiệp trong Thiệp của tôi để vô hiệu hóa link và xóa nội dung trên máy chủ. Bản đã tải hoặc được người khác sao chép vẫn tồn tại.</p></details>
+ <details><summary>Hủy đơn và yêu cầu hoàn tiền</summary><p>Bạn có thể hủy trên trang SePay trước khi trả tiền. Nếu bị trừ tiền hai lần, thiệp không phát hành hoặc sai gói, hãy gửi mã đơn BFY đến ${escape(catalog.contact.email)} để đối soát và xử lý cấp lại hoặc hoàn tiền. Không gửi khóa hay mã khôi phục. Xóa thiệp không tự hoàn tiền hoặc trả lại lượt.</p></details>
+ </div></section>`;
   return `<section class="faq wrap section">
     <h2>Câu hỏi thường gặp</h2>
     <div>
-      ${
-        payments
-          ? `<details><summary>Sau khi thanh toán SePay, mình mở mẫu ở đâu?</summary>
-        <p>Với gói tự làm bánh và thư, khi giao dịch được xác nhận bạn sẽ được chuyển đến Mẫu của tôi. Lưu mã khôi phục để dùng trên máy khác. Khi nâng gói, hãy dùng đúng trình duyệt đã mua hoặc khôi phục trước.</p></details>`
-          : ""
-      }
       <details><summary>Tự tạo thiệp 3D có mất phí không?</summary>
         <p>Bạn được dùng các mẫu 3D miễn phí cho mục đích cá nhân. Có thể tải thiệp ngay khi hoàn tất trong Studio.</p></details>
       ${
@@ -173,14 +191,21 @@ async function renderSite({
   const order =
     storefront && require("../../shop/build.cjs").storefrontScript(catalog);
   const minimum = money(Math.min(...catalog.packages.map((p) => p.price)));
-  const selfMinimum =
-    payments && money(Math.min(...catalog.packages.map((p) => p.selfPrice)));
   const sitemap = [];
   if (payments) {
-    const { cardForPlan } = require("../../shop/build.cjs");
-    out("purchase.js", read("purchase.js"));
+    const { freeCard } = require("../../shop/build.cjs");
+    out(
+      "covers/candlelight.webp",
+      await sharp(path.join(__dirname, "../../shop/candlelight.webp"))
+        .resize(180)
+        .webp({ quality: 84 })
+        .toBuffer(),
+    );
+    await require("../../payments/artwork.cjs").generate(out);
+    for (const name of ["publish.js", "publish.css", "purchase.js"])
+      out(name, read(name));
     out("purchase.css", read("purchase.css"));
-    out("preview.json", JSON.stringify({ shell: cardForPlan() }));
+    out("preview.json", JSON.stringify({ shell: freeCard(true) }));
     out("colors.json", JSON.stringify(catalog.colors));
   }
   for (const [route, { type, source, to }] of pages) {
@@ -194,7 +219,7 @@ async function renderSite({
       storefront && [service, "Cửa hàng", "shop"],
       [root + "#templates", "Bộ sưu tập", "collections"],
       payments
-        ? [root + "my-templates/", "Mẫu của tôi", "owned"]
+        ? [root + "my-templates/", "Thiệp của tôi", "owned"]
         : [root + "#guide", "Cách tạo thiệp"],
       [root + "#cards", "Tìm thiệp"],
     ];
@@ -221,16 +246,20 @@ async function renderSite({
       description,
       content,
       scripts = "";
-    const guide = fill(read("guide.html"), { root });
+    const guide = payments
+      ? `<section class="wrap section" id="guide"><h2>Ba bước gửi lời chúc</h2><ol><li>${icon("heart")}<h3>Chọn mẫu</h3><p>Chọn mẫu 3D theo sở thích người nhận hoặc tạo bánh và thư miễn phí.</p></li><li>${icon("images")}<h3>Thêm kỷ niệm</h3><p>Viết lời chúc, thêm ảnh, xem thử và lưu nháp trên máy.</p></li><li>${icon("send")}<h3>Gửi link và QR</h3><p>Chọn gói khi hoàn tất. Mở Thiệp của tôi để sao chép link hoặc tải mã QR.</p></li></ol></section>`
+      : fill(read("guide.html"), { root });
     const questionList = faq(storefront, payments);
     const personal = ["checkout", "payment", "owned"].includes(type);
-    const lookup = storefront
-      ? `<section class="wrap" id="cards">
+    const lookup = payments
+      ? `<section class="wrap" id="cards"><div class="intro">${icon("mail-open")}<div><h2>Bạn đã tạo thiệp?</h2><p>Xem lại liên kết, mã QR và số lượt còn lại. Người nhận chỉ cần mở link hoặc quét mã QR.</p></div></div><a class="primary" href="${root}my-templates/">Thiệp của tôi</a></section>`
+      : storefront
+        ? `<section class="wrap" id="cards">
       <div class="intro">${icon("mail-open")}<div><h2>Bạn đã nhận mã thiệp?</h2>
       <p>Tra cứu thiệp công khai tại thư viện Birthday For You. Với mã đơn BFY, hãy liên hệ nơi bạn đã gửi đơn.</p></div></div>
       <a class="primary" href="${base}#cards">Tìm thiệp ${icon("arrow-up-right")}</a>
     </section>`
-      : read("lookup.html");
+        : read("lookup.html");
     switch (type) {
       case "home": {
         title = "Thiệp sinh nhật 3D cá nhân hóa";
@@ -242,7 +271,7 @@ async function renderSite({
             demoKey: hero.key,
             demoTitle: escape(hero.theme.name),
           }) +
-          gallery(products, root, false) +
+          gallery(products, root, false, payments) +
           (storefront ? plans(catalog, root, false, payments) : "") +
           guide +
           questionList +
@@ -251,43 +280,63 @@ async function renderSite({
       }
       case "collections":
         title = "Bộ sưu tập thiệp sinh nhật";
-        description =
-          "Chọn mẫu thiệp 3D miễn phí cho người yêu, bạn bè và gia đình. Xem demo và lưu các mẫu yêu thích.";
-        content = gallery(products, root, true) + guide;
+        description = payments
+          ? "Tạo nháp và xem thử miễn phí. Gửi thiệp 3D bằng link và QR từ " +
+            firstPrice +
+            "."
+          : "Chọn mẫu thiệp 3D miễn phí cho người yêu, bạn bè và gia đình. Xem demo và lưu các mẫu yêu thích.";
+        content = gallery(products, root, true, payments) + guide;
         break;
       case "product":
         title = product.theme.name + " · Thiệp sinh nhật 3D";
         description =
           product.caption +
           ". Xem bản demo và cá nhân hóa thiệp miễn phí với Birthday Studio.";
-        content = detail(product, root) + questionList;
+        content = detail(product, root, payments) + questionList;
         break;
       case "shop":
         title = payments
-          ? "Cửa hàng thiệp sinh nhật bánh và thư"
+          ? "Gửi thiệp 3D bằng link và QR"
           : "Cửa hàng thiệp sinh nhật theo yêu cầu";
-        description =
-          (payments
-            ? "Tự làm thiệp bánh và thư từ " + selfMinimum + " hoặc đặt làm từ "
-            : "Đặt làm thiệp bánh và thư từ ") +
-          minimum +
-          " hoặc tự tạo thiệp 3D trong Birthday Studio.";
+        description = payments
+          ? "Gửi thiệp 3D từ " +
+            firstPrice +
+            ", bánh và thư miễn phí hoặc đặt làm từ " +
+            minimum +
+            "."
+          : "Đặt làm thiệp bánh và thư từ " +
+            minimum +
+            " hoặc tự tạo thiệp 3D trong Birthday Studio.";
         content =
           (payments ? plans(catalog, root, true, true) : "") +
           plans(catalog, root, !payments) +
-          gallery(products, root, false) +
+          gallery(products, root, false, payments) +
           questionList;
         break;
       case "checkout":
       case "owned":
       case "payment":
         title = {
-          checkout: "Mua mẫu bánh và thư",
-          owned: "Mẫu của tôi",
+          checkout: "Tạo bánh và thư miễn phí",
+          owned: "Thiệp của tôi",
           payment: "Xác nhận thanh toán",
         }[type];
         description = title + " tại Birthday For You.";
-        content = fill(read("purchase.html"), { type, title });
+        content = fill(read("purchase.html"), {
+          type,
+          title,
+          editor:
+            type === "checkout"
+              ? read("cake-editor.html")
+              : type === "owned"
+                ? read("legacy-editor.html")
+                : "",
+        });
+        if (type === "checkout") {
+          out("cake-editor.js", read("cake-editor.js"));
+          out("cake-editor.css", read("cake-editor.css"));
+          scripts = '<script src="../cake-editor.js" defer></script>';
+        }
         break;
       case "order":
         title = "Đặt thiệp bánh và thư";
@@ -301,42 +350,51 @@ async function renderSite({
       default:
         throw Error("Chưa có giao diện " + type);
     }
-    if (payments && (personal || type === "home" || type === "shop"))
-      scripts = `<script src="${root}purchase.js" defer></script>`;
+    if (payments && type !== "order")
+      scripts += `<script src="${root}purchase.js" defer></script>`;
     const { zalo, messenger, email } = catalog.contact;
     const privacy = storefront
       ? (payments
-          ? "<p><strong>SePay.</strong> Máy chủ lưu mã đơn, quyền mua, giá, mã giao dịch và thông tin phiên. Cookie xác định trình duyệt được cấp quyền. Nội dung mẫu tự làm, ảnh và giọng nói được xử lý trên máy của bạn. Bảo vệ mã khôi phục như mật khẩu.</p>"
+          ? "<p><strong>SePay.</strong> Máy chủ lưu mã đơn, quyền mua, giá, mã giao dịch và thông tin phiên. Cookie nhận diện trình duyệt. Nội dung, ảnh và giọng nói được gửi lên máy chủ khi phát hành hoặc tạo đơn. Nội dung đơn chờ được dọn sau 24 giờ. Thiệp hết hạn ngừng truy cập ngay, dữ liệu được dọn theo giờ. Hệ thống đếm lượt tạo, xem trước, trả tiền và ghi nhận lần mở link, lần chọn tạo thiệp từ link. Liên hệ cửa hàng để yêu cầu xóa.</p>"
           : "") +
         "<p><strong>Đặt thiệp.</strong> Nội dung đơn gồm cả lời chúc bạn đã nhập. Bạn tự chọn nơi lưu hoặc gửi bản soạn. Không chia sẻ dữ liệu nhạy cảm.</p>"
       : "";
     out(
       route + "index.html",
-      fill(shell, {
-        title: escape(title + " · Birthday For You"),
-        description: escape(description),
-        metadata: metadata(
-          personal ? "" : origin,
-          route,
-          product,
-          type === "shop",
-        ),
-        root,
-        home,
-        links,
-        mainAction,
-        announcement: payments
-          ? `<a href="${service}">Tự làm thiệp từ ${selfMinimum} · Thanh toán qua SePay</a>`
-          : announcement,
-        content,
-        service,
-        scripts,
-        privacy,
-        zalo: escape(zalo),
-        messenger: escape(messenger),
-        email: escape(email),
-        phone: escape(zalo.split("/").filter(Boolean).pop()),
-      }),
+      fill(
+        type === "checkout"
+          ? shell.replace(
+              "</head>",
+              '<link rel="stylesheet" href="../cake-editor.css"></head>',
+            )
+          : shell,
+        {
+          title: escape(title + " · Birthday For You"),
+          description: escape(description),
+          metadata: metadata(
+            personal ? "" : origin,
+            route,
+            product,
+            type === "shop",
+            payments,
+          ),
+          root,
+          home,
+          links,
+          mainAction,
+          announcement: payments
+            ? `<a href="${service}">Bánh và thư miễn phí · Thiệp 3D từ ${firstPrice}</a>`
+            : announcement,
+          content,
+          service,
+          scripts,
+          privacy,
+          zalo: escape(zalo),
+          messenger: escape(messenger),
+          email: escape(email),
+          phone: escape(zalo.split("/").filter(Boolean).pop()),
+        },
+      ),
     );
     if (origin && !personal)
       sitemap.push("<url><loc>" + origin + route + "</loc></url>");

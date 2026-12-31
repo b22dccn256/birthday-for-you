@@ -1,0 +1,500 @@
+/* Cake and letter composer */
+body:has([data-page="checkout"]) {
+  background:
+    radial-gradient(ellipse at 18% 32%, #ffedec 0, transparent 42%), #fffaf8;
+}
+body:has([data-page="checkout"]) #main {
+  overflow-x: clip;
+}
+body:has([data-page="checkout"]) .announcement,
+[data-page="checkout"] .crumbs {
+  display: none;
+}
+.purchase[data-page="checkout"] {
+  max-width: 1100px;
+  padding-top: clamp(22px, 4.5vh, 52px);
+}
+[data-page="checkout"] #test-mode {
+  text-align: center;
+  border-radius: 0;
+  background: #f9e5e8;
+  color: #773346;
+  font-size: 13px;
+  margin: calc(-1 * clamp(22px, 4.5vh, 52px)) calc(50% - 50vw)
+    clamp(20px, 3.8vh, 46px);
+  padding: 6px 12px;
+}
+#cake-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: clamp(38px, 5.4vw, 84px);
+  margin: 0 auto 52px;
+}
+.cake-preview {
+  grid-area: 1 / 1 / 3;
+  position: sticky;
+  top: 96px;
+  min-width: 0;
+}
+.preview-paper {
+  background: #311021;
+  border-radius: 24px;
+  box-shadow:
+    0 17px 34px -16px #5620336b,
+    0 4px 9px #3a1b2812;
+  overflow: hidden;
+}
+.cake-preview #sample {
+  height: clamp(485px, calc(100svh - 228px), 635px);
+  background: transparent;
+  border-radius: 0;
+}
+.cake-tools,
+.cake-tools div,
+.cake-tools button,
+.cake-title-row,
+.message-title,
+.cake-title-row span,
+#ideas {
+  display: flex;
+  align-items: center;
+}
+.cake-tools,
+.message-title {
+  justify-content: space-between;
+}
+.cake-tools {
+  margin-top: 17px;
+}
+.cake-tools div {
+  gap: 2px;
+  padding: 3px;
+  background: #f6e9e7;
+  border-radius: 30px;
+}
+.cake-tools button {
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 26px;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.cake-tools button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--berry);
+  box-shadow: 0 2px 6px #68233a18;
+}
+.cake-tools button:hover {
+  color: var(--red);
+}
+.cake-tools button svg.lucide,
+#ideas svg.lucide {
+  width: 17px;
+  height: 17px;
+}
+#cake-editor #show-preview {
+  padding: 0 2px 0 8px;
+  color: var(--berry);
+}
+.cake-title-row {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cake-title-row span {
+  gap: 6px;
+  border-radius: 30px;
+  background: #fae3e9;
+  color: #8d2949;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 5px 12px;
+}
+.cake-title-row span svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.cake-heading h1 {
+  font-size: clamp(42px, 4vw, 58px);
+  color: #442332;
+  letter-spacing: -0.045em;
+}
+.cake-heading p {
+  font-size: 15px;
+  color: #70545d;
+  margin: 9px 0 0;
+}
+#cake-editor #personalize {
+  margin-top: 23px;
+  gap: 18px 16px;
+}
+#cake-editor #swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+#cake-editor #swatches button {
+  position: relative;
+  border: 1px solid #e5d5d4;
+  background: #fffefd;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 14px;
+  min-height: 56px;
+  color: #4f3940;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+#cake-editor #swatches button:before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid #3d132219;
+  background:
+    radial-gradient(circle at 35% 24%, #fff8 0, transparent 27%),
+    linear-gradient(140deg, var(--petal), var(--tone) 60%, var(--deep));
+}
+#cake-editor #swatches button:hover {
+  border-color: var(--tone);
+}
+#cake-editor #swatches button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--tone);
+  border-color: var(--tone);
+  background: var(--wash);
+  color: var(--deep);
+}
+#cake-editor #swatches button[aria-pressed="true"]:after {
+  position: absolute;
+  content: "";
+  width: 6px;
+  height: 12px;
+  transform: rotate(44deg);
+  border: 2px solid white;
+  border-width: 0 2px 2px 0;
+  left: 26px;
+  top: 17px;
+  filter: drop-shadow(0 1px 2px #671f3d66);
+}
+#cake-editor #personalize label {
+  gap: 8px;
+}
+#cake-editor #personalize small {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+#cake-editor :is(input:not([type="checkbox"]), textarea) {
+  border-color: #e3d2d2;
+  line-height: 1.5;
+  padding: 12px 15px;
+  font-family: inherit;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#cake-editor :is(input:not([type="checkbox"]), textarea):focus {
+  border-color: var(--red);
+  outline: none;
+  box-shadow: 0 0 0 3px #bf446514;
+}
+#cake-editor :is(input, textarea)::placeholder {
+  color: #876b74;
+  opacity: 1;
+}
+#cake-editor #free-consent {
+  font-size: 14px;
+  color: #664851;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+#cake-editor #agree {
+  margin: 2px 0 0;
+}
+#cake-editor #terms {
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+}
+#terms a {
+  text-decoration: underline;
+  color: var(--berry);
+  text-underline-offset: 3px;
+}
+#cake-editor .actions button {
+  font-size: 16px;
+  min-height: 54px;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+#cake-editor .actions button:active {
+  transform: scale(0.98);
+}
+#cake-editor #open-mobile {
+  display: none;
+}
+.message-title {
+  margin: -9px 0 1px;
+}
+.message-field {
+  position: relative;
+}
+#ideas {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 7px;
+  color: var(--berry);
+  min-height: 44px;
+}
+#ideas:hover {
+  color: var(--red);
+  text-decoration: underline;
+}
+#cake-editor #words {
+  display: block;
+  min-height: 136px;
+}
+#length {
+  margin: 0 auto 0 9px;
+  color: #785a65;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#cake-full,
+#wish-book {
+  padding: 0;
+  background: #fffaf8;
+}
+#cake-full::backdrop,
+#wish-book::backdrop {
+  background: #230d1ec2;
+}
+html:has(:is(#cake-full, #wish-book)[open]) {
+  overflow: hidden;
+}
+:is(#cake-full, #wish-book) .cake-title-row {
+  padding: 7px 16px 7px 22px;
+  justify-content: space-between;
+}
+:is(#cake-full, #wish-book) h2 {
+  font-size: 28px;
+}
+#cake-full {
+  width: min(94vw, 1080px);
+  max-height: 100dvh;
+  height: 93dvh;
+  overflow: hidden;
+}
+#cake-full[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#full-scene {
+  display: block;
+  border: none;
+  width: 100%;
+  height: 100%;
+  background: #260f23;
+}
+#wish-book {
+  width: min(94vw, 545px);
+  padding: 10px 6px 16px;
+}
+#idea-info {
+  margin: 0 22px 13px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+#messages {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px;
+}
+#messages button {
+  display: block;
+  text-align: left;
+  padding: 14px 18px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+#messages strong {
+  display: block;
+  font-weight: 600;
+  color: var(--berry);
+  margin-bottom: 4px;
+}
+#messages button:hover {
+  border-color: var(--red);
+  background: #fff4f4;
+  color: var(--ink);
+}
+#messages button:disabled {
+  cursor: default;
+}
+[data-page="checkout"] .account-help {
+  max-width: none;
+}
+@media (max-width: 1050px) {
+  #cake-editor #swatches button {
+    font-size: 13px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+  #cake-editor #swatches button[aria-pressed="true"]:after {
+    left: 22px;
+  }
+  #cake-editor #swatches {
+    gap: 7px;
+  }
+  .cake-tools button {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 900px) {
+  #cake-editor {
+    column-gap: 25px;
+    grid-template-columns: minmax(0, 0.89fr) minmax(0, 1fr);
+  }
+  #cake-editor #swatches button {
+    font-size: 13px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  #cake-editor #swatches button[aria-pressed="true"]:after {
+    top: 13px;
+    left: calc(50% - 4px);
+  }
+  .cake-tools button {
+    font-size: 12px;
+    gap: 5px;
+    padding-inline: 9px;
+  }
+  .cake-heading p {
+    font-size: 14px;
+  }
+  #cake-editor #personalize {
+    gap: 15px 10px;
+  }
+}
+@media (max-width: 760px) {
+  #cake-editor {
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    align-items: stretch;
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .cake-heading h1 {
+    font-size: clamp(36px, 9vw, 44px);
+  }
+  .cake-heading p {
+    margin-top: 5px;
+  }
+  .cake-preview {
+    position: static;
+  }
+  .cake-preview #sample {
+    height: clamp(392px, 55svh, 535px);
+  }
+  .preview-paper {
+    border-radius: 19px;
+  }
+  .cake-tools {
+    margin-top: 10px;
+  }
+  #cake-editor #personalize {
+    margin: 0;
+    gap: 14px 10px;
+  }
+  #cake-editor #personalize label:not(.wide) {
+    grid-column: auto;
+  }
+  #cake-editor #open-mobile {
+    display: flex;
+  }
+  #cake-editor #personalize .actions button {
+    font-size: 14px;
+    padding-inline: 14px;
+    gap: 6px;
+    min-height: 50px;
+  }
+  #cake-editor .actions svg.lucide {
+    width: 18px;
+    height: 18px;
+  }
+  #cake-full {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #cake-editor #swatches button {
+    min-height: 66px;
+  }
+  #cake-editor #personalize small {
+    font-size: 12px;
+  }
+  #cake-editor #personalize :is(input:not([type="checkbox"]), textarea) {
+    padding-inline: 10px;
+  }
+  [data-page="checkout"] #test-mode {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #cake-editor #personalize label:not(.wide) {
+    grid-column: 1/-1;
+  }
+  #cake-editor #swatches button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .cake-tools button {
+    gap: 5px;
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .cake-tools button svg.lucide {
+    width: 15px;
+    height: 15px;
+  }
+  .cake-tools div {
+    gap: 0;
+  }
+  #cake-editor #personalize .actions button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .cake-heading p {
+    font-size: 13px;
+  }
+  .cake-title-row {
+    gap: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cake-editor * {
+    transition: none !important;
+  }
+}

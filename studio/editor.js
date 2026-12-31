@@ -220,7 +220,16 @@ function preview() {
     const output = html(source, pending?.assets ?? assets);
     const i = source.chapters.indexOf(scene.value);
     const index = card.memories.findIndex((m) => m.id === selected);
-    viewer.show(output, i, index);
+    viewer.show(
+      window.BFYPublish
+        ? output.replace(
+            "</body>",
+            '<small style="pointer-events:none;position:fixed;right:12px;bottom:14%;z-index:5000;background:#35172ddd;color:white;padding:5px 10px;border-radius:20px;font:12px system-ui">Birthday For You · Bản xem thử</small></body>',
+          )
+        : output,
+      i,
+      index,
+    );
     $("#size").textContent = (new Blob([output]).size / 1e6).toFixed(2) + " MB";
     message(
       pending
@@ -1114,7 +1123,7 @@ const review = $("#review"),
 let reviewRun = 0;
 $("#review-backup").onclick = () => {
   $("#backup-note").textContent = download(true)
-    ? "Đã yêu cầu tải bản sao riêng. Chỉ gửi tệp HTML."
+    ? "Đã yêu cầu tải bản sao riêng. Hãy giữ tệp JSON cho bạn."
     : "Chưa thể sao lưu. Quay lại để kiểm tra dữ liệu.";
 };
 const mb = (bytes) => (bytes / 1e6).toFixed(2) + " MB";
@@ -1125,6 +1134,7 @@ async function reviewExport() {
   const optimize = $("#optimize").checked;
   confirmExport.disabled = true;
   confirmExport.onclick = null;
+  $("#send-options")?.remove();
   const size = $("#review-size"),
     warning = $("#review-warning");
   size.textContent = warning.textContent = "";
@@ -1135,7 +1145,7 @@ async function reviewExport() {
   $("#sample-check").textContent = sampleCheck(card, activeTheme().sample);
   if (!review.open) review.showModal();
   $("#backup-note").textContent =
-    "Bản sao riêng có cả nội dung đã tắt. Chỉ gửi tệp HTML.";
+    "Bản sao JSON có cả nội dung đã tắt. Hãy giữ riêng tệp này.";
   try {
     const { used } = collect(card, assets, false);
     const album = card.chapters.includes("album");
@@ -1216,6 +1226,31 @@ async function reviewExport() {
     if (bytes > 15e6)
       warning.textContent =
         "Tệp trên 15 MB có thể mở chậm trên điện thoại. Cân nhắc bớt ảnh hoặc rút ngắn lời thoại.";
+    if (window.BFYPublish) {
+      const copy = structuredClone(card);
+      if (!album)
+        copy.memories = [
+          {
+            id: "fallback",
+            file: activeTheme().backgrounds.dawn,
+            alt: "Ảnh nền",
+          },
+        ];
+      if (!copy.chapters.includes("present")) copy.gifts = [["Quà", "Quà"]];
+      const media = Object.fromEntries(
+        Object.entries(used).filter(([key]) => !key.startsWith("shared/")),
+      );
+      await window.BFYPublish.review(
+        { card: copy, assets: media },
+        () =>
+          run === reviewRun &&
+          review.open &&
+          source === card &&
+          edit === project.edit,
+        flush,
+      );
+      return;
+    }
     confirmExport.disabled = false;
     confirmExport.onclick = () => {
       if (source !== card || edit !== project.edit) return reviewExport();
@@ -1279,6 +1314,7 @@ const dashboard = mountDashboard({
   render: (theme) => html(theme.sample, {}),
   edit: (data, item, guided) => {
     load(data.card, data.assets, item, guided);
+    window.BFYPublish?.track("start");
     queueMicrotask(focusPanel);
     if (!item) {
       state.schedule();

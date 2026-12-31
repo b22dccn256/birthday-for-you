@@ -29,6 +29,8 @@ import {
   Check,
   Mic,
   MonitorSmartphone,
+  QrCode,
+  Maximize2,
 } from "lucide";
 createIcons({
   icons: {
@@ -61,6 +63,8 @@ createIcons({
     Check,
     Mic,
     MonitorSmartphone,
+    QrCode,
+    Maximize2,
   },
 });
 const $ = (s) => document.querySelector(s);

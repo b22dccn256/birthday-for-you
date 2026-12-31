@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Mừng sinh nhật · Birthday For You</title>
+  <style>/*STYLES*/</style>
+</head>
+<body>
+  <div id="sky" aria-hidden="true">
+    <div id="haze"></div>
+    <div id="stars"></div>
+    <div id="lights"></div>
+  </div>
+  <div id="burst" aria-hidden="true"></div>
+  <main>
+    <section id="front">
+      <h1>Mừng sinh nhật<span id="name"></span></h1>
+      <div id="cake" aria-hidden="true">
+        <img src="<!--CAKE-->" alt="" width="900" height="900" draggable="false">
+        <span class="wick"><i></i></span>
+        <span class="wick"><i></i></span>
+        <span class="wick"><i></i></span>
+      </div>
+      <button id="wish">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h7a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.5 2.5 0 1 1-2.5 2.5"/></svg>
+        Thổi nến và mở thư
+      </button>
+    </section>
+    <section id="letter" hidden>
+      <article>
+        <svg class="sprigs" viewBox="0 0 270 44" aria-hidden="true">
+          <defs>
+            <g id="sprig">
+              <path d="M3 27Q49 23 100 21M31 25Q39 23 53 12M63 23Q73 22 87 7" stroke="currentColor" fill="none"/>
+              <path d="M20 26Q8 27 4 21Q14 19 20 26M37 24Q25 24 22 16Q33 16 37 24M52 13Q52 6 64 6Q60 13 52 13M53 23Q47 31 35 31Q41 24 53 23M71 22Q55 19 57 14Q67 13 71 22M78 22Q68 34 56 33Q63 24 78 22M79 15Q70 14 72 5Q79 8 79 15M89 22Q92 15 102 13Q99 21 89 22M94 21Q90 30 80 31Q85 23 94 21"/>
+              <circle cx="87" cy="7" r="3"/><circle cx="42" cy="11" r="2"/>
+            </g>
+          </defs>
+          <use href="#sprig"/><use href="#sprig" transform="translate(270 0) scale(-1 1)"/>
+        </svg>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 27C9 21 3 17 3 10.8 3 4 12 2 16 9 20 2 29 4 29 10.8 29 17 23 21 16 27Z"/></svg>
+        </div>
+        <h2 tabindex="-1">Gửi <span id="dear"></span>,</h2>
+        <p id="words"></p>
+        <p id="signature"></p>
+        <svg class="flourish" aria-hidden="true" viewBox="0 0 180 30"><path d="M1 17c34 0 60-12 57-5s-16-1-3-1 13 6 22 6m26 0c9 0 9-6 22-6s0 8-3 1 23 5 57 5M90 5Q91 15 99 15Q91 16 90 25Q89 16 81 15Q89 15 90 5Z"/></svg>
+      </article>
+      <button id="again">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v5h5M3.3 10a9 9 0 1 1 .7 6"/></svg>
+        Thắp lại nến
+      </button>
+    </section>
+  </main>
+  <script>
+  const card = /*CARD*/;
+  const preview = /*PREVIEW*/;
+  /*SCENE*/
+  </script>
+</body>
+</html>

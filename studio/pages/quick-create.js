@@ -78,7 +78,12 @@ export function quickCreate({
       "Bước " + (index + 1) + "/5 · " + labels[index];
     guide.querySelector("progress").value = index + 1;
     $("#step-back").disabled = !index;
-    next.textContent = index === 4 ? "Kiểm tra & tải HTML" : "Tiếp tục";
+    next.textContent =
+      index === 4
+        ? window.BFYPublish
+          ? "Chọn gói gửi thiệp"
+          : "Kiểm tra & tải HTML"
+        : "Tiếp tục";
   }
   function jump(i) {
     set(i);

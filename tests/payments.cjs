@@ -122,7 +122,16 @@ async function api() {
     await call("shop/catalog.json", "", null, 404);
     await call("api/template", "", null, 401);
     await call("api/template", owner, null, 403);
-    const order = { request: randomUUID(), tier: "ANH", expected: 49000 };
+    const input = { card: require("../cards/demo/card.json"), assets: {} };
+    const order = {
+      request: randomUUID(),
+      tier: "FULL",
+      expected: 49000,
+      input,
+      consent: true,
+    };
+    await call("api/checkout", owner, { ...order, tier: "ANH" }, 400);
+    await call("api/checkout", owner, { ...order, consent: false }, 400);
     await call("api/checkout", owner, order, 403, {
       origin: "https://other.example.org",
     });
@@ -153,7 +162,7 @@ async function api() {
     ]);
     const target = url + "payment/?invoice=" + invoice + "&result=";
     const signed =
-      "order_amount=49000,merchant=shop-001,currency=VND,operation=PURCHASE,order_description=Birthday For You ANH " +
+      "order_amount=49000,merchant=shop-001,currency=VND,operation=PURCHASE,order_description=Birthday For You FULL " +
       invoice +
       ",order_invoice_number=" +
       invoice +
@@ -209,40 +218,63 @@ async function api() {
     await Promise.all([notify(receipt), notify(receipt)]);
     await notify(receipt);
     assert.equal((await call(status, owner)).granted, true);
-    const opened = await call("api/template", owner);
-    assert.equal(opened.plan.id, "ANH");
-    assert.match(opened.shell, /card\.photos\.slice\(0,6\)/);
-    assert(!opened.shell.includes("if(card.voice)"));
-    await call("api/template", other, null, 403);
-    await call("api/checkout", owner, { ...order, request: randomUUID() }, 409);
+    const list = async (cookie) => call("api/offers", cookie);
+    const cards = (await list(owner)).cards;
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].invoice, invoice);
+    assert.equal(cards[0].download, true);
+    assert.equal((await list(other)).cards.length, 0);
+    await call("api/template", owner, null, 403);
+    const pathFor = "api/cards/" + cards[0].id;
+    await call(pathFor + "/remove", other, {}, 404);
+    await call(pathFor + "/html", other, null, 404);
+    await call(pathFor + "/qr", other, null, 404);
     await close(server);
     assert.throws(() => application({ provider: prod, site, file }));
     server = application({ provider, site, file });
     await listen(server);
-    const plans = (await call("api/offers", owner)).plans;
-    assert.deepEqual(
-      plans.map((p) => p.due),
-      [0, 0, 30000],
-    );
-    const upgrade = await call("api/checkout", owner, {
-      tier: "GIONG",
-      expected: 30000,
+    assert.equal((await list(owner)).cards[0].id, cards[0].id);
+    const bundle = {
+      ...order,
+      tier: "PACK",
+      expected: 119000,
       request: randomUUID(),
-    });
-    const second = payment(upgrade);
-    records.set(upgrade.invoice, {
+    };
+    const pack = await call("api/checkout", owner, bundle);
+    const second = payment(pack);
+    records.set(pack.invoice, {
       ...second,
       transaction: { ...second.transaction, id: receipt.transaction.id },
     });
-    await notify(records.get(upgrade.invoice), 409);
-    records.set(upgrade.invoice, second);
-    // No IPN. The return page reconciles against an independent order lookup.
+    await notify(records.get(pack.invoice), 409);
+    records.set(pack.invoice, second);
     assert.equal(
-      (await call("api/orders/" + upgrade.invoice, owner, {})).granted,
+      (await call("api/orders/" + pack.invoice, owner, {})).granted,
       true,
     );
-    assert(
-      (await call("api/template", owner)).shell.includes("if(card.voice)"),
+    await notify(second);
+    assert.equal((await list(owner)).credits[0].remaining, 2);
+    const redeem = {
+      ...bundle,
+      request: randomUUID(),
+      expected: 0,
+      use: pack.invoice,
+      scheduled: Date.now() + 3600000,
+    };
+    await call("api/checkout", other, redeem, 409);
+    const nextCard = await call("api/checkout", owner, redeem);
+    assert.equal((await call("api/checkout", owner, redeem)).id, nextCard.id);
+    await call("g/" + nextCard.id, "", null, 403);
+    await call("g/" + nextCard.id + "/view", "", null, 403);
+    await call("api/cards/" + nextCard.id + "/remove", owner, {});
+    await call("g/" + nextCard.id, "", null, 404);
+    assert.equal((await list(owner)).credits[0].remaining, 1);
+    await call("api/checkout", owner, { ...redeem, request: randomUUID() });
+    await call(
+      "api/checkout",
+      owner,
+      { ...redeem, request: randomUUID() },
+      409,
     );
     const old = (await call("api/backup", owner, {})).code;
     const { code } = await call("api/backup", owner, {});
@@ -251,8 +283,8 @@ async function api() {
       ";",
     )[0];
     await call("api/restore", other, { code }, 400);
-    await call("api/template", owner, null, 403);
-    assert.equal((await call("api/template", next)).plan.id, "GIONG");
+    assert.equal((await list(owner)).cards.length, 0);
+    assert.equal((await list(next)).cards.length, 3);
     await notify(
       {
         ...receipt,
@@ -265,13 +297,86 @@ async function api() {
     await notify({ ...receipt, notification_type: "TRANSACTION_VOID" });
     await notify(receipt);
     assert.equal((await call(status, next)).state, "void");
-    assert.equal(
-      (await call("api/orders/" + upgrade.invoice, next)).granted,
-      false,
+    await call("g/" + cards[0].id, "", null, 404);
+    await notify({ ...second, notification_type: "TRANSACTION_VOID" });
+    assert.equal((await list(next)).cards.length, 0);
+    const basic = {
+      ...order,
+      tier: "ONE",
+      expected: 29000,
+      request: randomUUID(),
+    };
+    await call(
+      "api/checkout",
+      other,
+      { ...basic, scheduled: Date.now() + 86400000 },
+      400,
     );
-    await call("api/template", next, null, 403);
+    await call(
+      "api/checkout",
+      other,
+      {
+        ...basic,
+        input: {
+          ...input,
+          card: {
+            ...input.card,
+            memories: Array(7).fill(input.card.memories[0]),
+          },
+        },
+      },
+      400,
+    );
+    await call(
+      "api/checkout",
+      other,
+      {
+        ...basic,
+        input: {
+          ...input,
+          card: { ...input.card, voice: { file: "audio/test.mp3" } },
+        },
+      },
+      400,
+    );
+    const single = await call("api/checkout", other, basic);
+    records.set(single.invoice, payment(single));
+    await notify(records.get(single.invoice));
+    const one = (await list(other)).cards[0];
+    assert.equal(one.expires - one.issued, 30 * 86400000);
+    await call("api/cards/" + one.id + "/html", other, null, 403);
+    await call("api/orders/" + single.invoice + "/discard", other, {}, 409);
+    const waiting = await call("api/checkout", other, {
+      ...basic,
+      request: randomUUID(),
+    });
+    const discard = "api/orders/" + waiting.invoice + "/discard";
+    await call(discard, owner, {}, 409);
+    await call(discard, other, {});
+    assert(
+      !(await list(other)).pending.some((p) => p.invoice === waiting.invoice),
+    );
+    records.set(waiting.invoice, payment(waiting));
+    await notify(records.get(waiting.invoice));
+    assert(
+      (await list(other)).credits.some(
+        (c) => c.invoice === waiting.invoice && c.remaining === 1,
+      ),
+    );
+    await close(server);
+    server = application({ provider: prod, site, file: ":memory:" });
+    await listen(server);
+    assert.equal((await list(other)).packAvailable, false);
+    await call("api/checkout", other, bundle, 403);
+    for (const theme of require("../src/themes/registry.cjs").themes)
+      await call(
+        "api/checkout",
+        other,
+        { ...order, input: { card: theme.sample, assets: {} } },
+        403,
+      );
     console.log(
-      "OK SePay signing, isolated orders, verification, duplicate events, missed IPN, persistence, upgrade, recovery and void",
+      "OK SePay, publication, tamper checks, sessions, bundle, schedule, void, production rights",
     );
   } finally {
     await close(server);
@@ -299,7 +404,8 @@ async function browserFlow() {
       const req = handler.request();
       if (
         !req.url().startsWith(host) ||
-        req.postData()?.includes("private-draft")
+        (req.postData()?.includes("private-draft") &&
+          !req.url().endsWith("/api/checkout"))
       ) {
         errors.push(req.url());
         return handler.abort();
@@ -332,74 +438,92 @@ async function browserFlow() {
     assert.deepEqual(issues, []);
     await widths();
     await p.click("#self .featured a");
-    await p.waitForSelector("#purchase-action:enabled");
-    await widths();
-    assert.equal(await p.inputValue("#tier"), "ANH");
-    await p.click("#purchase-action");
-    await p.click("[value=cancel]");
-    await p.waitForFunction(() =>
-      document.querySelector("#progress")?.textContent.includes("đã hủy"),
-    );
-    await p.goto(p.url().replace("result=cancel", "result=success"));
-    await p.waitForFunction(() =>
-      document.querySelector("#progress")?.textContent.includes("đã hủy"),
-    );
-    await p.goto(host + "my-templates/");
-    await p.waitForSelector("#empty-account");
-    await p.goto(host + "checkout/?plan=ANH");
-    const words = "private-draft </script><b>test</b> $&";
-    await p.fill("#recipient", "An");
-    await p.fill("#words", words);
-    await p.click("#purchase-action");
+    assert.equal(await p.locator(".gallery article").count(), 3);
+    await p.click('[data-id="sakura"] .choose');
+    await p.click(".detail .primary");
+    await p.fill("#popup .new-card input[required]:not([type=date])", "An");
+    await p.fill("#popup input[type=date]", "2000-04-12");
+    await p.click("#popup .new-card .primary");
+    await p.waitForSelector("#quick-actions");
+    await p.click("#export");
+    await p.waitForSelector("#service");
+    assert.equal(await p.inputValue("#service"), "FULL");
+    await p.check("#publish-consent");
+    await p.click("#confirm-export");
     await p.click("[value=success]");
     await p.waitForURL(host + "my-templates/");
-    await p.waitForSelector("#photos");
-    assert.equal(await p.inputValue("#words"), words);
-    assert(await p.isHidden("#voice"));
+    await p.waitForSelector("#card-list img");
     await widths();
-    await p.setInputFiles(
-      "#photos",
-      Array(7).fill("tools/pages/birthday-rose.webp"),
+    const link = await p.inputValue("#card-list input");
+    const guest = await browser.newPage();
+    guest.setDefaultTimeout(10000);
+    await guest.goto(link);
+    await guest.frameLocator("iframe").locator("#intro button").click();
+    await guest.frameLocator("iframe").locator("#album").waitFor();
+    const qr = await p.request.get(
+      await p.locator("#card-list img").evaluate((i) => i.src),
     );
-    await p.click("#purchase-action");
-    await p.waitForSelector("#feedback:not(:empty)");
-    assert.match(await p.textContent("#feedback"), /tối đa 6 ảnh/);
-    await p.setInputFiles("#photos", "tools/pages/birthday-rose.webp");
+    assert.equal(qr.headers()["content-type"], "image/png");
     const download = p.waitForEvent("download");
-    await p.click("#purchase-action");
+    await p.click("#card-list a[download]:not(.play)");
     const file = path.join(work, "card.html");
     await (await download).saveAs(file);
-    const card = await browser.newPage();
-    card.setDefaultTimeout(4000);
-    await card.goto(pathToFileURL(file).href);
-    await card.click("#wish");
-    await card.waitForSelector("#memories img");
-    assert.equal(await card.textContent("#words"), words);
-    await card.close();
-    await p.click("#upgrade");
-    await p.waitForFunction(
-      () =>
-        document.querySelector("#self .featured strong")?.textContent ===
-        "Đã mua",
-    );
-    assert.match(
-      await p.textContent("#self .plan:last-child strong"),
-      /30\.000/,
-    );
-    await p.click("#self .plan:last-child a");
-    await p.waitForSelector("#purchase-action:enabled");
-    assert.match(await p.textContent("#balance"), /30\.000/);
+    await guest.goto(pathToFileURL(file).href);
+    await guest.waitForSelector("#intro button");
+    await p.goto(host + "checkout/");
+    const sample = p.frameLocator("#sample");
+    await sample.locator("#wish").waitFor();
+    await widths();
+    for (const tone of ["iris", "berry", "sage"]) {
+      await p.click('#swatches button[value="' + tone + '"]');
+      await sample.locator('html[data-tone="' + tone + '"]').waitFor();
+    }
+    const words = "private-draft </script><b>test</b> $&";
+    await p.fill("#recipient", "An");
+    await p.fill("#signature", "Thương, Hạ");
+    await p.fill("#words", words);
+    await sample.locator("#letter").waitFor();
+    await p.click("#ideas");
+    await p.click("#messages button:first-child");
+    assert((await p.inputValue("#words")).startsWith(words + "\n\n"));
+    await p.fill("#words", words);
+    await p.click("#show-preview");
+    const full = p.frameLocator("#full-scene");
+    await full.locator("#letter").waitFor();
+    assert.equal(await full.locator("#words").textContent(), words);
+    await p.keyboard.press("Escape");
+    await p.click("#see-cake");
+    await sample.locator("#cake").click();
+    await sample.locator("#again").click();
+    assert.equal(await sample.locator("#name").textContent(), "An");
+    await p.check("#agree");
     await p.click("#purchase-action");
-    await p.click("[value=success]");
     await p.waitForURL(host + "my-templates/");
-    await p.waitForSelector("#voice");
+    await p.waitForSelector("#card-list input");
+    assert.equal(await p.locator("#card-list article").count(), 2);
+    const free = await p.locator("#card-list input").first().inputValue();
+    await guest.goto(free);
+    const frame = guest.frameLocator("iframe");
+    await frame.locator('html[data-tone="sage"]').waitFor();
+    assert.equal(await frame.locator(".wick").count(), 3);
+    assert(
+      (await frame.locator("#cake img").evaluate((img) => img.naturalWidth)) >
+        0,
+    );
+    await frame.locator("#wish").click();
+    await frame.locator("#letter").waitFor();
+    assert.equal(await frame.locator("#words").textContent(), words);
+    assert.equal(await frame.locator("#signature").textContent(), "Thương, Hạ");
+    await frame.locator("#again").click();
+    await frame.locator("#wish").waitFor();
+    await guest.close();
     await p.click("#backup-help summary");
     await p.click("#backup");
     await p.waitForSelector("#recovery-key");
     assert.equal((await p.inputValue("#recovery-key")).length, 43);
     assert.deepEqual(errors, []);
     console.log(
-      "OK Chrome checkout, cancel, redirect, local draft, offline card with image, upgrade, recovery UI and mobile layout",
+      "OK Chrome mobile Studio → SePay → QR, recipient 3D, offline HTML, free cake and recovery",
     );
   } finally {
     await browser.close();
@@ -424,6 +548,7 @@ async function run() {
     );
   }
   await api();
+  await require("./publishing.cjs")(work);
   await browserFlow();
 }
 run().catch((e) => {

@@ -1,0 +1,62 @@
+<section id="cake-editor" aria-labelledby="cake-title">
+  <div class="cake-heading">
+    <div class="cake-title-row">
+      <h1 id="cake-title">Bánh và thư</h1>
+      <span><i data-lucide="gift"></i>Miễn phí</span>
+    </div>
+    <p>Người nhận sẽ thổi nến để mở lá thư bạn viết.</p>
+  </div>
+  <div class="cake-preview">
+    <div class="preview-paper" id="preview-paper">
+      <iframe sandbox="allow-scripts" title="Xem thử bánh và thư" id="sample"></iframe>
+    </div>
+    <div class="cake-tools">
+      <div role="group" aria-label="Cảnh xem thử">
+        <button id="see-cake" aria-pressed="true"><i data-lucide="cake"></i>Bánh kem</button>
+        <button id="see-letter" aria-pressed="false"><i data-lucide="mail-open"></i>Lá thư</button>
+      </div>
+      <button id="show-preview" aria-haspopup="dialog"><i data-lucide="maximize-2"></i>Phóng to</button>
+    </div>
+  </div>
+  <form id="personalize" hidden>
+    <fieldset class="wide"><legend>Màu thiệp</legend><div id="swatches"></div></fieldset>
+    <label for="recipient">Người nhận
+      <input id="recipient" maxlength="80" placeholder="Minh Anh" autocomplete="off" required>
+    </label>
+    <label for="signature"><span>Chữ ký <small>(tùy chọn)</small></span>
+      <input id="signature" maxlength="80" placeholder="Thương, Hạ" autocomplete="off">
+    </label>
+    <div class="message-field wide">
+      <div class="message-title">
+        <label for="words">Lời chúc</label>
+        <span id="length" aria-hidden="true">0 / 1600</span>
+        <button type="button" id="ideas" aria-haspopup="dialog"><i data-lucide="sparkles"></i>Gợi ý lời chúc</button>
+      </div>
+      <textarea id="words" rows="4" maxlength="1600" placeholder="Hôm nay là ngày của cậu…" required></textarea>
+    </div>
+    <label class="wide" id="free-consent"><input type="checkbox" id="agree" required>
+      <span>Tôi có quyền chia sẻ nội dung này và đồng ý lưu thiệp trong 7 ngày. Ai có link hoặc mã QR đều có thể xem.</span>
+    </label>
+    <div class="actions wide">
+      <button type="button" id="open-mobile" class="play" aria-haspopup="dialog"><i data-lucide="eye"></i>Xem thử</button>
+      <button class="primary" id="purchase-action"><i data-lucide="qr-code"></i><span>Tạo link và QR</span></button>
+    </div>
+    <p id="feedback" class="wide" role="alert"></p>
+    <p id="terms" class="wide">Thiệp có logo Birthday For You. Bạn có thể xóa sớm trong <a href="../my-templates/">Thiệp của tôi</a>.</p>
+  </form>
+</section>
+<dialog id="cake-full" aria-labelledby="full-title">
+  <div class="cake-title-row">
+    <h2 id="full-title">Xem thử thiệp</h2>
+    <form method="dialog"><button aria-label="Đóng bản xem thử" class="icon" autofocus><i data-lucide="x"></i></button></form>
+  </div>
+  <iframe id="full-scene" title="Bánh và thư phóng to" sandbox="allow-scripts"></iframe>
+</dialog>
+<dialog id="wish-book" aria-labelledby="book-title">
+  <div class="cake-title-row">
+    <h2 id="book-title">Gợi ý lời chúc</h2>
+    <form method="dialog"><button aria-label="Đóng gợi ý" class="icon" autofocus><i data-lucide="x"></i></button></form>
+  </div>
+  <p id="idea-info"></p>
+  <div id="messages"></div>
+</dialog>

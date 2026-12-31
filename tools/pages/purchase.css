@@ -45,3 +45,38 @@
  #personalize .actions button { font-size:13px; padding:0 12px }
  .recommend { position:static; align-self:start; margin-bottom:10px; font-size:12px }
 }
+
+.free-choice, .tones, #sent .actions, #verify-email {display:flex; align-items:center;gap:14px; flex-wrap:wrap}
+.free-choice {margin:0 auto 24px; padding:20px 26px; background:white;border:1px solid var(--edge);border-radius:18px;text-align:left;line-height:1.7;font-size:15px}
+.free-choice>img {width:76px;height:76px;flex:none;filter:drop-shadow(0 4px 5px #6c293628)}
+.free-choice>div {flex:1 1 360px}
+.free-choice b {color:var(--berry);font-size:17px}
+.free-choice .play {margin-left:auto}
+.tones {font-size:14px;margin:15px 0;gap:8px}
+.tones a {padding:10px 14px;border:1px solid var(--edge);border-radius:30px}
+.tones a[aria-current=true] {background:var(--blush);border-color:var(--red)}
+#sent {margin-bottom:44px}
+#sent h1 {font-size:clamp(38px,5vw,62px);margin-bottom:14px}
+#count-info,#card-list p {color:var(--muted);line-height:1.65}
+#card-list {display:grid;gap:20px;margin-top:24px}
+#card-list article {display:grid;grid-template-columns:156px minmax(0,1fr);gap:24px;align-items:center;background:var(--peach);padding:26px;border-radius:22px}
+#card-list img {border-radius:14px;max-width:100%;width:156px;height:auto}
+#card-list h2 {font-size:clamp(24px,3vw,34px);margin-bottom:8px;letter-spacing:normal;overflow-wrap:anywhere}
+#card-list p {font-size:14px;overflow-wrap:anywhere;margin-bottom:14px}
+#card-list .actions {margin-top:14px}
+#sent .service-link,#credits a {display:inline-block;font-size:14px}
+#card-list small {display:block;color:var(--berry);font-size:14px;margin-top:6px}
+#personalize #free-consent {display:flex;gap:10px;line-height:1.6;font-weight:400}
+#agree {width:18px;height:18px;min-height:18px;flex:none;accent-color:var(--red)}
+@media(min-width:961px) {.gallery {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px) {
+  #card-list article {grid-template-columns:minmax(0,1fr);padding:18px;gap:18px}
+  #card-list img {justify-self:center}
+  #sent .actions {gap:8px 14px}
+  #sent .actions :is(.primary,.play) {font-size:14px;padding:0 14px}
+  .free-choice .play {margin-left:0;width:100%}
+  .free-choice>img {width:58px;height:58px}
+  .free-choice>div {flex:1;font-size:13px;line-height:1.6}
+  .free-choice b {font-size:15px}
+  .free-choice {padding:16px}
+}

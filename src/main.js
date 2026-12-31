@@ -36,7 +36,7 @@ createIcons({
     Flame,
     Mic,
     ImagePlus,
-    Grid2X2,
+    Grid2x2: Grid2X2,
     RotateCcw,
   },
 });
@@ -161,7 +161,9 @@ function go(i, direct = false) {
   experience.enter(i);
   if (seq > 1) {
     el.tabIndex = -1;
-    el.focus({ preventScroll: true });
+    // Restoring a chapter in Studio must leave focus on the editor control.
+    if (window === window.top || document.hasFocus())
+      el.focus({ preventScroll: true });
     scrollTo(0, 0);
     if (fromCake && !reduced) {
       transition = el.animate(
@@ -192,7 +194,8 @@ $("#seal").onclick = () => {
       $("#seal").hidden = $("#tip").hidden = true;
       $("#letter article").hidden = false;
       $("#letter article").tabIndex = -1;
-      $("#letter article").focus({ preventScroll: true });
+      if (window === window.top || document.hasFocus())
+        $("#letter article").focus({ preventScroll: true });
     },
     reduced ? 0 : 810,
   );

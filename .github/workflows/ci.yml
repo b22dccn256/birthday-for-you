@@ -25,6 +25,11 @@ jobs:
       - run: npm run build:sakura
       - run: npm run test:demo
       - run: npm run studio:demo
+      - run: npm run test:dashboard
+      - run: npm run test:editor
+      - run: npm run test:mobile
+      - run: npm run test:accessibility
+      - run: npm run test:budget
       - run: node tests/templates/switching.cjs
       - run: npm run test:sakura
       - run: npm run test:studio -- --demo

@@ -58,7 +58,7 @@ assert(memories[0].src.endsWith(bytes("sakura-day.jpg")));
       await click(selector);
       await (await event).saveAs(dir + file);
     }
-    await p.goto(pathToFileURL("dist/studio-demo/index.html").href);
+    await p.goto(pathToFileURL("dist/studio-demo/index.html").href + "#editor");
     const recipient = p.locator("#panel input").first();
     await recipient.fill("Mai");
     await click('[data-tab="letter"]');

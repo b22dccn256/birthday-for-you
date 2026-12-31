@@ -1,0 +1,15 @@
+Birthday For You VERSION · Bản dùng thử miễn phí
+
+1. Giải nén vào một thư mục riêng. Mở Studio.html bằng trình duyệt. Bốn tệp HTML còn lại là thiệp mẫu, có thể mở trực tiếp khi mất mạng.
+
+2. Chọn Tạo nhanh. Chọn mẫu, nhập thông tin, thêm ảnh, viết lời chúc và xem trước. Nhấn Quay lại nếu muốn chọn mẫu khác. Ở bước album, ảnh tải lên lần đầu sẽ thay bộ ảnh mẫu còn nguyên. Có thể bỏ qua album hoặc tắt phiếu quà.
+
+3. Trong Studio nâng cao, dùng Hành trình để xem từng chương. Trên điện thoại, kéo thanh ngang hoặc dùng hai mũi tên để đổi chiều cao bảng sửa. Chọn Thêm để chỉnh âm thanh, quà, chương và thiết kế. Dùng Ctrl+Z để hoàn tác ngoài ô nhập. Trên Mac dùng phím Command thay cho Ctrl.
+
+4. Kiểm tra tên, ảnh, lời chúc, phiếu quà, liên kết và lời nhắn ẩn. Chọn Hoàn tất hoặc Xong, sau đó Tải HTML. Hãy tự mở tệp vừa tải trước khi gửi. Người nhận có thể đọc và sao chép mọi nội dung được nhúng, kể cả lời nhắn ẩn. Nếu ứng dụng nhắn tin không mở được thiệp, hãy lưu tệp rồi mở bằng trình duyệt.
+
+5. Giữ riêng bản sao dự án. Trong trình chỉnh sửa, chọn Lưu JSON, dùng Ctrl+S hoặc chọn Sao lưu dự án JSON ở màn hình kiểm tra. JSON chứa cả ảnh gốc, âm thanh và nội dung của các chương đã tắt. Chỉ gửi tệp thiệp HTML đã kiểm tra.
+
+6. Bản nháp lưu trên trình duyệt và gắn với địa chỉ mở Studio. Trước khi đổi máy, đổi tên tệp, nâng cấp hoặc xóa dữ liệu trình duyệt, hãy lưu JSON ở bản cũ. Giữ nguyên thư mục cũ, mở Studio mới, chọn Mở từ máy rồi chọn bản JSON. Tên quản lý, yêu thích và lịch sử không đi theo JSON. Để quay lại, mở bản cũ ở địa chỉ cũ và dùng bản sao đã lưu trước khi nâng cấp.
+
+Gói này chỉ dùng dữ liệu mẫu. Chưa xác nhận đầy đủ quyền phân phối thương mại. Không bán hoặc phát hành lại tài nguyên trong gói.

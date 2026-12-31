@@ -1,18 +1,36 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.6.0-rc.1 · Template Foundation**
+**Birthday For You · 2.7.0 · Birthday Studio**
 
-[Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
+## Mở trang quản lý từ terminal
+
+Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một cách truy cập và dùng lại cách đó cho những lần sau.
+
+| Môi trường | Lệnh |
+| --- | --- |
+| Máy chủ cục bộ | `npm run studio:serve` rồi mở [Birthday Studio](http://127.0.0.1:4173/). Nhấn Ctrl+C để dừng. |
+| PowerShell, mở bản ngoại tuyến đã dựng | `Start-Process .\dist\studio-demo\index.html` |
+| CMD, mở bản ngoại tuyến đã dựng | `start "" "dist\studio-demo\index.html"` |
+
+Để dựng lại bản ngoại tuyến, chạy `npm run studio:demo`. Đường dẫn mặc định mở trang quản lý. Thêm `#editor` vào cuối địa chỉ để vào thẳng trình chỉnh sửa. Máy chủ cục bộ chỉ phục vụ Studio mẫu trên máy này.
+
+**Bản nháp gắn với trình duyệt và địa chỉ mở.** Trước khi chuyển giữa tệp ngoại tuyến và máy chủ, đổi tên tệp hoặc đổi máy, hãy sao lưu JSON rồi chọn **Mở từ máy** ở nơi mới. Bản nháp không tự đồng bộ.
+
+Để làm thiệp đầu tiên, chọn **Tạo nhanh** ở trang chủ. Chọn mẫu, nhập thông tin, thêm ảnh, viết lời chúc rồi xem lại thiệp. **Studio nâng cao** mở cùng dự án và giữ lịch sử hoàn tác trong phiên. **Tạo thiệp** trên thanh đầu trang vẫn mở biểu mẫu trực tiếp.
+
+Trên điện thoại, kéo tay nắm hoặc dùng hai mũi tên để thu gọn và mở rộng bảng chỉnh sửa. Chọn **Thêm** để chỉnh quà, âm thanh, chương và thiết kế. **… → Lưu JSON** sao lưu dự án. **Xong → Tải HTML** tạo tệp gửi cho người nhận.
+
+Trong trình chỉnh sửa, nhấn Ctrl+S hoặc Cmd+S để sao lưu JSON. Màn hình kiểm tra trước khi gửi cũng có nút **Sao lưu dự án JSON**. Tệp này giữ cả nội dung đã tắt nên chỉ lưu cho người tạo thiệp.
+
+Trên Windows có Google Chrome, chạy `npm run package:studio` để dựng, đóng gói và kiểm tra bản ngoại tuyến trong `dist/Birthday-For-You-2.7.0.zip`. Giải nén rồi mở **Studio.html**. Gói đi kèm bốn thiệp mẫu và hướng dẫn tiếng Việt.
+
+## Thử bốn mẫu thiệp
 
 Chạy `npm ci`, `npm run template:build` và `npm run studio:demo`. Mở `dist/studio-demo/index.html` trong trình duyệt để thử bốn mẫu, gồm Hồ băng, Nắng ấm, Sakura Memories và A Thousand Stars. Thiệp mẫu nằm ở `dist/templates/<id>/v1/index.html`. Các tệp này tự chạy ngoại tuyến sau khi dựng.
 
 Chọn một mẫu khác để xem thử. Chọn **Hủy** để giữ thiệp hiện tại hoặc **Áp dụng** để đổi mẫu. Dùng **Hoàn tác đổi mẫu** ngay sau khi áp dụng nếu muốn quay lại. **Tạo thiệp mẫu** bắt đầu một dự án mới. Dùng **Lưu JSON** trước khi đổi tên hoặc di chuyển Studio.
 
-[Ghi chú 2.5 và hướng dẫn thử trên điện thoại](RELEASE-2.5.md) · [Kết quả kiểm thử](PLAN-2.5.md)
-
-[Kế hoạch 3.0 và điều kiện mở bán](ROADMAP-3.0.md)
-
-[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
+[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Thêm mẫu](#thêm-mẫu) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
 
@@ -59,17 +77,17 @@ Chạy `npm run test:lantern` sau khi dựng thiệp chính để thử nhập, 
 
 Mở [Studio riêng](dist/studio/index.html) hoặc [Studio mẫu](dist/studio-demo/index.html) trên máy đã dựng. Nếu chưa có tệp, dùng Node.js 22, chạy `npm ci` rồi `npm run studio:demo`. Lệnh `npm run studio` tạo Studio riêng từ private/card.json. Sau khi dựng, trình soạn thảo chạy trong trình duyệt khi mất mạng.
 
-1. Chỉnh thiệp hiện tại hoặc nhấn **Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
-2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Nếu có ghi âm, thêm bản chữ. Chỉnh phiếu quà và thứ tự chương ở hai mục còn lại.
-3. Chọn chương, khung điện thoại hoặc máy tính trên thanh xem trước. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
-4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio, giữ các bản nháp đã lưu và không ghi đè private/card.json.
-5. Chọn **Xuất HTML** để kiểm tra người nhận, số chương, ảnh, phiếu quà, lời thoại, lời nhắn ẩn và tên miền liên kết. Studio kiểm tra định dạng đường dẫn tại máy, không truy cập trang đích. Nếu ảnh trong bản gửi không đọc được, hãy quay lại thay ảnh. Khi kiểm tra xong, chọn **Tải HTML** và chỉ gửi tệp HTML này. Studio riêng và JSON vẫn chứa dữ liệu riêng.
+1. Chỉnh thiệp hiện tại hoặc chọn **… → Tạo mới** để bắt đầu với ảnh phong cảnh mẫu. Ngày nhập theo DD/MM/YYYY. Chọn chủ đề, kiểm tra chữ ký và các liên kết cuối thiệp.
+2. Trong **Album**, thêm ảnh JPG, PNG hoặc WebP. Dùng mũi tên để đổi thứ tự, mở **Chỉnh kỷ niệm** để sửa chú thích, ngày và vị trí ảnh. Trong **Lá thư**, tách đoạn bằng dòng trống. Thêm lời nhắn thoại và bản chữ ở **Âm thanh**. Chỉnh phiếu quà ở **Quà** và thứ tự chương ở **Chương**.
+3. Chọn chương trên thanh **Hành trình**, chuyển giữa khung điện thoại và máy tính hoặc chọn **Xem thử** để mở rộng. Nhấn Esc để thu nhỏ. Thử micro trong HTML đã xuất vì khung xem trước bị giới hạn quyền.
+4. **Lưu JSON** tải hồ sơ kèm ảnh và âm thanh về máy. Dùng **… → Mở JSON** để chỉnh tiếp. JSON thường không kèm tài nguyên chỉ mở được khi Studio có sẵn các tệp cùng đường dẫn. **Đặt lại** trở về hồ sơ lúc dựng Studio, giữ các bản nháp đã lưu và không ghi đè private/card.json.
+5. Chọn **Hoàn tất** để kiểm tra người nhận, số chương, ảnh, phiếu quà, lời thoại, lời nhắn ẩn và tên miền liên kết. Studio kiểm tra định dạng đường dẫn tại máy, không truy cập trang đích. Nếu ảnh trong bản gửi không đọc được, hãy quay lại thay ảnh. Khi kiểm tra xong, chọn **Tải HTML** và chỉ gửi tệp HTML này. Studio riêng và JSON vẫn chứa dữ liệu riêng.
 
 **Giảm dung lượng ảnh JPEG lớn** được bật mặc định khi xuất trong Studio. Ảnh JPEG riêng có cạnh dài trên 1.920 px hoặc khoảng 525 KB trở lên được thử mã hóa lại ở chất lượng 86%, giới hạn cạnh dài 1.920 px. Studio chỉ dùng kết quả nhỏ hơn bản gốc. PNG, WebP, ảnh phong cảnh dùng chung, JSON và bản nháp giữ nguyên. Bỏ chọn để xuất ảnh gốc như khi dựng bằng Node. Bản xem trước trong Studio dùng ảnh gốc. Hộp kiểm tra hiển thị dung lượng HTML cuối cùng và cảnh báo khi vượt 15 MB. Đây là ngưỡng gợi ý, không giới hạn tải xuống.
 
 Để đo lại dung lượng, chạy `npm run studio:demo` rồi `npm run test:media`. Bài thử dùng 10 ảnh JPEG tổng hợp 2.400 × 1.600 px trong Chrome ngoại tuyến ở khung nhìn 360 × 740. Mức giảm phụ thuộc nội dung ảnh và trình duyệt.
 
-**Bản nháp** lưu trong IndexedDB của trình duyệt, theo đường dẫn Studio. Khi tạo mới, nhập JSON hoặc chỉnh sửa, đợi trạng thái **Đã lưu trên máy** trước khi đóng tab. Nếu trường chưa hợp lệ, bản tốt gần nhất vẫn còn. Khi quay lại, chọn **Bản nháp → Mở**. Mỗi thiệp giữ hai lần lưu thành công gần nhất, gồm cả media. **Nhân bản** và **Mở bản trước** tạo thiệp riêng. Xóa bản nháp sẽ xóa các phiên bản lưu trên máy, không xóa JSON đã tải.
+**Bản nháp** lưu trong IndexedDB của trình duyệt, theo đường dẫn Studio. Khi tạo mới, nhập JSON hoặc chỉnh sửa, đợi trạng thái **Đã lưu trên máy** trước khi đóng tab. Nếu trường chưa hợp lệ, bản tốt gần nhất vẫn còn. Khi quay lại, mở **Thiệp của tôi** hoặc chọn **Bản nháp → Mở** trong trình chỉnh sửa. Mỗi thiệp giữ hai lần lưu thành công gần nhất, gồm cả ảnh và âm thanh. **Nhân bản** và **Mở bản trước** tạo thiệp riêng. Thiệp đã xóa vẫn chiếm dung lượng và có thể khôi phục từ **Thùng rác**.
 
 Người dùng chung hồ sơ trình duyệt có thể mở bản nháp. Trước khi đổi máy, chuyển đường dẫn Studio hoặc xóa dữ liệu trình duyệt, hãy sao lưu JSON. Nếu hết dung lượng hay có xung đột với tab khác, lưu JSON rồi mở lại tệp thành dự án mới.
 
@@ -120,7 +138,7 @@ Studio lưu thêm `themeVersion` trong bản nháp và JSON. Thiệp cũ thiếu
 
 ### Thêm mẫu
 
-Chạy `npm run template:create -- galaxy` rồi sửa các tệp JSON trong `templates/galaxy/v1/`. Dùng `npm run template:validate -- galaxy`, `npm run template:preview -- galaxy` và `npm run template:test -- galaxy`. Dựng lại Studio để nạp danh mục. Xem [cách quản lý phiên bản, tài nguyên và cảnh](docs/templates/README.md).
+Chạy `npm run template:create -- galaxy` rồi sửa các tệp JSON trong `templates/galaxy/v1/`. Dùng `npm run template:validate -- galaxy`, `npm run template:preview -- galaxy` và `npm run template:test -- galaxy`. Chạy `npm run studio:demo` để nạp danh mục mới vào Studio.
 
 ## Công nghệ
 
@@ -153,6 +171,11 @@ Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Chạ
 | `npm run test:demo` | Cùng quy trình cho mẫu chuẩn bốn ảnh, không cần private. |
 | `npm run test:browsers` | Sáu chương và hộp kiểm tra HTML trên WebKit, Chrome giả lập ứng dụng nhắn tin và Firefox. |
 | `npm run test:recovery` | Nhập JSON lỗi, phiên bản không hỗ trợ, hủy giao dịch IndexedDB, sao lưu JSON và khôi phục bản tốt. |
+| `npm run test:dashboard` | Kiểm tra dự án, sao lưu, xung đột, xem thử và hai danh sách giả lập 100 mục sau khi dựng Studio mẫu. |
+| `npm run check:27` | Chạy bộ hồi quy mẫu, trình duyệt, Dashboard, trình chỉnh sửa, tạo nhanh, truy cập và hiệu năng. |
+| `npm run test:mobile` | Tạo nhanh trên màn hình cảm ứng mô phỏng, thử thay đổi kích thước, kéo ảnh, hoàn tác, tải và mở lại dự án. |
+| `npm run test:accessibility` | Kiểm tra bàn phím, cây trợ năng và các quy tắc WCAG A/AA tự động trên Studio và thiệp mẫu. |
+| `npm run test:budget` | Đo kích thước ảnh thu nhỏ, thời gian xử lý nhập liệu và thời gian thay nội dung khung xem trước. |
 | `npm run test:quality` | Chế độ Nhẹ, cấu hình máy yếu giả lập, tên dài, xoay màn hình và tải PNG. |
 | `npm run test:media` | Xuất thiệp thử có 10 JPEG tổng hợp, so dung lượng và kiểm tra ngưỡng cảnh báo. |
 | `npm test` | Tên và ngày trên thiệp, hành trình qua sáu cảnh, điều khiển nhạc, xuất PNG và chế độ thiếu WebGL. |

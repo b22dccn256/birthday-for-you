@@ -1,3 +1,6 @@
+import { projectHeader, previewControls } from "./core/controls.js";
+import { bottomSheet, reorderPhoto } from "./components/bottom-sheet.js";
+import { quickCreate, sampleCheck } from "./pages/quick-create.js";
 import {
   prepare,
   fill,
@@ -7,7 +10,33 @@ import {
 } from "../tools/profile.cjs";
 import {
   createIcons,
-  Snowflake,
+  ArrowLeft,
+  Pencil,
+  Type,
+  AudioLines,
+  ChevronUp,
+  ChevronDown,
+  Maximize2,
+  Minimize2,
+  Feather,
+  Cake,
+  PenLine,
+  Sparkles,
+  Undo2,
+  Redo2,
+  House,
+  Folder,
+  LayoutGrid,
+  Heart,
+  Trash2,
+  Settings,
+  CircleHelp,
+  Search,
+  Plus,
+  X,
+  Ellipsis,
+  ArrowRight,
+  Play,
   FolderOpen,
   Save,
   Download,
@@ -21,28 +50,59 @@ import {
   Monitor,
   RefreshCw,
 } from "lucide";
-import { commitDraft, listDrafts, openDraft } from "./drafts.js";
+import { createEditorState } from "./core/editor-state.js";
+import { mountDashboard } from "./pages/dashboard.js";
+import { downloadFile, searchable, trash } from "./core/projects.js";
+import { listDrafts, openDraft } from "./drafts.js";
 import { checkPhoto } from "./media.js";
 import seed from "./seed.cjs";
 import { stageSwitch } from "./template-switch.cjs";
 import { themes, resolveTheme, applyTheme } from "../src/themes/registry.cjs";
-createIcons({
-  icons: {
-    Snowflake,
-    FolderOpen,
-    Save,
-    Download,
-    SlidersHorizontal,
-    Images,
-    Mail,
-    Gift,
-    ListOrdered,
-    RotateCcw,
-    Smartphone,
-    Monitor,
-    RefreshCw,
-  },
-});
+const icons = () =>
+  createIcons({
+    icons: {
+      ArrowLeft,
+      Pencil,
+      Type,
+      AudioLines,
+      ChevronUp,
+      ChevronDown,
+      Maximize2,
+      Minimize2,
+      Feather,
+      Cake,
+      PenLine,
+      Sparkles,
+      Undo2,
+      Redo2,
+      House,
+      Folder,
+      LayoutGrid,
+      Heart,
+      Trash2,
+      Settings,
+      CircleHelp,
+      Search,
+      Plus,
+      X,
+      Ellipsis,
+      ArrowRight,
+      Play,
+      FolderOpen,
+      Save,
+      Download,
+      SlidersHorizontal,
+      Images,
+      Mail,
+      Gift,
+      ListOrdered,
+      RotateCcw,
+      Smartphone,
+      Monitor,
+      RefreshCw,
+    },
+  });
+icons();
 const $ = (s) => document.querySelector(s);
 let pending, undoSwitch;
 const activeTheme = (c = card) => resolveTheme(c.theme, c.themeVersion);
@@ -60,7 +120,6 @@ const panel = $("#panel"),
 let card,
   assets,
   tab = "card",
-  desktop = false,
   timer,
   dirty = false;
 const el = (tag, parent, text) => {
@@ -115,6 +174,7 @@ function collect(c, files, draft = true) {
   return { values, used };
 }
 const background = (name) => seed.images[name] ?? seed.assets[name];
+const thumbnail = (name) => seed.covers[name] ?? background(name);
 function template(c = card) {
   return applyTheme(
     seed.shell,
@@ -127,17 +187,32 @@ function template(c = card) {
 function html(c, files) {
   return fill(template(c), collect(c, files, false).values);
 }
-function resize() {
-  const { width, height } = $("#stage").getBoundingClientRect();
-  const w = desktop ? 1280 : 390,
-    h = desktop ? 800 : 844;
-  frame.width = w;
-  frame.height = h;
-  frame.style.transform =
-    "translate(-50%,-50%) scale(" + Math.min(width / w, height / h, 1) + ")";
-  $("#phone").classList.toggle("active", !desktop);
-  $("#desktop").classList.toggle("active", desktop);
-}
+const viewer = previewControls({ frame, scene, preview, icons });
+const sheet = bottomSheet();
+const quick = quickCreate({
+  panel,
+  el,
+  button,
+  getCard: () => card,
+  theme: activeTheme,
+  changed,
+  open: openTab,
+  redraw(id) {
+    scenes(id);
+    redraw();
+  },
+  validate() {
+    try {
+      collect(card, assets);
+      return true;
+    } catch (error) {
+      fail(error);
+      return false;
+    }
+  },
+  exportCard: reviewExport,
+  save: () => download(true),
+});
 function preview() {
   clearTimeout(timer);
   try {
@@ -145,23 +220,8 @@ function preview() {
     const output = html(source, pending?.assets ?? assets);
     const i = source.chapters.indexOf(scene.value);
     const index = card.memories.findIndex((m) => m.id === selected);
-    const jump =
-      i > 0
-        ? '<script>document.querySelectorAll("#steps button")[' +
-          i +
-          "].click();" +
-          (scene.value === "letter"
-            ? 'document.querySelector("#seal").click();'
-            : scene.value === "album" && index > 0
-              ? 'document.querySelector("#browse").click();document.querySelectorAll(".previews button")[' +
-                index +
-                "].click();"
-              : "") +
-          "<\/script>"
-        : "";
-    frame.srcdoc = output.replace("</body>", () => jump + "</body>");
-    $("#size").textContent =
-      " · " + (new Blob([output]).size / 1e6).toFixed(2) + " MB";
+    viewer.show(output, i, index);
+    $("#size").textContent = (new Blob([output]).size / 1e6).toFixed(2) + " MB";
     message(
       pending
         ? "Đang xem thử · Chưa lưu"
@@ -175,57 +235,80 @@ function preview() {
 }
 const status = $("#draft-status");
 const library = $("#library");
-let project,
-  saveTimer,
-  saving = Promise.resolve();
+let project;
 function localError(error) {
   status.textContent =
     error?.message === "conflict"
       ? "Bản đã đổi ở tab khác. Lưu JSON để giữ chỉnh sửa."
       : "Không thể lưu trên máy. Kiểm tra dung lượng và lưu JSON.";
 }
-function flush() {
-  clearTimeout(saveTimer);
-  const target = project;
-  saving = saving
-    .then(async () => {
-      if (project !== target || target.saved === target.edit) return;
-      const edit = target.edit;
-      let snapshot;
-      try {
-        snapshot = {
-          card: structuredClone(card),
-          assets: collect(card, assets).used,
-        };
-      } catch {
-        status.textContent = "Sửa trường chưa hợp lệ để tự lưu";
-        return;
-      }
-      target.revision = await commitDraft(target, snapshot);
-      target.saved = edit;
-      if (project === target && target.edit === edit) {
-        dirty = false;
-        status.textContent = "Đã lưu trên máy · v" + target.revision;
-        message("Chỉ trên máy này");
-      }
-    })
-    .catch((error) => {
-      if (project === target) localError(error);
-    });
-  return saving;
+const state = createEditorState({
+  snapshot: (validate) =>
+    validate
+      ? { card: structuredClone(card), assets: collect(card, assets).used }
+      : { card, assets },
+  status,
+  failed: localError,
+  saved: (revision) => {
+    dirty = false;
+    status.textContent = "Đã lưu trên máy · v" + revision;
+    message("Chỉ trên máy này");
+  },
+});
+const flush = state.flush;
+const syncTitle = projectHeader({
+  getProject: () => project,
+  getCard: () => card,
+  state,
+  markNew: () => {
+    state.schedule();
+    dirty = true;
+  },
+});
+function syncHistory() {
+  $("#undo").disabled = !state.canUndo();
+  $("#redo").disabled = !state.canRedo();
 }
-function changed() {
+function changed(field) {
   undoSwitch = null;
-  document.querySelector("#undo-template")?.remove();
-  project.edit++;
-  status.textContent = "Đang lưu…";
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(flush, 650);
+  $("#undo-template")?.remove();
+  state.change(field);
+  syncTitle();
+  syncHistory();
   dirty = true;
   clearTimeout(timer);
   message("Đang cập nhật…");
-  timer = setTimeout(preview, 300);
+  timer = setTimeout(preview, 230);
 }
+function moveHistory(redo) {
+  if (pending || $("#editor").hidden) return;
+  const prior = state.move(redo);
+  if (!prior) return;
+  ({ card, assets } = prior);
+  dirty = true;
+  syncTitle();
+  undoSwitch = null;
+  syncHistory();
+  scenes(scene.value);
+  draw();
+  preview();
+}
+$("#undo").onclick = () => moveHistory(false);
+$("#redo").onclick = () => moveHistory(true);
+document.addEventListener("keydown", (e) => {
+  if (
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    $("#editor").hidden ||
+    document.querySelector("dialog[open]") ||
+    e.target.matches("input,textarea,select")
+  )
+    return;
+  if (["z", "y"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    moveHistory(e.shiftKey || e.key.toLowerCase() === "y");
+  }
+});
 function scenes(prefer) {
   const current = pending?.card ?? card;
   names.end = activeTheme(current).copy.endTitle ?? "Cực quang";
@@ -234,6 +317,7 @@ function scenes(prefer) {
     el("option", scene, names[id]).value = id;
   }
   if (current.chapters.includes(prefer)) scene.value = prefer;
+  viewer.chapters();
 }
 function row(parent = panel) {
   const r = el("div", parent);
@@ -265,7 +349,7 @@ function field(parent, title, value, update, type = "text") {
         ? input.value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, "$3-$2-$1")
         : input.value,
     );
-    changed();
+    changed(input);
   };
   return input;
 }
@@ -278,6 +362,11 @@ function picker(parent, label, accept, multiple, apply) {
   button(parent, label, () => input.click());
   input.onchange = async () => {
     const target = card;
+    const wizard = quick.active;
+    if (wizard) {
+      $("#quick-actions").inert = true;
+      $("#advanced").disabled = true;
+    }
     try {
       const items = [];
       for (const f of input.files) {
@@ -317,6 +406,10 @@ function picker(parent, label, accept, multiple, apply) {
     } catch (e) {
       fail(e);
     } finally {
+      if (wizard) {
+        $("#quick-actions").inert = false;
+        $("#advanced").disabled = false;
+      }
       input.value = "";
     }
   };
@@ -356,7 +449,7 @@ function item() {
 }
 function switchControls(lock) {
   for (const node of document.querySelectorAll(
-    "header,main>nav,.draft-bar,aside footer",
+    "#editor header,main>nav,#guide,aside footer",
   ))
     node.inert = lock;
 }
@@ -366,23 +459,34 @@ function finishSwitch(apply) {
   pending = null;
   switchControls(false);
   if (apply) {
-    const prior = { card, assets };
     card = next.card;
     assets = next.assets;
     changed();
-    undoSwitch = prior;
+    undoSwitch = true;
   }
   scenes(apply ? scene.value : next.scene);
   draw();
   if (apply) {
     clearTimeout(timer);
     message("Đã áp dụng " + next.target.name);
-  } else preview();
+  } else {
+    preview();
+    if (next.query) {
+      const search = panel.querySelector("input[type=search]");
+      search.value = next.query;
+      search.dispatchEvent(new Event("input"));
+    }
+  }
   panel.scrollTop = next.scroll;
-  panel.querySelector(".themes button.active")?.focus({ preventScroll: true });
+  const target = Array.from(panel.querySelectorAll(".themes button")).find(
+    (b) =>
+      b.dataset.theme === next.target.id &&
+      b.dataset.version === String(next.target.version),
+  );
+  target?.focus({ preventScroll: true });
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && pending) finishSwitch(false);
+  if (e.key === "Escape" && !viewer.escape() && pending) finishSwitch(false);
 });
 function tryTheme(theme) {
   if (theme === activeTheme()) return;
@@ -394,6 +498,7 @@ function tryTheme(theme) {
       );
     next.assets = collect(next.card, next.assets).used;
     next.scroll = panel.scrollTop;
+    next.query = panel.querySelector("input[type=search]")?.value;
     next.scene = scene.value;
     pending = next;
     switchControls(true);
@@ -432,13 +537,14 @@ function tryTheme(theme) {
     preview();
     panel.scrollTop = 0;
     cancel.focus();
+    sheet.sync();
   } catch (error) {
     fail(error);
   }
 }
 function general() {
-  el("h1", panel, "Thiệp sinh nhật");
-  el("p", panel, "Chỉnh lời mời và chọn sắc màu cho hành trình.");
+  el("h1", panel, "Thông tin thiệp");
+  el("p", panel, "Điền tên và ngày sinh để cá nhân hóa lời mời.");
   field(panel, "Người nhận", card.recipient, (v) => (card.recipient = v));
   field(
     panel,
@@ -453,7 +559,12 @@ function general() {
     card.sender,
     (v) => (card.sender = v),
   ).placeholder = "Tên người gửi";
-  el("h2", panel, "Chủ đề");
+  if (quick.active) return;
+  el("h2", panel, "Mẫu thiệp");
+  themeChoices();
+  links();
+}
+function themeChoices() {
   const choices = row();
   choices.classList.add("themes");
   for (const theme of themes) {
@@ -468,29 +579,30 @@ function general() {
     const img = el("img", b);
     img.className = "swatch";
     img.style.filter = theme.tokens.filter;
-    img.src = background(theme.backgrounds.dawn);
+    img.src = thumbnail(theme.backgrounds.dawn);
     img.alt = "";
-    el("span", b, theme.name + " · v" + theme.version);
+    const duplicate = themes.some((t) => t !== theme && t.name === theme.name);
+    el("span", b, duplicate ? theme.name + " · v" + theme.version : theme.name);
   }
   const current = activeTheme();
+  if (quick.active) return;
   const sample = button(panel, "Tạo thiệp mẫu " + current.name, async () => {
     const before = project;
     await flush();
     if (before !== project || !confirmReplace()) return;
     load(current.sample, {});
-    changed();
+    state.schedule();
+    dirty = true;
   });
   sample.id = "template-sample";
   if (undoSwitch) {
     const undo = button(panel, "Hoàn tác đổi mẫu", () => {
-      ({ card, assets } = undoSwitch);
-      changed();
-      scenes(scene.value);
-      draw();
-      preview();
+      moveHistory(false);
     });
     undo.id = "undo-template";
   }
+}
+function links() {
   el("h2", panel, "Liên kết cuối thiệp");
   (card.links || []).forEach((link, i) => {
     const r = row();
@@ -514,8 +626,27 @@ function general() {
 let selected;
 function album() {
   el("h1", panel, "Album · " + card.memories.length + " ảnh");
-  el("p", panel, "Thứ tự ở đây cũng là thứ tự trên dòng thời gian.");
+  if (quick.active && !quick.chapter("album", "Đưa album vào thiệp")) {
+    el(
+      "p",
+      panel,
+      "Thiệp sẽ dùng ảnh nền của mẫu. Ảnh đã thêm vẫn được giữ trong bản nháp.",
+    );
+    return;
+  }
+  const replace =
+    quick.active &&
+    card.memories.every((m) => m.file.startsWith("shared/")) &&
+    JSON.stringify(card.memories) ===
+      JSON.stringify(activeTheme().sample.memories);
+  el(
+    "p",
+    panel,
+    (replace ? "Ảnh tải lên sẽ thay bộ ảnh mẫu. " : "") +
+      "Kéo ảnh hoặc dùng mũi tên để sắp xếp.",
+  );
   picker(panel, "+ Thêm ảnh", ".jpg,.jpeg,.webp,.png", true, (items) => {
+    if (replace) card.memories = [];
     for (const { src, ext } of items) {
       let n = card.memories.length + 1;
       while (
@@ -539,6 +670,13 @@ function album() {
       img = el("img", head);
     img.src = assets[m.file];
     img.alt = m.alt;
+    wrap.dataset.photo = i;
+    reorderPhoto(img, wrap, (to) => {
+      card.memories.splice(i, 1);
+      card.memories.splice(to, 0, m);
+      selected = m.id;
+      redraw();
+    });
     const title = el("b", head, i + 1 + ". " + (m.caption || m.alt));
     controls(card.memories, i, head);
     const d = el("details", wrap);
@@ -579,6 +717,7 @@ function album() {
 }
 function letter() {
   el("h1", panel, "Lá thư");
+  if (quick.active) quick.suggestions();
   el("p", panel, "Dùng {recipient} ở chỗ muốn gọi tên người nhận.");
   field(
     panel,
@@ -586,8 +725,24 @@ function letter() {
     card.letter.join("\n\n"),
     (v) => (card.letter = v.split(/\n\s*\n/)),
     "area",
-  ).rows = 12;
-  if (!activeTheme().capabilities.voice) return;
+  ).rows = quick.active ? 6 : 12;
+  field(panel, "Chữ ký cuối thư", card.sender, (v) => (card.sender = v));
+  if (quick.active) {
+    if (activeTheme().capabilities.voice) audio();
+    if (quick.chapter("present", "Kèm phiếu quà tặng")) gifts();
+  }
+}
+function audio() {
+  el("h1", panel, "Âm thanh");
+  el(
+    "p",
+    panel,
+    "Người nhận có thể bật nhạc trong thiệp. Nhạc sẽ tạm dừng khi phát lời nhắn thoại.",
+  );
+  if (!activeTheme().capabilities.voice) {
+    el("p", panel, "Mẫu này không hỗ trợ lời nhắn thoại.");
+    return;
+  }
   el("h2", panel, "Lời nhắn thoại");
   picker(
     panel,
@@ -719,33 +874,98 @@ function flow() {
       controls(list, list.indexOf(id), head, false);
   }
 }
+function templatePanel() {
+  el("h1", panel, "Chọn mẫu thiệp");
+  el("p", panel, "Xem thử với ảnh và lời chúc của bạn trước khi áp dụng.");
+  const search = el("input", panel);
+  search.type = "search";
+  search.placeholder = "Tìm mẫu…";
+  search.setAttribute("aria-label", "Tìm mẫu");
+  themeChoices();
+  search.oninput = () => {
+    const q = searchable(search.value.trim());
+    for (const b of panel.querySelectorAll(".themes button"))
+      b.hidden = !searchable(b.textContent).includes(q);
+  };
+}
+function design() {
+  const t = activeTheme();
+  el("h1", panel, "Thiết kế");
+  el("h2", panel, t.name);
+  el("p", panel, t.description);
+  const palette = el("div", panel);
+  palette.className = "palette";
+  for (const color of t.palette) {
+    const mark = el("span", palette);
+    mark.style.backgroundColor = color;
+    mark.title = color;
+  }
+  button(panel, "Đổi bảng màu theo mẫu", () =>
+    document.querySelector('[data-tab="themes"]').click(),
+  );
+  el("h2", panel, "Tương tác trong thiệp");
+  for (const [id, label, step] of [
+    ["puzzle", "Ghép ảnh trong album", "album"],
+    ["lantern", "Thả đèn cuối hành trình", "end"],
+  ]) {
+    if (!t.capabilities[id] || !card.chapters.includes(step)) continue;
+    const line = el("label", panel);
+    const box = el("input", line);
+    box.type = "checkbox";
+    box.checked = card[id] !== false;
+    line.append(" " + label);
+    box.onchange = () => {
+      card[id] = box.checked;
+      scenes(step);
+      changed();
+    };
+  }
+}
 function draw() {
   panel.replaceChildren();
-  document
-    .querySelectorAll("[data-tab]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  ({ card: general, album, letter, gifts, flow })[tab]();
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+    b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+  });
+  ({
+    themes: templatePanel,
+    card: general,
+    album,
+    letter,
+    gifts,
+    audio,
+    flow,
+    design,
+    finish: quick.summary,
+  })[tab]();
+  sheet.sync();
 }
-function load(c, files, existing) {
+function load(c, files, existing, guided) {
   const { used } = collect(c, files);
-  clearTimeout(saveTimer);
+  const next = readProfile(c);
+  clearTimeout(timer);
   pending = undoSwitch = null;
   switchControls(false);
-  project = {
-    id: existing?.id ?? crypto.randomUUID(),
-    revision: existing?.revision ?? 0,
-    edit: 0,
-    saved: 0,
-  };
+  $("#workspace").hidden = true;
+  $("#editor").hidden = false;
+  if (!frame.isConnected) $("#stage").append(frame);
+  card = next;
+  assets = used;
+  project = state.reset(existing);
+  syncHistory();
+  syncTitle();
+  viewer.fit();
+  window.scrollTo(0, 0);
   status.textContent = existing
     ? "Đã mở · v" + existing.revision
     : "Tự lưu trên máy khi chỉnh sửa";
   selected = undefined;
-  card = readProfile(c);
-  assets = used;
+
   dirty = false;
-  tab = "card";
-  scenes("intro");
+  quick.set(guided ? 2 : -1, guided);
+  sheet.set(1);
+  tab = guided ? "album" : "card";
+  scenes(guided ? "album" : "intro");
   draw();
   preview();
 }
@@ -762,7 +982,8 @@ $("#new").onclick = () => {
     letter: ["Chúc {recipient} một ngày sinh nhật thật vui!"],
   };
   load(initial, {});
-  changed();
+  state.schedule();
+  dirty = true;
   message("Thiệp mới dùng ảnh phong cảnh mẫu");
 };
 $("#open").onclick = () => $("#file").click();
@@ -773,10 +994,13 @@ $("#file").onchange = async (e) => {
     );
     if (confirmReplace()) {
       load(c, embedded ?? {});
-      changed();
+      state.schedule();
+      dirty = true;
     }
   } catch (err) {
-    fail(err);
+    if ($("#editor").hidden)
+      $("#notice").textContent = "Không mở được tệp dự án. " + err.message;
+    else fail(err);
   } finally {
     e.target.value = "";
   }
@@ -789,22 +1013,13 @@ function download(json, reviewed) {
     const output = json
       ? JSON.stringify({ ...card, assets: collect(card, assets).used }, null, 2)
       : reviewed;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([output], {
-        type: json ? "application/json" : "text/html;charset=utf-8",
-      }),
-    );
-    a.download =
-      "Birthday-" +
-      card.recipient.replace(/[^\p{L}\p{N}_-]/gu, "-") +
-      (json ? ".json" : ".html");
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    downloadFile(output, card.recipient, json);
     if (json) dirty = false;
     message(json ? "Đã tạo JSON kèm tệp" : "Đã tạo HTML ngoại tuyến");
+    return true;
   } catch (e) {
     fail(e);
+    return false;
   }
 }
 async function showProjects() {
@@ -852,23 +1067,17 @@ async function showProjects() {
       if (item.revision > 1)
         button(actions, "Mở bản trước", () => restore(true, 1));
       button(actions, "Xóa", async () => {
-        if (
-          !confirm(
-            "Xóa cả hai phiên bản đã lưu của thiệp gửi " + item.recipient + "?",
-          )
-        )
+        if (!confirm("Chuyển thiệp gửi " + item.recipient + " vào thùng rác?"))
           return;
         try {
-          await commitDraft(item, null);
+          await trash(item);
           if (project.id === item.id) {
-            project = {
-              id: crypto.randomUUID(),
-              revision: 0,
-              edit: 0,
-              saved: 0,
-            };
+            project = state.reset();
+            syncTitle();
+            syncHistory();
             dirty = true;
-            status.textContent = "Đã xóa bản lưu. Chỉnh sửa để tạo bản mới.";
+            status.textContent =
+              "Đã chuyển vào thùng rác. Chỉnh sửa để tạo bản mới.";
           }
           await showProjects();
         } catch {
@@ -882,12 +1091,32 @@ async function showProjects() {
 }
 $("#drafts").onclick = showProjects;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) flush();
+  if (document.hidden && !$("#editor").hidden) flush();
 });
 $("#save").onclick = () => download(true);
+$("#save").setAttribute("aria-keyshortcuts", "Control+S Meta+S");
+document.addEventListener("keydown", (e) => {
+  if (
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    e.shiftKey ||
+    e.key.toLowerCase() !== "s" ||
+    $("#editor").hidden
+  )
+    return;
+  e.preventDefault();
+  if (pending || e.repeat) return;
+  if (review.open) $("#review-backup").click();
+  else if (!document.querySelector("dialog[open]")) download(true);
+});
 const review = $("#review"),
   confirmExport = $("#confirm-export");
 let reviewRun = 0;
+$("#review-backup").onclick = () => {
+  $("#backup-note").textContent = download(true)
+    ? "Đã yêu cầu tải bản sao riêng. Chỉ gửi tệp HTML."
+    : "Chưa thể sao lưu. Quay lại để kiểm tra dữ liệu.";
+};
 const mb = (bytes) => (bytes / 1e6).toFixed(2) + " MB";
 async function reviewExport() {
   const run = ++reviewRun;
@@ -903,7 +1132,10 @@ async function reviewExport() {
   list.replaceChildren();
   $("#review-recipient").textContent =
     "Gửi " + card.recipient + " · " + card.chapters.length + " chương";
+  $("#sample-check").textContent = sampleCheck(card, activeTheme().sample);
   if (!review.open) review.showModal();
+  $("#backup-note").textContent =
+    "Bản sao riêng có cả nội dung đã tắt. Chỉ gửi tệp HTML.";
   try {
     const { used } = collect(card, assets, false);
     const album = card.chapters.includes("album");
@@ -1002,40 +1234,81 @@ review.onclose = () => {
 };
 $("#optimize").onchange = reviewExport;
 $("#export").onclick = reviewExport;
-$("#refresh").onclick = preview;
-scene.onchange = preview;
-$("#phone").onclick = () => {
-  desktop = false;
-  resize();
-};
-$("#desktop").onclick = () => {
-  desktop = true;
-  resize();
-};
-document.querySelectorAll("[data-tab]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      tab = b.dataset.tab;
-      draw();
-      panel.scrollTop = 0;
-      scenes(
-        {
-          card: "intro",
-          album: "album",
-          letter: "letter",
-          gifts: "present",
-          flow: "end",
-        }[tab],
-      );
-      preview();
-    }),
-);
-window.addEventListener("resize", resize);
+function openTab(name) {
+  if (pending) return;
+  tab = name;
+  sheet.open();
+  draw();
+  panel.scrollTop = 0;
+  scenes(
+    {
+      themes: scene.value,
+      design: scene.value,
+      audio: "letter",
+      card: "intro",
+      album: "album",
+      letter: "letter",
+      gifts: "present",
+      flow: "end",
+      finish: "intro",
+    }[tab],
+  );
+  preview();
+  focusPanel();
+}
+function focusPanel() {
+  const heading = panel.querySelector("h1");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+document
+  .querySelectorAll("[data-tab]")
+  .forEach((b) => (b.onclick = () => openTab(b.dataset.tab)));
+
 window.addEventListener("beforeunload", (e) => {
   if (dirty) {
     e.preventDefault();
     e.returnValue = true;
   }
 });
-resize();
-load(seed.card, seed.assets);
+const dashboard = mountDashboard({
+  themes,
+  background: thumbnail,
+  icons,
+  render: (theme) => html(theme.sample, {}),
+  edit: (data, item, guided) => {
+    load(data.card, data.assets, item, guided);
+    queueMicrotask(focusPanel);
+    if (!item) {
+      state.schedule();
+      dirty = true;
+    }
+  },
+  openFile: () => $("#file").click(),
+});
+$("#home").onclick = async () => {
+  await flush();
+  if (dirty) {
+    message(
+      "Hãy sửa dữ liệu chưa hợp lệ hoặc lưu JSON trước khi rời trang.",
+      true,
+    );
+    return;
+  }
+  clearTimeout(timer);
+  frame.remove();
+  frame.removeAttribute("srcdoc");
+  panel.replaceChildren();
+  $("#editor").hidden = true;
+  state.clear();
+  project = card = assets = undefined;
+  await dashboard();
+  $("#choose").focus({ preventScroll: true });
+};
+if (location.hash === "#editor" || document.body.dataset.start === "editor")
+  load(seed.card, seed.assets);
+else {
+  frame.remove();
+  dashboard();
+}

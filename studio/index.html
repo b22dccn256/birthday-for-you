@@ -1,40 +1,137 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio · Birthday For You</title><style>/*STYLE*/</style></head>
-<body data-version="APP_VERSION">
-<header><div class="brand"><i data-lucide="snowflake"></i>Birthday Studio</div>
-<button id="new">+ Tạo mới</button><button id="open"><i data-lucide="folder-open"></i>Mở JSON</button><input type="file" accept=".json" id="file" hidden>
-<button id="save"><i data-lucide="save"></i>Lưu JSON</button>
-<button id="export" class="primary"><i data-lucide="download"></i>Xuất HTML</button></header>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Studio · Birthday For You</title><style>/*STYLE*/</style></head>
+<body data-version="APP_VERSION" data-start="STUDIO_START">
+<div id="workspace" hidden>
+  <div class="rail">
+    <div class="wordmark"><span><i data-lucide="gift"></i></span>Birthday Studio</div>
+    <div role="navigation" aria-label="Quản lý thiệp" id="sections">
+      <button data-page="home"><i data-lucide="house"></i>Trang chủ</button>
+      <button data-page="projects"><i data-lucide="folder"></i>Thiệp của tôi</button>
+      <button data-page="gallery"><i data-lucide="layout-grid"></i>Thư viện mẫu</button>
+      <button data-page="favorites"><i data-lucide="heart"></i>Yêu thích</button>
+      <button data-page="trash"><i data-lucide="trash-2"></i>Thùng rác</button>
+    </div>
+    <div class="rail-bottom">
+      <button id="settings"><i data-lucide="settings"></i>Cài đặt</button>
+      <button id="help"><i data-lucide="circle-help"></i>Trợ giúp</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="topline">
+      <label class="find"><i data-lucide="search"></i><input id="query" type="search" placeholder="Tìm thiệp hoặc mẫu…" aria-label="Tìm thiệp hoặc mẫu"></label>
+      <button class="primary" id="create"><i data-lucide="plus"></i>Tạo thiệp</button>
+    </div>
+    <div class="page-body">
+      <div id="welcome">
+        <div class="welcome-copy">
+          <h1>Gửi một điều ước</h1>
+          <p>Tạo thiệp sinh nhật từ ảnh, lời chúc và những kỷ niệm của bạn.</p>
+          <div class="actions"><button class="primary" id="choose"><i data-lucide="sparkles"></i>Tạo nhanh</button>
+          <button id="import"><i data-lucide="folder-open"></i>Mở từ máy</button></div>
+        </div>
+        <!--ART-->
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="quick-intro" hidden><strong>Bước 1/5 · Chọn mẫu thiệp</strong><button id="leave-quick">Mở thư viện thường</button></div>
+      <div id="filters" hidden role="group" aria-label="Bộ lọc mẫu"></div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+<dialog id="popup" aria-labelledby="popup-title">
+  <form method="dialog"><button aria-label="Đóng"><i data-lucide="x"></i></button></form>
+  <div id="popup-body"></div>
+</dialog>
+<div id="editor" hidden>
+<header>
+  <button id="home" aria-label="Về trang chủ" title="Trang chủ"><i data-lucide="arrow-left"></i></button>
+  <div class="project-heading">
+    <button id="rename" title="Đổi tên dự án"><span id="project-title"></span><i data-lucide="pencil"></i></button>
+    <small id="draft-status" role="status">Tự lưu trên máy khi chỉnh sửa</small>
+  </div>
+  <div class="history">
+    <button id="undo" title="Hoàn tác" aria-label="Hoàn tác"><i data-lucide="undo-2"></i></button>
+    <button id="redo" title="Làm lại" aria-label="Làm lại"><i data-lucide="redo-2"></i></button>
+  </div>
+  <div class="files">
+    <button id="drafts" aria-label="Bản nháp" title="Bản nháp"><i data-lucide="folder"></i><span>Bản nháp</span></button>
+    <button id="save" aria-label="Lưu JSON" title="Lưu JSON"><i data-lucide="save"></i><span>Lưu JSON</span></button>
+    <details id="more">
+      <summary aria-label="Thao tác khác" title="Thao tác khác"><i data-lucide="ellipsis"></i></summary>
+      <div><button id="new"><i data-lucide="plus"></i>Tạo mới</button>
+        <button id="open"><i data-lucide="folder-open"></i>Mở JSON</button>
+        <button id="mobile-reset"><i data-lucide="rotate-ccw"></i>Đặt lại</button>
+      </div>
+    </details>
+    <input type="file" accept=".json" id="file" hidden>
+  </div>
+  <button id="show-preview" aria-label="Xem thử"><i data-lucide="play"></i><span>Xem thử</span></button>
+  <button id="export" class="primary" title="Xuất HTML"><i data-lucide="download"></i><span>Hoàn tất</span><span class="short">Xong</span></button>
+</header>
 <main>
 <nav aria-label="Chỉnh sửa">
-<button data-tab="card"><i data-lucide="sliders-horizontal"></i>Thiệp</button>
+<button data-tab="themes"><i data-lucide="layout-grid"></i>Mẫu</button>
+<button data-tab="card"><i data-lucide="type"></i>Nội dung</button>
 <button data-tab="album"><i data-lucide="images"></i>Album</button>
 <button data-tab="letter"><i data-lucide="mail"></i>Lá thư</button>
 <button data-tab="gifts"><i data-lucide="gift"></i>Quà</button>
+<button data-tab="audio"><i data-lucide="audio-lines"></i>Âm thanh</button>
 <button data-tab="flow"><i data-lucide="list-ordered"></i>Chương</button>
+<button data-tab="design"><i data-lucide="sliders-horizontal"></i>Thiết kế</button>
+<button id="extra-tabs" aria-expanded="false"><i data-lucide="ellipsis"></i>Thêm</button>
 </nav>
-<aside><div class="draft-bar"><button id="drafts">Bản nháp</button><small id="draft-status" role="status">Tự lưu trên máy khi chỉnh sửa</small></div><div id="panel"></div>
-<footer><span id="info" role="status"></span><button id="reset" title="Khôi phục bản ban đầu"><i data-lucide="rotate-ccw"></i>Đặt lại</button></footer></aside>
-<section aria-label="Xem trước"><div class="toolbar">
+<aside>
+<div id="sheet-bar">
+  <button id="sheet-handle" aria-label="Đổi chiều cao bảng chỉnh sửa" aria-controls="panel"><span></span><strong></strong></button>
+  <button id="sheet-down" aria-label="Thu nhỏ bảng" aria-controls="panel"><i data-lucide="chevron-down"></i></button>
+  <button id="sheet-up" aria-label="Mở rộng bảng" aria-controls="panel"><i data-lucide="chevron-up"></i></button>
+</div>
+<div id="guide" hidden><strong role="status"></strong><button id="advanced">Studio nâng cao</button><progress max="5" aria-label="Tiến độ tạo thiệp"></progress></div>
+<div id="panel"></div>
+<footer><span id="info" role="status"></span><button id="reset" title="Khôi phục bản ban đầu"><i data-lucide="rotate-ccw"></i>Đặt lại</button>
+<div id="quick-actions" hidden><button id="step-back">Quay lại</button><button id="step-next" class="primary">Tiếp tục</button></div>
+</footer></aside>
+<section id="viewer" aria-label="Xem trước">
+<div class="toolbar">
+<div class="modes"><button id="phone" data-device="phone" aria-label="Điện thoại"><i data-lucide="smartphone"></i><span>Điện thoại</span></button><button id="desktop" data-device="desktop" aria-label="Máy tính"><i data-lucide="monitor"></i><span>Máy tính</span></button></div>
 <select id="scene" aria-label="Chương xem trước"></select>
-<div class="modes"><button id="phone" aria-label="Điện thoại"><i data-lucide="smartphone"></i></button><button id="desktop" aria-label="Máy tính"><i data-lucide="monitor"></i></button></div>
-<button id="refresh" aria-label="Tải lại bản xem trước"><i data-lucide="refresh-cw"></i></button>
+<span data-viewport></span>
+<div class="preview-tools">
+<button id="light" title="Chế độ nhẹ" aria-label="Chất lượng · Tự động" aria-pressed="false"><i data-lucide="feather"></i><span>Tự động</span></button>
+<button id="refresh" title="Phát lại chương" aria-label="Phát lại chương"><i data-lucide="refresh-cw"></i></button>
+<button id="expand" title="Mở rộng" aria-label="Mở rộng" aria-pressed="false"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
+</div>
 </div>
 <div id="stage"><iframe title="Thiệp xem trước" sandbox="allow-scripts allow-downloads"></iframe></div>
-<div class="caption">Xem trước tương tác <span id="size"></span></div>
+<div class="sequence">
+<div class="sequence-label"><strong>Hành trình</strong><span id="size"></span></div>
+<div id="timeline" role="group" aria-label="Xem từng chương"></div>
+</div>
 </section>
 </main>
+</div>
+<dialog id="rename-dialog" aria-labelledby="rename-title">
+  <form>
+    <h2 id="rename-title">Đổi tên dự án</h2>
+    <label>Tên hiển thị trong Studio<input id="project-name" maxlength="100" required></label>
+    <p role="alert"></p>
+    <div class="actions"><button type="button">Hủy</button><button class="primary">Lưu tên</button></div>
+  </form>
+</dialog>
 <dialog id="review" aria-labelledby="review-title">
 <form method="dialog"><button>Quay lại</button></form>
 <h2 id="review-title">Kiểm tra trước khi gửi</h2>
 <p id="review-recipient"></p>
 <ul id="review-content"></ul>
+<p id="sample-check"></p>
 <label><input type="checkbox" id="optimize" checked> Giảm dung lượng ảnh JPEG lớn</label>
 <small>Chỉ áp dụng cho HTML. JSON và bản nháp giữ ảnh gốc.</small>
 <p id="review-size" role="status"></p>
 <p id="review-warning" role="alert"></p>
 <p>Người có tệp có thể đọc và sao chép nội dung, kể cả lời nhắn ẩn. Hãy kiểm tra người nhận trước khi gửi.</p>
 <button id="confirm-export" class="primary" disabled>Tải HTML</button>
+<button id="review-backup" aria-describedby="backup-note">Sao lưu dự án JSON</button>
+<small id="backup-note" role="status">Bản sao riêng có cả nội dung đã tắt. Chỉ gửi tệp HTML.</small>
 </dialog>
 <dialog id="library" aria-labelledby="library-title">
 <form method="dialog"><button>Đóng</button></form>

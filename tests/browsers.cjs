@@ -121,7 +121,9 @@ async function journey(page, name, url, action) {
             action,
           );
       }
-      await page.goto(pathToFileURL("dist/studio-demo/index.html").href);
+      await page.goto(
+        pathToFileURL("dist/studio-demo/index.html").href + "#editor",
+      );
       await page.waitForSelector("#panel h1");
       await page.click("#export");
       await page.waitForSelector("#confirm-export:enabled");
@@ -131,6 +133,31 @@ async function journey(page, name, url, action) {
           .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
       );
       console.log(name, "Studio offline export review OK");
+      await action("#review form button");
+      await action("#home");
+      await page.waitForSelector("[data-template]");
+      assert.equal(page.frames().length, 1);
+      await action('[data-template="sakura@1"] .art');
+      await page
+        .frameLocator("#popup iframe")
+        .locator("#intro button")
+        .waitFor();
+      await action("#popup .primary");
+      await page.waitForSelector('.themes .active[data-theme="sakura"]');
+      await page.waitForFunction(() =>
+        document
+          .querySelector("#draft-status")
+          .textContent.startsWith("Đã lưu"),
+      );
+      assert.equal(page.frames().length, 2);
+      await action("#home");
+      await page.waitForSelector(".project");
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+      console.log(name, "Dashboard, live preview and draft OK");
     } finally {
       await browser.close();
     }

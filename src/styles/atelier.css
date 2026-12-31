@@ -43,6 +43,7 @@ body:not([data-step="intro"]) {
   --script: italic 500 1em/1.06 var(--heading), "Times New Roman", serif;
 }
 body.night:not([data-step="intro"]) {
+  background-color: #11263f;
   color: #f8fafc;
 }
 main {

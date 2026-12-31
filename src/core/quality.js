@@ -8,6 +8,7 @@ function update() {
   const light = lightMode();
   document.body.dataset.quality = light ? "light" : "normal";
   control.textContent = manualLight ? "Nhẹ" : "Tự động";
+  control.setAttribute("aria-label", "Chất lượng · " + control.textContent);
   control.setAttribute("aria-pressed", String(manualLight));
   control.title = manualLight
     ? "Trở về đồ họa tự động"

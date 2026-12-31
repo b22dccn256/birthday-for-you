@@ -12,7 +12,7 @@
 <body data-step="intro">
 <div id="dawn" aria-hidden="true"></div><div id="sky"><canvas id="aurora"></canvas></div>
 <canvas id="snowfall" aria-hidden="true"></canvas>
-<header><button id="secret" aria-label="{{globe}}"><i data-lucide="{{icon}}"></i>{{header}}</button>
+<header><button id="secret" aria-label="{{header}} · {{globe}}" aria-haspopup="dialog"><i data-lucide="{{icon}}"></i>{{header}}</button>
 <nav><button id="skip">Đọc thư</button><button id="quality" aria-label="Chế độ đồ họa nhẹ" aria-pressed="false">Tự động</button><button id="music" aria-pressed="false">♫　Bật nhạc</button></nav></header>
 <main>
 <section id="intro"><div class="jewel" aria-hidden="true">{{ornament}}</div><div class="date">{{date}}</div><h1>Gửi {{recipient}},</h1>
@@ -35,7 +35,7 @@
 <div class="figure">
   {{mascot}}
   <div class="embrace">
-    <button class="card" aria-label="{{frame}}" aria-haspopup="dialog">
+    <button class="card" aria-label="{{greeting}} · {{frame}}" aria-haspopup="dialog">
       <span class="window"><img alt=""></span><strong>{{greeting}}</strong>
     </button>
     {{mittens}}

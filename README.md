@@ -1,6 +1,6 @@
 # Lumière d’hiver
 
-**Birthday For You · 2.7.0-beta.2 · Birthday Studio**
+**Birthday For You · 2.7.0 · Birthday Studio**
 
 ## Mở trang quản lý từ terminal
 
@@ -20,7 +20,11 @@ Từ thư mục dự án, chạy `npm ci` khi cài lần đầu. Chọn một c�
 
 Trên điện thoại, kéo tay nắm hoặc dùng hai mũi tên để thu gọn và mở rộng bảng chỉnh sửa. Chọn **Thêm** để chỉnh quà, âm thanh, chương và thiết kế. **… → Lưu JSON** sao lưu dự án. **Xong → Tải HTML** tạo tệp gửi cho người nhận.
 
-[Tính năng và giới hạn của bản 2.7 Beta 2](RELEASE-2.7.md)
+Trong trình chỉnh sửa, nhấn Ctrl+S hoặc Cmd+S để sao lưu JSON. Màn hình kiểm tra trước khi gửi cũng có nút **Sao lưu dự án JSON**. Tệp này giữ cả nội dung đã tắt nên chỉ lưu cho người tạo thiệp.
+
+Trên Windows có Google Chrome, chạy `npm run package:studio` để dựng, đóng gói và kiểm tra bản ngoại tuyến trong `dist/Birthday-For-You-2.7.0.zip`. Giải nén rồi mở **Studio.html**. Gói đi kèm bốn thiệp mẫu và hướng dẫn tiếng Việt.
+
+[Tính năng, kết quả kiểm thử và giới hạn của 2.7](RELEASE-2.7.md)
 
 [Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
 
@@ -174,7 +178,10 @@ Môi trường kiểm thử sử dụng Node.js 22, npm và Google Chrome. Chạ
 | `npm run test:browsers` | Sáu chương và hộp kiểm tra HTML trên WebKit, Chrome giả lập ứng dụng nhắn tin và Firefox. |
 | `npm run test:recovery` | Nhập JSON lỗi, phiên bản không hỗ trợ, hủy giao dịch IndexedDB, sao lưu JSON và khôi phục bản tốt. |
 | `npm run test:dashboard` | Kiểm tra dự án, sao lưu, xung đột, xem thử và hai danh sách giả lập 100 mục sau khi dựng Studio mẫu. |
-| `npm run check:27` | Chạy bộ hồi quy mẫu và Studio, sau đó kiểm tra Dashboard. |
+| `npm run check:27` | Chạy bộ hồi quy mẫu, trình duyệt, Dashboard, trình chỉnh sửa, tạo nhanh, truy cập và hiệu năng. |
+| `npm run test:mobile` | Tạo nhanh trên màn hình cảm ứng mô phỏng, thử thay đổi kích thước, kéo ảnh, hoàn tác, tải và mở lại dự án. |
+| `npm run test:accessibility` | Kiểm tra bàn phím, cây trợ năng và các quy tắc WCAG A/AA tự động trên Studio và thiệp mẫu. |
+| `npm run test:budget` | Đo kích thước ảnh thu nhỏ, thời gian xử lý nhập liệu và thời gian thay nội dung khung xem trước. |
 | `npm run test:quality` | Chế độ Nhẹ, cấu hình máy yếu giả lập, tên dài, xoay màn hình và tải PNG. |
 | `npm run test:media` | Xuất thiệp thử có 10 JPEG tổng hợp, so dung lượng và kiểm tra ngưỡng cảnh báo. |
 | `npm test` | Tên và ngày trên thiệp, hành trình qua sáu cảnh, điều khiển nhạc, xuất PNG và chế độ thiếu WebGL. |

@@ -1,6 +1,31 @@
-# Birthday Studio 2.7.0-beta.2
+# Birthday Studio 2.7.0
 
-Bản phát triển trên nhánh `feat/27-studio-redesign`, xuất phát từ [2.6 RC1](https://github.com/b22dccn256/birthday-for-you/commit/7a63687929348ed1958df0dc3ef9b4999af3fcef). Chỉ dùng dữ liệu mẫu khi thử. Hai job trên [GitHub Actions](https://github.com/b22dccn256/birthday-for-you/actions/runs/52714193223) thuộc commit 2.6.
+Bản dựng cục bộ trên nhánh `feat/27-studio-redesign`, xuất phát từ [2.6 RC1](https://github.com/b22dccn256/birthday-for-you/commit/7a63687929348ed1958df0dc3ef9b4999af3fcef). Dùng dữ liệu mẫu để thử miễn phí. Chưa xác nhận đầy đủ quyền phân phối thương mại.
+
+## Nâng cấp từ 2.5, 2.6 hoặc bản thử 2.7
+
+1. Mở Studio cũ bằng trình duyệt và đường dẫn vẫn dùng, lưu JSON cho từng thiệp cần giữ. Không ghi đè thư mục cũ.
+2. Giải nén gói mới, mở **Studio.html** và chọn **Mở từ máy** nếu danh sách chưa có thiệp. Với máy chủ cục bộ, mở lại cùng địa chỉ và cùng hồ sơ trình duyệt. Giữ nguyên tên kho và phiên bản IndexedDB.
+3. Kiểm tra chủ đề, ảnh, thứ tự chương, lời nhắn và phiếu quà. Bản sao JSON không mang lịch sử dự án hoặc dấu yêu thích sang đường dẫn khác. Muốn quay lại, mở bản cũ ở địa chỉ cũ và dùng bản JSON đã sao lưu trước khi nâng cấp.
+
+## Hoàn thiện từ RC1
+
+- **Bàn phím và bản sao**. Dùng Ctrl+S hoặc Cmd+S trong trình sửa để lưu JSON. Có thể tải bản sao từ hộp kiểm tra trước khi gửi. Khi đóng hộp thoại, con trỏ trở về nút mở. Trên điện thoại, dùng Tab và Escape để thao tác với menu **Thêm**.
+- **Trợ năng**. Đồng bộ nhãn điều khiển đồ họa với chữ hiển thị, đọc chú thích và số thứ tự của ảnh đang xem, đặt nền tối dự phòng cho các chương ban đêm. Bộ kiểm tra tự động dùng axe-core trên 13 trạng thái Studio và sáu chương của thiệp demo, kèm thử phím tắt và cây trợ năng. Kết quả tự động không thay thế việc nghe thử bằng trình đọc màn hình.
+- **Hiệu năng**. Sharp chỉ xử lý ảnh bìa trong danh mục lúc dựng Studio. Ba ảnh thu nhỏ dùng chung cho bốn mẫu có kích thước 26.524–39.874 byte. Thiệp xuất giữ ảnh gốc của mẫu.
+- **Đóng gói**. Trên Windows, chạy `npm ci` rồi `npm run package:studio`. Chỉ sáu tệp được đưa vào gói, gồm Studio, bốn thiệp mẫu và [hướng dẫn](docs/huong-dan-studio.txt). Lệnh kiểm tra phiên bản, giải nén, so sánh từng tệp bằng SHA-256 và dùng Chrome ngoại tuyến để tạo rồi mở lại thiệp mới. Mỗi lần đóng gói có thể có dấu thời gian ZIP khác nhau.
+
+## Kết quả kiểm thử 2.7.0 ngày 30–31/12/2026
+
+| Hạng mục | Kết quả cục bộ |
+| --- | --- |
+| Hồi quy | `npm run check:27` đạt trên Windows, gồm Chrome, Firefox và WebKit. Cả hai tác vụ `demo` và `browsers` của workflow đều đạt khi chạy bằng `act` trong Docker. Chưa chạy GitHub Actions trên máy chủ cho bản này. |
+| Dữ liệu cũ | Giữ được JSON, IndexedDB, ảnh tải lên và giọng nói từ 2.5. Khi tắt nén ảnh, HTML của cả bốn mẫu trùng từng byte với bản dựng bằng dòng lệnh. Đã thử khôi phục dự án có hai phiên bản tại cùng đường dẫn từ 2.6 và các bản 2.7 Alpha, Beta 1, Beta 2, RC1. |
+| Trình chỉnh sửa | Duy trì một khung xem trước sau 30 lần đổi mẫu. Khi đo riêng với dữ liệu 2.5, trung vị 843 ms, tối đa 1.045 ms. Khi chạy đồng thời nhiều bộ kiểm thử, tác vụ Docker ghi nhận tối đa 2.216 ms, vượt mục tiêu 1.500 ms. |
+| Nhập văn bản | Sau khi dựng gói, xử lý đồng bộ tối đa 0,5 ms. Từ lần nhập cuối đến khi gán `srcdoc` cho iframe mất 315–326 ms qua ba lượt. Phép đo chưa tính thời gian vẽ toàn bộ khung hình. |
+| Android 16 giả lập | Android System WebView mở đủ sáu chương của bốn mẫu, thử chế độ Nhẹ và quay lại. Qua ứng dụng ntfy với hộp thư thử cục bộ, đã mở liên kết Sakura và đi hết sáu chương. |
+| ZIP ngoại tuyến | Đối chiếu SHA-256 của cả sáu tệp sau giải nén. Chrome ngoại tuyến kiểm tra bố cục trình sửa ở chín kích thước từ 360 × 800 đến 1920 × 1080, tạo và mở lại một thiệp, mở album và thư của bốn mẫu. Không ghi nhận yêu cầu HTTP hoặc HTTPS. |
+| Ảnh cũ | `node tests/privacy.cjs --ten` không tìm thấy dữ liệu Base64 trùng nguyên bản với 30 ảnh cũ trong các trang đã kiểm tra. Phép thử này không nhận diện ảnh đã chỉnh sửa. |
 
 ## Dùng thử
 
@@ -59,6 +84,13 @@ Chạy `npm run check:27` để kiểm tra hồi quy, Dashboard, trình chỉnh 
 
 Trên [máy ảo Android dành riêng cho thử nghiệm](docs/kiem-thu-26.md), bật bàn phím ảo kể cả khi có bàn phím vật lý. Sau khi kết nối Chrome qua ADB, chạy `npm run test:android -- --all` và `npm run test:android -- --keyboard` lần lượt. Bài thử bàn phím dùng dữ liệu mẫu, lưu một bản nháp trên máy ảo và kiểm tra ô chữ ký, ô viết thư, chuyển tab và tự lưu.
 
-## Mốc tiếp theo
+## Giới hạn nghiệm thu
 
-RC1 tập trung vào kiểm thử và sửa lỗi. Cần kiểm tra trình đọc màn hình, thiết bị thật, vùng an toàn trên iPhone và trình duyệt trong ứng dụng trước khi chốt 2.7.
+Chưa kiểm tra Safari trên iPhone thật, vùng an toàn khi xoay máy, Chrome trên Android thật, Zalo và Messenger thật, VoiceOver hoặc TalkBack bằng người nghe. Chưa đo thời gian người dùng mới tự tạo thiệp. Các số liệu máy ảo và chế độ mô phỏng chỉ áp dụng cho đúng môi trường đã thử.
+
+### Kịch bản kiểm tra còn lại
+
+- [ ] Nhờ người lần đầu dùng Studio tự chọn mẫu, thêm ảnh mẫu, viết lời chúc, tải và mở thiệp. Đo từ lúc chọn **Tạo nhanh** đến khi tải xong. Ghi lại bước cần trợ giúp và đối chiếu mục tiêu dưới ba phút.
+- [ ] Trên Safari iPhone và Chrome Android, thử nhập thư khi bàn phím mở, xoay máy, đổi mẫu, hoàn tác và tải lại bản nháp. Kiểm tra các nút sát mép màn hình và mở tệp đã tải khi tắt mạng.
+- [ ] Trên Zalo và Messenger, thử liên kết demo và tệp HTML mẫu trong cuộc trò chuyện thử nghiệm. Ghi rõ phiên bản ứng dụng, cách mở, bước bị chặn và kết quả khi mở bằng trình duyệt ngoài.
+- [ ] Với VoiceOver và TalkBack, nghe tên nút, thứ tự điều hướng, chú thích ảnh và vị trí tiêu điểm sau khi đóng hộp thoại.

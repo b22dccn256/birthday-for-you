@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
     const sizes = await p
       .locator(".swatch")
       .evaluateAll((nodes) =>
-        nodes.map((n) => Math.floor(n.src.split(",")[1].length * 0.75)),
+        nodes.map((n) => atob(n.src.split(",")[1]).length),
       );
     assert(sizes.length >= 4);
     console.log("Largest thumbnail in bytes", Math.max(...sizes));

@@ -24,19 +24,13 @@ Trong trình chỉnh sửa, nhấn Ctrl+S hoặc Cmd+S để sao lưu JSON. Màn
 
 Trên Windows có Google Chrome, chạy `npm run package:studio` để dựng, đóng gói và kiểm tra bản ngoại tuyến trong `dist/Birthday-For-You-2.7.0.zip`. Giải nén rồi mở **Studio.html**. Gói đi kèm bốn thiệp mẫu và hướng dẫn tiếng Việt.
 
-[Tính năng, kết quả kiểm thử và giới hạn của 2.7](RELEASE-2.7.md)
-
-[Hướng dẫn phát triển mẫu](docs/templates/README.md) · [Kết quả và giới hạn kiểm thử 2.6](RELEASE-2.6.md) · [Chạy Firefox, Android và CI cục bộ](docs/kiem-thu-26.md)
+## Thử bốn mẫu thiệp
 
 Chạy `npm ci`, `npm run template:build` và `npm run studio:demo`. Mở `dist/studio-demo/index.html` trong trình duyệt để thử bốn mẫu, gồm Hồ băng, Nắng ấm, Sakura Memories và A Thousand Stars. Thiệp mẫu nằm ở `dist/templates/<id>/v1/index.html`. Các tệp này tự chạy ngoại tuyến sau khi dựng.
 
 Chọn một mẫu khác để xem thử. Chọn **Hủy** để giữ thiệp hiện tại hoặc **Áp dụng** để đổi mẫu. Dùng **Hoàn tác đổi mẫu** ngay sau khi áp dụng nếu muốn quay lại. **Tạo thiệp mẫu** bắt đầu một dự án mới. Dùng **Lưu JSON** trước khi đổi tên hoặc di chuyển Studio.
 
-[Ghi chú 2.5 và hướng dẫn thử trên điện thoại](RELEASE-2.5.md) · [Kết quả kiểm thử](PLAN-2.5.md)
-
-[Kế hoạch 3.0 và điều kiện mở bán](ROADMAP-3.0.md)
-
-[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
+[Chơi thử trên GitHub Pages](https://b22dccn256.github.io/birthday-for-you/) · [Thiệp mẫu ngoại tuyến](index.html) · [Cách sử dụng](#cách-sử-dụng) · [Thêm mẫu](#thêm-mẫu) · [Công nghệ](#công-nghệ) · [Kiểm thử](#kiểm-thử)
 
 Sáu cảnh nối tiếp nhau trên một mặt hồ mùa đông. Khi người xem thổi nến, ánh sáng trên bánh và bầu trời cùng chuyển từ ban ngày sang đêm. Toàn bộ trải nghiệm chạy trong trình duyệt và có thể mở ngoại tuyến từ một tệp HTML.
 
@@ -144,7 +138,7 @@ Studio lưu thêm `themeVersion` trong bản nháp và JSON. Thiệp cũ thiếu
 
 ### Thêm mẫu
 
-Chạy `npm run template:create -- galaxy` rồi sửa các tệp JSON trong `templates/galaxy/v1/`. Dùng `npm run template:validate -- galaxy`, `npm run template:preview -- galaxy` và `npm run template:test -- galaxy`. Dựng lại Studio để nạp danh mục. Xem [cách quản lý phiên bản, tài nguyên và cảnh](docs/templates/README.md).
+Chạy `npm run template:create -- galaxy` rồi sửa các tệp JSON trong `templates/galaxy/v1/`. Dùng `npm run template:validate -- galaxy`, `npm run template:preview -- galaxy` và `npm run template:test -- galaxy`. Chạy `npm run studio:demo` để nạp danh mục mới vào Studio.
 
 ## Công nghệ
 

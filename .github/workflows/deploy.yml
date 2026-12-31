@@ -24,7 +24,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
       - run: npm run build:demo
       - run: npm run build:sakura
       - run: npm run studio
@@ -33,7 +32,7 @@ jobs:
       - name: Assemble Pages artifact
         run: |
           mkdir -p _site
-          cp index.html _site/index.html
+          cp dist/demo/index.html _site/index.html
           cp -r dist/demo _site/demo
           cp -r dist/sakura _site/sakura
           cp -r dist/studio _site/studio

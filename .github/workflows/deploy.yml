@@ -26,7 +26,6 @@ jobs:
       - run: npm ci
       - run: npm run build:demo
       - run: npm run build:sakura
-      - run: npm run studio
       - run: npm run studio:demo
       - run: npm run template:build
       - name: Assemble Pages artifact
@@ -35,7 +34,7 @@ jobs:
           cp dist/demo/index.html _site/index.html
           cp -r dist/demo _site/demo
           cp -r dist/sakura _site/sakura
-          cp -r dist/studio _site/studio
+          cp -r dist/studio-demo _site/studio
           cp -r dist/studio-demo _site/studio-demo
           cp -r dist/templates _site/templates
       - uses: actions/configure-pages@v5

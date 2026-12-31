@@ -15,7 +15,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  card:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # GitHub restricts draft downloads to writers.
+    steps:
+      - name: Download verified card
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/976111418" > index.html
+          echo 'de28e255838782d24838fa3e29b7aa5ea9c252d4de49fdf084e728d70a873f8c  index.html' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tran
+          path: index.html
+          retention-days: 1
+
   build:
+    needs: card
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,14 +56,10 @@ jobs:
           cp -r dist/studio-demo _site/studio
           cp -r dist/studio-demo _site/studio-demo
           cp -r dist/templates _site/templates
-      - name: Install personal card from draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p _site/tran
-          gh api -H 'Accept: application/octet-stream' \
-            "repos/$GITHUB_REPOSITORY/releases/assets/976111418" > _site/tran/index.html
-          echo 'de28e255838782d24838fa3e29b7aa5ea9c252d4de49fdf084e728d70a873f8c  _site/tran/index.html' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: tran
+          path: _site/tran
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

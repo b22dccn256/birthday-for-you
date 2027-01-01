@@ -82,9 +82,6 @@ body:has([data-page="checkout"]) .announcement,
   font-size: 14px;
   color: var(--muted);
   border-radius: 26px;
-  transition:
-    color 0.2s,
-    background 0.2s;
 }
 .cake-tools button[aria-pressed="true"] {
   background: #fff;
@@ -152,8 +149,8 @@ body:has([data-page="checkout"]) .announcement,
   min-height: 56px;
   color: #4f3940;
   transition:
-    background-color 0.2s,
-    border-color 0.2s;
+    background-color var(--kn-dur-fast) var(--kn-ease-out),
+    border-color var(--kn-dur-fast) var(--kn-ease-out);
 }
 #cake-editor #swatches button:before {
   content: "";
@@ -199,13 +196,10 @@ body:has([data-page="checkout"]) .announcement,
   line-height: 1.5;
   padding: 12px 15px;
   font-family: inherit;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  transition: border-color var(--kn-dur-fast) var(--kn-ease-out);
 }
 #cake-editor :is(input:not([type="checkbox"]), textarea):focus {
   border-color: var(--red);
-  outline: none;
   box-shadow: 0 0 0 3px #bf446514;
 }
 #cake-editor :is(input, textarea)::placeholder {
@@ -235,12 +229,6 @@ body:has([data-page="checkout"]) .announcement,
 #cake-editor .actions button {
   font-size: 16px;
   min-height: 54px;
-  transition:
-    transform 0.18s,
-    background 0.18s;
-}
-#cake-editor .actions button:active {
-  transform: scale(0.98);
 }
 #cake-editor #open-mobile {
   display: none;

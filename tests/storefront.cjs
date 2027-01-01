@@ -116,7 +116,17 @@ async function run() {
     await p.click("#search-link");
     await p.fill("#query", "nang am");
     assert.equal(await p.locator(".gallery article:visible").count(), 1);
+    assert.equal(await p.textContent("#count"), "1 mẫu");
+    assert(await p.isVisible('#count[role="status"]'));
+    await p.setViewportSize({ width: 1280, height: 800 });
+    assert.equal(await p.inputValue("#query"), "nang am");
+    await p.setViewportSize({ width: 390, height: 844 });
     await p.click(".gallery article:visible .favorite");
+    await p.click("#saved");
+    await p.press(".gallery article:visible .favorite", "Space");
+    assert(await p.isVisible("#empty button:focus"));
+    await p.click("#empty button");
+    await p.click('[data-id="amber"] .favorite');
     await p.click("#favorites");
     await p.waitForSelector("article:visible");
     assert.equal(await p.locator(".gallery article:visible").count(), 1);
@@ -126,6 +136,7 @@ async function run() {
     assert.equal(await p.getAttribute(".favorite", "aria-pressed"), "true");
     assert.equal(p.frames().length, 1);
     await p.click(".detail .play");
+    assert(await p.isVisible("#demo-preview button:focus"));
     await p.frameLocator("#demo-stage iframe").locator("#intro button").click();
     await p.frameLocator("#demo-stage iframe").locator("#album").waitFor();
     await p.click("#demo-preview button");

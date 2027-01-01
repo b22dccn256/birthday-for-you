@@ -484,10 +484,12 @@ async function browserFlow() {
     await p.fill("#words", words);
     await sample.locator("#letter").waitFor();
     await p.click("#ideas");
+    assert(await p.isVisible("#wish-book .icon:focus"));
     await p.click("#messages button:first-child");
     assert((await p.inputValue("#words")).startsWith(words + "\n\n"));
     await p.fill("#words", words);
     await p.click("#show-preview");
+    assert(await p.isVisible("#cake-full .icon:focus"));
     const full = p.frameLocator("#full-scene");
     await full.locator("#letter").waitFor();
     assert.equal(await full.locator("#words").textContent(), words);

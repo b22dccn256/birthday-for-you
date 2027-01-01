@@ -77,12 +77,25 @@ const result = $("#result");
 let pending;
 
 const menu = $("#menu");
+const links = $("#links");
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
   menu.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
-  $("#links").classList.toggle("expanded", open);
+  links.classList.toggle("expanded", open);
+  if (open) links.querySelector("a").focus();
 }
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
+document.addEventListener("focusin", (event) => {
+  if (
+    links.classList.contains("expanded") &&
+    !menu.contains(event.target) &&
+    !links.contains(event.target)
+  )
+    toggleMenu(false);
+});
+matchMedia("(max-width: 1000px)").addEventListener("change", ({ matches }) => {
+  if (!matches) toggleMenu(false);
+});
 document.addEventListener("click", (event) => {
   if (!menu.contains(event.target)) toggleMenu(false);
 });
@@ -248,6 +261,7 @@ let onlyStars = new URLSearchParams(location.search).get("favorites") === "1";
 
 function filterGallery() {
   if (!query) return;
+  const focusedCard = document.activeElement?.closest(".gallery article");
   saved.setAttribute("aria-pressed", String(onlyStars));
   for (const button of filters)
     button.setAttribute("aria-pressed", String(button.value === recipient));
@@ -275,6 +289,13 @@ function filterGallery() {
     onlyStars && !stars.size
       ? "Bạn chưa lưu mẫu nào. Chọn trái tim trên thiệp để lưu mẫu."
       : "Không tìm thấy mẫu phù hợp.";
+  if (focusedCard?.hidden) {
+    const index = items.indexOf(focusedCard);
+    const next =
+      items.find((item, i) => i > index && !item.hidden) ||
+      items.findLast((item) => !item.hidden);
+    (next?.querySelector("[data-favorite]") || $("#empty button")).focus();
+  }
 }
 if (query) {
   if (onlyStars) $(".search-tools").hidden = false;

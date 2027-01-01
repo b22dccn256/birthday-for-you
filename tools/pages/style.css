@@ -7,6 +7,9 @@
   --edge:#eedde0;
   --blush:#fbe5e8;
   --white:#fffefd;
+  --kn-dur-fast:120ms;
+  --kn-dur:180ms;
+  --kn-ease-out:cubic-bezier(.22,1,.36,1);
   --serif:"Cormorant Garamond", Georgia, serif;
   font:400 16px/1.6 "Be Vietnam Pro",sans-serif;
   background:var(--white);
@@ -92,8 +95,8 @@ nav { height:76px; justify-content:space-between; position:relative; font-size:1
 .filter,#cards label { min-width:0; flex:1; color:var(--muted); padding-left:14px }
 .filter input,#cards label input { width:100%; color:var(--ink); height:46px }
 input::placeholder,textarea::placeholder { opacity:1; color:#79616a }
-.filter input:focus,#cards label input:focus { outline:none }
-#cards form:focus-within,.filter:focus-within { border-color:var(--red); box-shadow:0 0 0 3px #ba254820 }
+.filter input:focus,#cards form:has(input:focus) input { outline:none }
+.filter:focus-within,#cards form:has(input:focus) { border-color:var(--red); outline:2px solid var(--red); outline-offset:2px }
 .filter { max-width:450px; border:1px solid var(--edge); background:white; border-radius:32px; padding-right:12px }
 .filter input { font-size:15px }
 .filter svg { width:18px }
@@ -144,7 +147,7 @@ details p { color:var(--muted); margin-bottom:22px; line-height:1.8; font-size:1
 #message:not(:empty), #result { margin-top:14px; font-size:14px }
 #message { color:var(--berry) }
 #result .path { color:var(--ink); min-width:0 }
-#result .copy { flex:none }
+#result .copy { flex:none; width:44px; height:44px }
 #open { margin-left:auto; font-weight:600; color:var(--berry); white-space:nowrap; gap:5px }
 footer {
   --plum:#451d2e;
@@ -249,12 +252,22 @@ ul :is(svg.lucide,i[data-lucide]) { color:var(--red) }
 #status { color:var(--berry) }
 .channels { margin-bottom:16px; flex-wrap:wrap }
 .channels a { background:var(--blush); color:var(--berry); font-weight:600; padding:12px 16px; border-radius:10px }
-@media (prefers-reduced-motion:no-preference) {
-  .cover img { transition:transform .3s ease }
+a,button {
+  transition:background-color var(--kn-dur-fast) var(--kn-ease-out),
+    color var(--kn-dur-fast) var(--kn-ease-out),transform var(--kn-dur) var(--kn-ease-out)
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .cover img { transition:transform var(--kn-dur) var(--kn-ease-out) }
   .card-main:hover img { transform:scale(1.04) }
-  a,button { transition:background .2s, color .2s,transform .2s }
-  .primary:hover,.play:hover { transform:translateY(-2px) }
-  button:active,.primary:active,.play:active { transform:scale(.98) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  button:active,.primary:active,.play:active { transform:scale(.98); transition-duration:var(--kn-dur-fast) }
+}
+@media (prefers-reduced-motion:reduce) {
+  a,button { transition:none }
+}
+@media (pointer:coarse) {
+  .filter input,#request :is(input,select,textarea),#brief { font-size:16px }
 }
 @media (min-width:1650px) {
   .art { width:calc(50% + 365px) }
@@ -287,7 +300,8 @@ ul :is(svg.lucide,i[data-lucide]) { color:var(--red) }
   .tools { margin-left:auto }
   #menu { display:grid; place-items:center; width:44px; height:44px; order:3 }
   #menu[aria-expanded=false] .lucide-x,#menu[aria-expanded=true] .lucide-menu { display:none }
-  #links { display:none; position:absolute; top:100%; left:0; right:0; padding:8px 20px; border-radius:16px; background:white; box-shadow:0 14px 28px #55162724 }
+  #links { display:none; position:absolute; top:100%; left:0; right:0; padding:8px 20px; border-radius:16px; background:white; box-shadow:0 14px 28px #55162724;
+    max-height:calc(100dvh - 100% - 44px); overflow-y:auto; overscroll-behavior:contain }
   #links.expanded { display:grid; gap:0 }
   #links a { padding:14px 0 }
   #links [aria-current]::after { display:none }
@@ -438,7 +452,7 @@ ul :is(svg.lucide,i[data-lucide]) { color:var(--red) }
   .filter input { font-size:16px }
   .filter input::placeholder { font-size:13px }
   .filter { padding-left:10px; gap:6px }
-  #count { display:none }
+  #count { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
   #saved { padding:0 12px; font-size:13px; gap:6px }
   .gallery { gap:24px 14px }
   .cover { border-radius:12px; aspect-ratio:1.1 }

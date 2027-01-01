@@ -8,13 +8,13 @@
           <form role="search" aria-label="Tìm thiệp">
             <label><i data-lucide="link-2"></i>
               <input id="code" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
-                aria-label="Mã hoặc liên kết thiệp" placeholder="Mã hoặc liên kết thiệp" required>
+                aria-label="Mã hoặc liên kết thiệp" aria-describedby="message" placeholder="Mã hoặc liên kết thiệp" required>
             </label>
             <button class="primary">Tìm thiệp</button>
           </form>
           <div id="message" role="status"></div>
           <div id="result" hidden>
-            <a class="path"></a>
+            <a class="path">Đường dẫn thiệp</a>
             <button class="copy" aria-label="Sao chép liên kết thiệp" title="Sao chép liên kết"><i data-lucide="copy"></i></button>
             <a id="open">Mở thiệp <i data-lucide="arrow-right"></i></a>
           </div>

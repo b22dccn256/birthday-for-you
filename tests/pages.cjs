@@ -133,10 +133,26 @@ async function run() {
     await p.click("footer .back-top");
     await p.waitForURL(base + "#top");
     assert.equal(await p.evaluate(() => window.scrollY), 0);
-    await p.click("#menu");
+    await p.setViewportSize({ width: 667, height: 320 });
+    await p.press("#menu", "Enter");
     assert.equal(await p.getAttribute("#menu", "aria-expanded"), "true");
+    assert(await p.isVisible("#links a:first-child:focus"));
+    await p.focus("#links a:last-child");
+    assert(
+      await p.evaluate(
+        () =>
+          document.activeElement.getBoundingClientRect().bottom <= innerHeight,
+      ),
+    );
     await p.keyboard.press("Escape");
     assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
+    assert(await p.isVisible("#menu:focus"));
+    await p.keyboard.press("Enter");
+    await p.focus("#links a:last-child");
+    await p.keyboard.press("Tab");
+    assert(await p.isVisible("#search-link:focus"));
+    assert(!(await p.isVisible("#links")));
+    await p.setViewportSize({ width: 390, height: 844 });
     for (const section of ["templates", "guide", "cards"]) {
       await p.click("#menu");
       await p.click('#links a[href="#' + section + '"]');
@@ -184,6 +200,8 @@ async function run() {
     }
     await search("https://example.org/tran/");
     assert.equal(await p.getAttribute("#code", "aria-invalid"), "true");
+    assert.equal(await p.getAttribute("#code", "aria-describedby"), "message");
+    assert(await p.textContent("#message"));
     assert.equal(requests.length, 0);
     await search("unknown-card");
     await p.waitForSelector('#code[aria-invalid="true"]');
